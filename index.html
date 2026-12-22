@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#050816" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>My AI Robo v5.0 — Iron Man HUD</title>
+  <title>My AI Robo v6.0 — Ultimate Jarvis HUD</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icon-192.png" />
   <style>
@@ -92,6 +92,7 @@
     body {
       background: var(--bg-radial), var(--bg);
       color: var(--text);
+      height: 100vh;
       height: 100dvh;
       width: 100vw;
       overflow: hidden;
@@ -99,6 +100,8 @@
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
       user-select: none;
       position: relative;
       transition: background 0.35s ease;
@@ -143,8 +146,9 @@
     /* Top Bar */
     .top-bar {
       width: 100%;
-      padding: 10px 10px;
+      padding: 8px 10px;
       display: flex;
+      flex-shrink: 0;
       justify-content: space-between;
       align-items: center;
       z-index: 10;
@@ -240,7 +244,8 @@
 
     /* Robot Face / Iron Man Arc Reactor HUD */
     .face-container {
-      flex: 1;
+      flex: 1 1 auto;
+      min-height: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -249,6 +254,7 @@
       cursor: pointer;
       position: relative;
       z-index: 2;
+      overflow: hidden;
     }
     .hud-rings {
       position: relative;
@@ -508,8 +514,9 @@
     .caption-box {
       width: 92%;
       max-width: 680px;
-      min-height: 54px;
-      max-height: 110px;
+      min-height: 48px;
+      max-height: 92px;
+      flex-shrink: 0;
       overflow-y: auto;
       text-align: center;
       font-size: 15.5px;
@@ -528,11 +535,12 @@
     .bottom-bar {
       width: 100%;
       max-width: 680px;
-      padding: 6px 12px 16px;
+      padding: 6px 12px calc(16px + env(safe-area-inset-bottom, 0px));
       display: flex;
       gap: 8px;
       align-items: center;
       z-index: 3;
+      flex-shrink: 0;
     }
     .text-input {
       flex: 1;
@@ -828,6 +836,75 @@
       margin-top: 4px;
       line-height: 1.35;
     }
+
+    /* v6.0 Mini HUD Meter & Live Waveform */
+    .hud-meter {
+      margin-top: 6px;
+      font-size: 10.5px;
+      color: var(--accent);
+      opacity: 0.72;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      padding: 3px 10px;
+      border-radius: 12px;
+      letter-spacing: 0.4px;
+    }
+    body[data-theme="classic-robo"] .hud-meter { opacity: 0.6; }
+    #waveCanvas {
+      width: 190px;
+      height: 28px;
+      margin-top: 8px;
+      display: none;
+      border-radius: 8px;
+    }
+    #waveCanvas.show { display: block; }
+    .mode-pill-btn {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.18);
+      color: #fff;
+      height: 34px;
+      padding: 0 9px;
+      border-radius: 17px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+    .tab-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 8px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.06);
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .summary-strip {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
   </style>
 </head>
 <body data-theme="mark85-cyan">
@@ -851,6 +928,9 @@
     <div class="top-actions">
       <button class="install-btn" id="btnInstall">📲 Install</button>
       <button class="lang-pill-btn" id="btnQuickLang" title="Mic Language Switch">தமிழ்/EN</button>
+      <button class="mode-pill-btn" id="btnModeQuick" title="Role Mode Switch">🦾 Jarvis</button>
+      <button class="icon-btn" id="btnWakeWord" title="Wake Word (Hey Jarvis)">👂</button>
+      <button class="icon-btn" id="btnNotes" title="Notes, Expenses & Morning Briefing">📝</button>
       <button class="icon-btn" id="btnAutoTalk" title="Auto Listen Mode">🔄</button>
       <button class="icon-btn" id="btnThemeQuick" title="Iron Man Themes">🎨</button>
       <button class="icon-btn" id="btnContacts" title="Quick Contacts">📞</button>
@@ -882,6 +962,8 @@
       </div>
     </div>
     <div class="hud-label" id="hudLabel">J.A.R.V.I.S. • STANDBY</div>
+    <canvas id="waveCanvas" width="190" height="28"></canvas>
+    <div class="hud-meter" id="usageMeter">API: 0 • TTS: 0 • VIS: 0</div>
   </div>
 
   <!-- Attached Camera Photo Preview -->
@@ -895,7 +977,7 @@
   <div class="action-bar" id="actionBar"></div>
 
   <!-- Live Caption -->
-  <div class="caption-box" id="caption">ஹாய் சார்! நான் உங்க ஜார்விஸ் v5.0. கேமராவில எதையாவது காட்டி கேக்கலாம், புது Iron Man HUD themes-ஐ 🎨 பட்டன்ல மாத்தலாம்!</div>
+  <div class="caption-box" id="caption">ஹாய் சார்! நான் உங்க ஜார்விஸ் v6.0. குட் மார்னிங், செலவு குறிப்பு, Mode Switch, Backup AI & Wake Word எல்லாம் ரெடியா இருக்கு!</div>
 
   <!-- Bottom Input Bar -->
   <div class="bottom-bar">
@@ -969,6 +1051,42 @@
     </div>
   </div>
 
+  <!-- Daily Notes, Expenses & Morning Briefing Modal -->
+  <div class="modal" id="notesModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>📝 Notes & செலவு கணக்கு</h3>
+        <button class="icon-btn" onclick="closeModal('notesModal')">✕</button>
+      </div>
+      <button class="btn-secondary" id="morningBriefBtn" type="button" style="margin-bottom:12px;">☀️ Morning Briefing சொல்லு ஜார்விஸ்</button>
+      <div class="tab-row">
+        <button class="tab-btn active" id="tabNotesBtn" type="button">📋 Notes / To-Do</button>
+        <button class="tab-btn" id="tabExpensesBtn" type="button">💰 Expenses (₹)</button>
+      </div>
+      <div id="notesPanel">
+        <div class="field">
+          <input type="text" id="noteInput" placeholder="புதிய குறிப்பு / பணி (எ.கா: பால் வாங்கணும்)" />
+        </div>
+        <button class="btn-primary" id="addNoteBtn" style="margin-bottom:12px;">+ Note சேர்</button>
+        <div id="notesList">ஏற்றுகிறது...</div>
+      </div>
+      <div id="expensesPanel" style="display:none;">
+        <div class="summary-strip">
+          <span>இன்றைய மொத்த செலவு:</span>
+          <span id="todayExpTotal">₹0</span>
+        </div>
+        <div class="field">
+          <input type="number" id="expAmountInput" placeholder="தொகை ₹ (எ.கா: 250)" />
+        </div>
+        <div class="field">
+          <input type="text" id="expItemInput" placeholder="விவரம் (எ.கா: பெட்ரோல், டீ)" />
+        </div>
+        <button class="btn-primary" id="addExpBtn" style="margin-bottom:12px;">+ செலவு சேர்</button>
+        <div id="expensesList">ஏற்றுகிறது...</div>
+      </div>
+    </div>
+  </div>
+
   <!-- Settings Modal -->
   <div class="modal" id="settingsModal">
     <div class="modal-card">
@@ -991,6 +1109,30 @@
           <option value="ta-IN">பேச்சுத் தமிழ் மட்டும் (Spoken Tamil Only)</option>
           <option value="en-GB">English (UK - Jarvis Style)</option>
         </select>
+      </div>
+
+      <!-- Backup AI Brain (Groq / OpenRouter Fallback) -->
+      <div class="section-box">
+        <div class="section-title">🛡️ BACKUP AI BRAIN (Gemini Quota முடிந்தால்)</div>
+        <div class="field">
+          <label>Backup Provider</label>
+          <select id="backupProviderSelect">
+            <option value="groq">Groq (இலவசம் & மிக வேகம்)</option>
+            <option value="openrouter">OpenRouter (Free Models)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Backup API Key (Optional)</label>
+          <input type="password" id="backupKeyInput" placeholder="gsk_... அல்லது sk-or-..." />
+        </div>
+        <div class="field">
+          <label>Backup மாடல்</label>
+          <input type="text" id="backupModelInput" value="llama-3.3-70b-versatile" />
+        </div>
+        <div class="toggle-row" style="margin-bottom:0;">
+          <span>👂 Hands-Free Wake Word ("ஜார்விஸ்")</span>
+          <input type="checkbox" id="wakeWordToggle" style="width:20px;height:20px;" />
+        </div>
       </div>
 
       <!-- Theme & HUD Section -->
@@ -1018,7 +1160,7 @@
         <div class="section-title">🌐 LIVE SEARCH & APP LAUNCHER</div>
         <div class="toggle-row">
           <span>🌐 Live Google Search (வானிலை, செய்தி, விலை)</span>
-          <input type="checkbox" id="liveSearchToggle" checked style="width:20px;height:20px;" />
+          <input type="checkbox" id="liveSearchToggle" style="width:20px;height:20px;" />
         </div>
         <div class="toggle-row" style="margin-bottom:0;">
           <span>🚀 ஆப்களைத் தானாகத் திறக்க (Auto-Launch Apps)</span>
@@ -1092,8 +1234,9 @@
         <span>🔆 திரை அணையாமல் இருக்க (Wake Lock)</span>
         <input type="checkbox" id="wakeLockToggle" checked style="width:20px;height:20px;" />
       </div>
+      <button class="btn-secondary" id="resetUsageBtn" type="button" style="margin-bottom:10px;">📊 இன்றைய API Usage Counter Reset</button>
       <button class="btn-primary" id="saveSettingsBtn">சேமிக்கவும் (Save)</button>
-      <div class="ver-badge">My AI Robo • Version 5.0 (Iron Man HUD + Camera Vision)</div>
+      <div class="ver-badge">My AI Robo • Version 6.0 (Ultimate Jarvis: Backup AI, Wake Word, Notes/Expenses, Modes & HUD Meter)</div>
     </div>
   </div>
 
@@ -1148,7 +1291,29 @@
       query, orderBy, limit, serverTimestamp, onSnapshot
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const APP_VERSION = "5.0";
+    const APP_VERSION = "6.0";
+
+    // Role / Mode Definitions
+    const ROLE_MODES = [
+      {
+        id: "jarvis",
+        pill: "🦾 Jarvis",
+        tag: "JARVIS",
+        prompt: "You are a stylish, sharp, loyal, slightly witty male AI assistant inspired by J.A.R.V.I.S. from Iron Man."
+      },
+      {
+        id: "school",
+        pill: "🎓 School",
+        tag: "SCHOOL",
+        prompt: "You are a helpful, friendly School & Teaching Assistant for a computer science teacher. Help clearly with lesson plans, student-friendly explanations, quiz questions, and school admin tasks."
+      },
+      {
+        id: "business",
+        pill: "💼 Biz",
+        tag: "BUSINESS",
+        prompt: "You are a sharp, practical Business & Marketing Assistant. Help with warm customer replies, concise promotional ideas, and crisp social media / Reels scripts."
+      }
+    ];
 
     // Available Iron Man / Jarvis Themes
     const THEMES = [
@@ -1414,6 +1579,15 @@
     const enVoiceSelect = document.getElementById("enVoiceSelect");
     const pitchInput = document.getElementById("pitchInput");
     const rateInput = document.getElementById("rateInput");
+    const btnModeQuick = document.getElementById("btnModeQuick");
+    const btnWakeWord = document.getElementById("btnWakeWord");
+    const usageMeter = document.getElementById("usageMeter");
+    const waveCanvas = document.getElementById("waveCanvas");
+    const waveCtx = waveCanvas.getContext("2d");
+    const backupProviderSelect = document.getElementById("backupProviderSelect");
+    const backupKeyInput = document.getElementById("backupKeyInput");
+    const backupModelInput = document.getElementById("backupModelInput");
+    const wakeWordToggle = document.getElementById("wakeWordToggle");
 
     // Camera Elements
     const cameraOverlay = document.getElementById("cameraOverlay");
@@ -1442,6 +1616,15 @@
     let longTermMemories = [];
     let quickContacts = [];
     let activeReminders = [];
+    let dailyNotes = [];
+    let dailyExpenses = [];
+    let wakeWordEnabled = localStorage.getItem("robo_wake_word") === "true";
+    let wakeRecognition = null;
+    let isWakeListening = false;
+    let wakeRestartTimer = null;
+    let waveAnimId = null;
+    let waveMicStream = null;
+    let waveAnalyser = null;
     let allVoices = [];
 
     const reminderTimers = new Map();
@@ -1453,7 +1636,7 @@
       lang: localStorage.getItem("robo_lang") || "auto",
       theme: localStorage.getItem("robo_theme") || "mark85-cyan",
       sfxEnabled: localStorage.getItem("robo_sfx") !== "false",
-      liveSearch: localStorage.getItem("robo_live_search") !== "false",
+      liveSearch: localStorage.getItem("robo_live_search") === "true",
       autoLaunch: localStorage.getItem("robo_auto_launch") !== "false",
       voiceEngine: localStorage.getItem("robo_voice_engine") || "gemini",
       geminiVoice: localStorage.getItem("robo_gemini_voice") || "Charon",
@@ -1464,6 +1647,11 @@
       pitch: parseFloat(localStorage.getItem("robo_pitch") || "0.78"),
       rate: parseFloat(localStorage.getItem("robo_rate") || "1.05"),
       name: localStorage.getItem("robo_name") || "Jarvis",
+      mode: localStorage.getItem("robo_mode") || "jarvis",
+      backupProvider: localStorage.getItem("robo_backup_provider") || "groq",
+      backupKey: localStorage.getItem("robo_backup_key") || "",
+      backupModel: localStorage.getItem("robo_backup_model") || "llama-3.3-70b-versatile",
+      wakeWord: localStorage.getItem("robo_wake_word") === "true",
       wakeLock: localStorage.getItem("robo_wakelock") !== "false"
     });
 
@@ -1577,12 +1765,25 @@
     function setFaceState(state) {
       faceArea.classList.remove("listening", "thinking", "speaking", "happy");
       if (state) faceArea.classList.add(state);
-      const nameTag = (getSettings().name || "JARVIS").toUpperCase();
-      if (state === "listening") hudLabel.textContent = `${nameTag} • LISTENING`;
-      else if (state === "thinking") hudLabel.textContent = `${nameTag} • PROCESSING`;
-      else if (state === "speaking") hudLabel.textContent = `${nameTag} • SPEAKING`;
-      else if (state === "happy") hudLabel.textContent = `${nameTag} • ONLINE`;
-      else hudLabel.textContent = `${nameTag} • STANDBY`;
+      const cfg = getSettings();
+      const modeObj = ROLE_MODES.find(m => m.id === cfg.mode) || ROLE_MODES[0];
+      const nameTag = modeObj.id === "jarvis" ? (cfg.name || "JARVIS").toUpperCase() : modeObj.tag;
+      if (state === "listening") {
+        hudLabel.textContent = `${nameTag} • LISTENING`;
+        startWaveform("mic");
+      } else if (state === "thinking") {
+        hudLabel.textContent = `${nameTag} • PROCESSING`;
+        stopWaveform();
+      } else if (state === "speaking") {
+        hudLabel.textContent = `${nameTag} • SPEAKING`;
+        startWaveform("speak");
+      } else if (state === "happy") {
+        hudLabel.textContent = `${nameTag} • ONLINE`;
+        stopWaveform();
+      } else {
+        hudLabel.textContent = wakeWordEnabled ? `${nameTag} • WAKE READY` : `${nameTag} • STANDBY`;
+        stopWaveform();
+      }
     }
 
     function clearAutoRestart() {
@@ -2011,6 +2212,8 @@
 
         await refreshMemories();
         await refreshContacts();
+        await refreshNotes();
+        await refreshExpenses();
         startRealtimeReminders();
 
         dbDot.classList.remove("offline");
@@ -2088,6 +2291,26 @@
       }
       cleanText = cleanText.replace(actRegex, "");
 
+      // Notes: [[NOTE|Text]]
+      const noteRegex = /\[\[NOTE\|([^\]]+)\]\]/gi;
+      for (const m of [...cleanText.matchAll(noteRegex)]) {
+        const ok = await saveNote(m[1].trim());
+        if (ok) showToast("📝 Note சேமிச்சிட்டேன்!");
+      }
+      cleanText = cleanText.replace(noteRegex, "");
+
+      // Expenses: [[EXPENSE|Amount|Item]]
+      const expRegex = /\[\[EXPENSE\|([^|\]]+)\|([^\]]+)\]\]/gi;
+      for (const m of [...cleanText.matchAll(expRegex)]) {
+        const amt = parseFloat(String(m[1]).replace(/[^\d.]/g, ""));
+        const item = m[2].trim();
+        if (!Number.isNaN(amt) && amt > 0) {
+          const ok = await saveExpense(amt, item);
+          if (ok) showToast(`💰 ₹${amt} செலவு பதிவு ஆயிடுச்சு!`);
+        }
+      }
+      cleanText = cleanText.replace(expRegex, "");
+
       const memTriggers = ["நினைவில் வச்சுக்கோ", "ஞாபகம் வச்சுக்கோ", "மறக்காத", "remember this", "remember that"];
       if (!savedAnyMemory && memTriggers.some(t => userText.toLowerCase().includes(t))) {
         let stripped = userText;
@@ -2154,12 +2377,25 @@
           langRule = 'Always reply in crisp, stylish, witty British-style English like Iron Man\'s J.A.R.V.I.S. and address them as "Sir".';
         }
 
+        const modeObj = ROLE_MODES.find(m => m.id === cfg.mode) || ROLE_MODES[0];
+        const todayStr = getTodayKey();
+        const todayExpSum = dailyExpenses
+          .filter(e => e.date === todayStr)
+          .reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+        const briefingBlock = `
+Live user status:
+- Active reminders (${activeReminders.length}): ${activeReminders.slice(0, 5).map(r => r.text + " @ " + r.time).join("; ") || "None"}
+- Daily Notes / To-Dos (${dailyNotes.length}): ${dailyNotes.slice(0, 5).map(n => n.text).join("; ") || "None"}
+- Today's logged expenses: ₹${todayExpSum}`;
+
         const actionRules = `
 Current local date and time: ${getLocalDateTimeContext()}.
 ACTION TAGS (append silently at the very end of your reply ONLY when applicable; never explain the tags):
 1. Set reminder: [[REMINDER|YYYY-MM-DDTHH:MM|Short reminder title]]
 2. Save clean memory (no trigger words): [[MEMORY|Clean concise fact]]
-3. Launch apps on user's phone when asked:
+3. Save daily note / to-do: [[NOTE|Short note or task]]
+4. Log expense (numbers only for amount): [[EXPENSE|250|Petrol]]
+5. Launch apps on user's phone when asked:
    - Call someone: [[ACTION|CALL|phone_number|Contact Name]]
    - Send WhatsApp: [[ACTION|WHATSAPP|phone_number|Message text]]
    - Send SMS: [[ACTION|SMS|phone_number|Message text]]
@@ -2169,7 +2405,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
    - Open Google Search in browser: [[ACTION|SEARCH|query]]
    - Open a known website/app: [[ACTION|OPEN_URL|https://...|App Name]]`;
 
-        const systemInstruction = `You are ${cfg.name}, a stylish, sharp, loyal, slightly witty male AI assistant inspired by J.A.R.V.I.S. from Iron Man. ${langRule} Keep answers short, punchy, and natural for voice conversation (1-3 crisp sentences unless details are asked).${memBlock}${contactsBlock}\n${actionRules}`;
+        const systemInstruction = `Your name is ${cfg.name}. ${modeObj.prompt} ${langRule} Keep answers short, punchy, and natural for voice conversation (1-3 crisp sentences unless details are asked). If the user greets with "Good Morning" / "குட் மார்னிங்", give a crisp Morning Briefing mentioning today\x27s date, active reminders, top notes, and today\x27s expense total.${memBlock}${contactsBlock}${briefingBlock}\n${actionRules}`;
 
         const basePayload = {
           system_instruction: { parts: [{ text: systemInstruction }] },
@@ -2189,7 +2425,8 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
         });
         let data = await res.json();
 
-        if (data.error && useSearch && /google_search|tool/i.test(data.error.message || "")) {
+        if (data.error && useSearch) {
+          showToast("⚡ Search Quota இல்லை — Normal mode-ல பதில் தர்றேன்", 2200);
           res = await fetch(url, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -2198,10 +2435,21 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
           data = await res.json();
         }
 
-        if (data.error) throw new Error(data.error.message);
-
-        const candidate = data.candidates?.[0];
-        const rawReply = candidate?.content?.parts?.map(p => p.text || "").join("") || "சாரி சார், இப்போ பதில் வரல. இன்னொரு தடவை கேளுங்க.";
+        let rawReply = "";
+        let candidate = null;
+        if (data.error) {
+          if (cfg.backupKey && !activeImg) {
+            showToast("🛡️ Backup AI Brain பதிலளிக்குது...", 2200);
+            rawReply = await askBackupBrain(cfg, systemInstruction, requestContents);
+            trackUsage("backup");
+          } else {
+            throw new Error(data.error.message);
+          }
+        } else {
+          trackUsage(activeImg ? "vision" : "chat");
+          candidate = data.candidates?.[0];
+          rawReply = candidate?.content?.parts?.map(p => p.text || "").join("") || "சாரி சார், இப்போ பதில் வரல. இன்னொரு தடவை கேளுங்க.";
+        }
         const { finalReply, launchActions } = await extractAndRunActions(rawReply, userText);
         const cleanReply = finalReply || "சரி சார், பண்ணிட்டேன்!";
 
@@ -2245,7 +2493,12 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
       } catch (err) {
         isThinking = false;
         setFaceState("");
-        captionEl.textContent = "பிழை: " + err.message;
+        const msg = String(err.message || "");
+        if (/quota|rate limit|429|billing|exceeded/i.test(msg)) {
+          captionEl.textContent = "⚠️ API Quota முடிஞ்சுது சார்! Settings-ல Live Search OFF பண்ணுங்க அல்லது வேற model / API key போடுங்க.";
+        } else {
+          captionEl.textContent = "பிழை: " + msg;
+        }
       }
     }
 
@@ -2327,6 +2580,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
         if (mySession !== speechSessionId) return;
         setFaceState("");
         if (autoListen && !isTest && !manualStop) startListening();
+        else if (wakeWordEnabled && !isTest) startWakeListener();
       }, 600);
     }
 
@@ -2388,6 +2642,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
       if (mySession !== speechSessionId) return;
       const data = await res.json();
       if (data.error) throw new Error(data.error.message);
+      trackUsage("tts");
 
       const part = data.candidates?.[0]?.content?.parts?.find(p => p.inlineData?.data);
       if (!part?.inlineData?.data) throw new Error("Audio data not returned");
@@ -2508,6 +2763,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
         captionEl.textContent = "இந்த பிரவுசர்ல Voice input இல்ல சார்.";
         return;
       }
+      stopWakeListener();
       clearAutoRestart();
       stopSpeaking();
       manualStop = false;
@@ -2595,6 +2851,10 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
       document.getElementById("langSelect").value = cfg.lang;
       themeSelect.value = cfg.theme;
       sfxToggle.checked = cfg.sfxEnabled;
+      backupProviderSelect.value = cfg.backupProvider;
+      backupKeyInput.value = cfg.backupKey;
+      backupModelInput.value = cfg.backupModel;
+      wakeWordToggle.checked = cfg.wakeWord;
       liveSearchToggle.checked = cfg.liveSearch;
       autoLaunchToggle.checked = cfg.autoLaunch;
       voiceEngineSelect.value = cfg.voiceEngine;
@@ -2657,6 +2917,14 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
       localStorage.setItem("robo_lang", document.getElementById("langSelect").value);
       applyTheme(themeSelect.value);
       localStorage.setItem("robo_sfx", sfxToggle.checked);
+      localStorage.setItem("robo_backup_provider", backupProviderSelect.value);
+      localStorage.setItem("robo_backup_key", backupKeyInput.value.trim());
+      localStorage.setItem("robo_backup_model", backupModelInput.value.trim() || "llama-3.3-70b-versatile");
+      wakeWordEnabled = wakeWordToggle.checked;
+      localStorage.setItem("robo_wake_word", wakeWordEnabled);
+      btnWakeWord.classList.toggle("active-toggle", wakeWordEnabled);
+      if (wakeWordEnabled) startWakeListener();
+      else stopWakeListener();
       localStorage.setItem("robo_live_search", liveSearchToggle.checked);
       localStorage.setItem("robo_auto_launch", autoLaunchToggle.checked);
       localStorage.setItem("robo_voice_engine", voiceEngineSelect.value);
@@ -2765,6 +3033,391 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
     if (!getSettings().apiKey) {
       setTimeout(() => openModal("settingsModal"), 800);
     }
+
+    // === v6.0 Helper Functions ===
+
+    // 1. Daily API Usage Meter (localStorage)
+    function getTodayKey() {
+      const now = new Date();
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+    }
+
+    function getUsageData() {
+      const key = "robo_usage_" + getTodayKey();
+      try {
+        const raw = localStorage.getItem(key);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { chat: 0, tts: 0, vision: 0, backup: 0 };
+    }
+
+    function renderUsageMeter() {
+      const u = getUsageData();
+      const parts = [`API: ${u.chat}`, `TTS: ${u.tts}`, `VIS: ${u.vision}`];
+      if (u.backup > 0) parts.push(`BAK: ${u.backup}`);
+      usageMeter.textContent = parts.join(" • ");
+    }
+
+    function trackUsage(kind) {
+      const key = "robo_usage_" + getTodayKey();
+      const u = getUsageData();
+      u[kind] = (u[kind] || 0) + 1;
+      localStorage.setItem(key, JSON.stringify(u));
+      renderUsageMeter();
+    }
+
+    renderUsageMeter();
+    document.getElementById("resetUsageBtn").addEventListener("click", () => {
+      localStorage.removeItem("robo_usage_" + getTodayKey());
+      renderUsageMeter();
+      showToast("📊 API Usage counter reset ஆயிடுச்சு!", 1800);
+    });
+
+    // 2. Role / Mode Switcher
+    function updateModeUI() {
+      const cfg = getSettings();
+      const m = ROLE_MODES.find(x => x.id === cfg.mode) || ROLE_MODES[0];
+      btnModeQuick.textContent = m.pill;
+      setFaceState("");
+    }
+    btnModeQuick.addEventListener("click", () => {
+      const cur = getSettings().mode;
+      const idx = ROLE_MODES.findIndex(x => x.id === cur);
+      const next = ROLE_MODES[(idx + 1) % ROLE_MODES.length];
+      localStorage.setItem("robo_mode", next.id);
+      updateModeUI();
+      playSciFi("theme");
+      showToast("🎭 Mode: " + next.pill, 1600);
+    });
+    updateModeUI();
+
+    // 3. Backup AI Brain (Groq / OpenRouter OpenAI-compatible fallback)
+    backupProviderSelect.addEventListener("change", () => {
+      backupModelInput.value = backupProviderSelect.value === "openrouter"
+        ? "meta-llama/llama-3.3-70b-instruct:free"
+        : "llama-3.3-70b-versatile";
+    });
+
+    async function askBackupBrain(cfg, systemInstruction, requestContents) {
+      const endpoint = cfg.backupProvider === "openrouter"
+        ? "https://openrouter.ai/api/v1/chat/completions"
+        : "https://api.groq.com/openai/v1/chat/completions";
+
+      const messages = [{ role: "system", content: systemInstruction }];
+      for (const c of requestContents.slice(-12)) {
+        const text = (c.parts || []).map(p => p.text || "").join(" ").trim();
+        if (!text) continue;
+        messages.push({ role: c.role === "user" ? "user" : "assistant", content: text });
+      }
+
+      const headers = {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + cfg.backupKey
+      };
+      if (cfg.backupProvider === "openrouter") {
+        headers["HTTP-Referer"] = location.href;
+        headers["X-Title"] = "My AI Robo";
+      }
+
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({
+          model: cfg.backupModel || (cfg.backupProvider === "openrouter" ? "meta-llama/llama-3.3-70b-instruct:free" : "llama-3.3-70b-versatile"),
+          messages,
+          temperature: 0.7
+        })
+      });
+      const data = await res.json();
+      if (data.error) throw new Error(data.error.message || "Backup AI error");
+      return data.choices?.[0]?.message?.content || "சாரி சார், Backup AI-ல இருந்தும் பதில் வரல.";
+    }
+
+    // 4. Daily Notes, Expenses & Morning Briefing (Firestore)
+    async function refreshNotes() {
+      try {
+        const snap = await getDocs(query(collection(db, "notes"), orderBy("createdAt", "desc"), limit(40)));
+        dailyNotes = [];
+        snap.forEach(d => dailyNotes.push({ id: d.id, text: d.data().text || "" }));
+      } catch (e) {}
+    }
+
+    async function saveNote(text) {
+      const clean = (text || "").trim();
+      if (!clean) return false;
+      try {
+        await addDoc(collection(db, "notes"), { text: clean, createdAt: serverTimestamp() });
+        await refreshNotes();
+        return true;
+      } catch (e) { return false; }
+    }
+
+    async function refreshExpenses() {
+      try {
+        const snap = await getDocs(query(collection(db, "expenses"), orderBy("createdAt", "desc"), limit(60)));
+        dailyExpenses = [];
+        snap.forEach(d => {
+          const x = d.data();
+          dailyExpenses.push({ id: d.id, amount: Number(x.amount) || 0, item: x.item || "", date: x.date || "" });
+        });
+      } catch (e) {}
+    }
+
+    async function saveExpense(amount, item) {
+      const amt = Number(amount);
+      const cleanItem = (item || "").trim();
+      if (!cleanItem || Number.isNaN(amt) || amt <= 0) return false;
+      try {
+        await addDoc(collection(db, "expenses"), {
+          amount: amt,
+          item: cleanItem,
+          date: getTodayKey(),
+          createdAt: serverTimestamp()
+        });
+        await refreshExpenses();
+        return true;
+      } catch (e) { return false; }
+    }
+
+    async function renderNotesUI() {
+      const list = document.getElementById("notesList");
+      list.textContent = "ஏற்றுகிறது...";
+      await refreshNotes();
+      list.textContent = "";
+      if (!dailyNotes.length) {
+        const empty = document.createElement("small");
+        empty.textContent = "குறிப்புகள் எதுவும் இல்லை.";
+        list.appendChild(empty);
+        return;
+      }
+      dailyNotes.forEach(n => {
+        const div = document.createElement("div");
+        div.className = "list-item";
+        const t = document.createElement("div");
+        t.textContent = n.text;
+        const b = document.createElement("button");
+        b.className = "del-btn";
+        b.textContent = "நீக்கு";
+        b.onclick = async () => { await deleteDoc(doc(db, "notes", n.id)); renderNotesUI(); };
+        div.appendChild(t);
+        div.appendChild(b);
+        list.appendChild(div);
+      });
+    }
+
+    async function renderExpensesUI() {
+      const list = document.getElementById("expensesList");
+      list.textContent = "ஏற்றுகிறது...";
+      await refreshExpenses();
+      const todayKey = getTodayKey();
+      const total = dailyExpenses.filter(e => e.date === todayKey).reduce((s, e) => s + e.amount, 0);
+      document.getElementById("todayExpTotal").textContent = "₹" + total;
+      list.textContent = "";
+      if (!dailyExpenses.length) {
+        const empty = document.createElement("small");
+        empty.textContent = "செலவுகள் எதுவும் பதிவு செய்யப்படவில்லை.";
+        list.appendChild(empty);
+        return;
+      }
+      dailyExpenses.forEach(e => {
+        const div = document.createElement("div");
+        div.className = "list-item";
+        const info = document.createElement("div");
+        const title = document.createElement("b");
+        title.textContent = `₹${e.amount} — ${e.item}`;
+        const br = document.createElement("br");
+        const dt = document.createElement("small");
+        dt.textContent = e.date || "";
+        info.appendChild(title);
+        info.appendChild(br);
+        info.appendChild(dt);
+        const b = document.createElement("button");
+        b.className = "del-btn";
+        b.textContent = "நீக்கு";
+        b.onclick = async () => { await deleteDoc(doc(db, "expenses", e.id)); renderExpensesUI(); };
+        div.appendChild(info);
+        div.appendChild(b);
+        list.appendChild(div);
+      });
+    }
+
+    document.getElementById("btnNotes").addEventListener("click", () => {
+      openModal("notesModal");
+      renderNotesUI();
+    });
+    document.getElementById("tabNotesBtn").addEventListener("click", () => {
+      document.getElementById("tabNotesBtn").classList.add("active");
+      document.getElementById("tabExpensesBtn").classList.remove("active");
+      document.getElementById("notesPanel").style.display = "block";
+      document.getElementById("expensesPanel").style.display = "none";
+      renderNotesUI();
+    });
+    document.getElementById("tabExpensesBtn").addEventListener("click", () => {
+      document.getElementById("tabExpensesBtn").classList.add("active");
+      document.getElementById("tabNotesBtn").classList.remove("active");
+      document.getElementById("expensesPanel").style.display = "block";
+      document.getElementById("notesPanel").style.display = "none";
+      renderExpensesUI();
+    });
+    document.getElementById("addNoteBtn").addEventListener("click", async () => {
+      const inp = document.getElementById("noteInput");
+      if (!inp.value.trim()) return;
+      await saveNote(inp.value.trim());
+      inp.value = "";
+      showToast("📝 Note சேமிச்சிட்டேன்!");
+      renderNotesUI();
+    });
+    document.getElementById("addExpBtn").addEventListener("click", async () => {
+      const amtEl = document.getElementById("expAmountInput");
+      const itemEl = document.getElementById("expItemInput");
+      const amt = parseFloat(amtEl.value);
+      if (Number.isNaN(amt) || amt <= 0 || !itemEl.value.trim()) return alert("தொகை மற்றும் விவரத்தை உள்ளிடவும்.");
+      await saveExpense(amt, itemEl.value.trim());
+      amtEl.value = "";
+      itemEl.value = "";
+      showToast(`💰 ₹${amt} செலவு சேமிச்சிட்டேன்!`);
+      renderExpensesUI();
+    });
+    document.getElementById("morningBriefBtn").addEventListener("click", () => {
+      closeModal("notesModal");
+      const prompt = micLang === "ta-IN"
+        ? "குட் மார்னிங் ஜார்விஸ்! இன்றைய தேதி, என் ரிமைண்டர்கள், முக்கிய notes, மற்றும் இன்றைய செலவு கணக்கைச் சுருக்கமா சொல்லு."
+        : "Good morning Jarvis! Give me a quick briefing with today's date, reminders, top notes, and today's expenses.";
+      askGemini(prompt);
+    });
+
+    // 5. Live Voice Waveform Visualizer
+    function stopWaveform() {
+      if (waveAnimId) { cancelAnimationFrame(waveAnimId); waveAnimId = null; }
+      if (waveMicStream) {
+        waveMicStream.getTracks().forEach(t => t.stop());
+        waveMicStream = null;
+      }
+      waveAnalyser = null;
+      waveCanvas.classList.remove("show");
+      waveCtx.clearRect(0, 0, waveCanvas.width, waveCanvas.height);
+    }
+
+    async function startWaveform(mode) {
+      stopWaveform();
+      waveCanvas.classList.add("show");
+      const bars = 16;
+      const accent = getComputedStyle(document.body).getPropertyValue("--accent").trim() || "#00f0ff";
+
+      if (mode === "mic" && navigator.mediaDevices?.getUserMedia) {
+        try {
+          const ctx = getAudioCtx();
+          if (ctx) {
+            waveMicStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            const src = ctx.createMediaStreamSource(waveMicStream);
+            waveAnalyser = ctx.createAnalyser();
+            waveAnalyser.fftSize = 64;
+            src.connect(waveAnalyser);
+          }
+        } catch (e) { waveAnalyser = null; }
+      }
+
+      const dataArr = waveAnalyser ? new Uint8Array(waveAnalyser.frequencyBinCount) : null;
+      let t = 0;
+      function draw() {
+        waveAnimId = requestAnimationFrame(draw);
+        waveCtx.clearRect(0, 0, waveCanvas.width, waveCanvas.height);
+        waveCtx.fillStyle = mode === "mic" ? "#22c55e" : accent;
+        const barW = 7;
+        const gap = 5;
+        const totalW = bars * (barW + gap) - gap;
+        const startX = (waveCanvas.width - totalW) / 2;
+
+        if (waveAnalyser && dataArr) waveAnalyser.getByteFrequencyData(dataArr);
+        for (let i = 0; i < bars; i++) {
+          let level;
+          if (dataArr) {
+            level = (dataArr[i % dataArr.length] || 0) / 255;
+          } else {
+            level = 0.25 + 0.55 * Math.abs(Math.sin(t + i * 0.45));
+          }
+          const h = Math.max(4, Math.round(level * 24));
+          const x = startX + i * (barW + gap);
+          const y = (waveCanvas.height - h) / 2;
+          waveCtx.fillRect(x, y, barW, h);
+        }
+        t += 0.16;
+      }
+      draw();
+    }
+
+    // 6. Hands-Free Wake Word ("ஜார்விஸ்" / "Jarvis")
+    function stopWakeListener() {
+      if (wakeRestartTimer) { clearTimeout(wakeRestartTimer); wakeRestartTimer = null; }
+      isWakeListening = false;
+      if (wakeRecognition) {
+        try { wakeRecognition.stop(); } catch (e) {}
+      }
+    }
+
+    function startWakeListener() {
+      if (!wakeWordEnabled || !SpeechRecognition || isListening || isThinking || isSpeaking || isWakeListening) return;
+      if (!wakeRecognition) {
+        wakeRecognition = new SpeechRecognition();
+        wakeRecognition.continuous = false;
+        wakeRecognition.interimResults = false;
+        wakeRecognition.onresult = (e) => {
+          const raw = (e.results?.[0]?.[0]?.transcript || "").trim();
+          const low = raw.toLowerCase();
+          const wakeMatch = raw.match(/(?:hey\s+|ஹே\s+)?(jarvis|ஜார்விஸ்)[,\s]*(.*)/i);
+          if (wakeMatch) {
+            stopWakeListener();
+            playSciFi("mic-on");
+            const after = (wakeMatch[2] || "").trim();
+            if (after.length > 2) {
+              captionEl.textContent = "நீங்கள்: " + after;
+              askGemini(after);
+            } else {
+              startListening();
+            }
+          } else if (low.includes("jarvis") || raw.includes("ஜார்விஸ்")) {
+            stopWakeListener();
+            playSciFi("mic-on");
+            startListening();
+          }
+        };
+        wakeRecognition.onend = () => {
+          isWakeListening = false;
+          if (wakeWordEnabled && !isListening && !isThinking && !isSpeaking) {
+            wakeRestartTimer = setTimeout(startWakeListener, 900);
+          }
+        };
+        wakeRecognition.onerror = () => {
+          isWakeListening = false;
+          if (wakeWordEnabled && !isListening && !isThinking && !isSpeaking) {
+            wakeRestartTimer = setTimeout(startWakeListener, 1500);
+          }
+        };
+      }
+      wakeRecognition.lang = micLang;
+      try {
+        isWakeListening = true;
+        wakeRecognition.start();
+      } catch (e) { isWakeListening = false; }
+    }
+
+    btnWakeWord.classList.toggle("active-toggle", wakeWordEnabled);
+    btnWakeWord.addEventListener("click", () => {
+      wakeWordEnabled = !wakeWordEnabled;
+      localStorage.setItem("robo_wake_word", wakeWordEnabled);
+      btnWakeWord.classList.toggle("active-toggle", wakeWordEnabled);
+      playSciFi(wakeWordEnabled ? "mic-on" : "mic-off");
+      if (wakeWordEnabled) {
+        captionEl.textContent = "👂 Wake Word ஆன்! 'ஜார்விஸ்' அல்லது 'Jarvis'னு கூப்பிடுங்க.";
+        startWakeListener();
+      } else {
+        stopWakeListener();
+        captionEl.textContent = "Wake Word நிறுத்திட்டேன் சார்.";
+      }
+      setFaceState("");
+    });
+    if (wakeWordEnabled) setTimeout(startWakeListener, 1200);
   </script>
 </body>
 </html>
