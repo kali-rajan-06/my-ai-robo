@@ -1,8 +1,6 @@
-MY AI ROBO - GITHUB PAGES அப்லோட் வழிகாட்டி
-===========================================
-1. GitHub-இல் 'my-ai-robo' என்ற புதிய Public Repository உருவாக்கவும்.
-2. இந்த ZIP ஃபைலை Extract செய்து, உள்ளே உள்ள 'index.html' மற்றும் 'manifest.json' ஆகிய 2 ஃபைல்களையும் GitHub-இல் Upload செய்யவும்.
-3. Repository Settings -> Pages -> Branch: 'main' தேர்ந்தெடுத்து Save கொடுக்கவும்.
-4. கிடைக்கும் GitHub Pages லிங்கை உங்கள் போன் Chrome-இல் திறக்கவும்.
-5. முதல் முறை ⚙️ Settings-இல் உங்கள் Gemini API Key-ஐ போட்டு Save செய்யவும்.
-6. Chrome மெனுவில் 'Add to Home screen' கொடுத்தால் ஒரு ஆப் போல கிளிக் செய்து பயன்படுத்தலாம்!
+MY AI ROBO v2.2 (Auto Tamil + English Voice & Fast Jarvis)
+================================================================
+1. இந்த ZIP ஃபைலை Extract செய்யவும்.
+2. உள்ளே உள்ள 'index.html' மற்றும் 'sw.js' ஆகிய 2 ஃபைல்களையும் உங்கள் GitHub 'my-ai-robo' Repository-இல் Upload செய்து Commit changes கொடுக்கவும்.
+3. 1 நிமிடம் கழித்து போனில் உள்ள ஆப்பைத் திறந்தால், அது தானாகவே v2.2-க்கு Auto-Update ஆகிவிடும்.
+4. இப்போது தமிழ் கேட்டால் தமிழ் குரலிலும், English கேட்டால் Jarvis English குரலிலும் இயல்பான வேகத்தில் (1.15x) தானாகவே மாறிப் பேசும்!

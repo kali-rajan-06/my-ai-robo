@@ -1,8 +1,25 @@
 {
   "name": "My AI Robo",
   "short_name": "AI Robo",
+  "description": "Smart Tamil & English AI Robot powered by Gemini & Firebase",
   "start_url": "./index.html",
-  "display": "fullscreen",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#050816",
-  "theme_color": "#050816"
+  "theme_color": "#050816",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
 }
