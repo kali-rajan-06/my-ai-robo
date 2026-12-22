@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#050816" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>My AI Robo v6.0 — Ultimate Jarvis HUD</title>
+  <title>My AI Robo v6.1 — Ultimate Jarvis HUD</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icon-192.png" />
   <style>
@@ -89,22 +89,28 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    html {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background: var(--bg);
+    }
     body {
       background: var(--bg-radial), var(--bg);
       color: var(--text);
-      height: 100vh;
-      height: 100dvh;
-      width: 100vw;
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
       overflow: hidden;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
+      user-select: none;
+      transition: background 0.35s ease;
       padding-top: env(safe-area-inset-top, 0px);
       padding-bottom: env(safe-area-inset-bottom, 0px);
-      user-select: none;
-      position: relative;
-      transition: background 0.35s ease;
     }
 
     /* Subtle HUD Grid Backdrop */
@@ -146,13 +152,27 @@
     /* Top Bar */
     .top-bar {
       width: 100%;
-      padding: 8px 10px;
+      padding: 8px 10px 4px;
       display: flex;
+      flex-direction: column;
       flex-shrink: 0;
+      z-index: 10;
+      gap: 7px;
+    }
+    .top-row {
+      width: 100%;
+      display: flex;
       justify-content: space-between;
       align-items: center;
-      z-index: 10;
       gap: 6px;
+    }
+    .top-dock {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+      padding: 0 2px;
     }
     .status-pill {
       display: flex;
@@ -258,8 +278,8 @@
     }
     .hud-rings {
       position: relative;
-      width: 268px;
-      height: 268px;
+      width: min(244px, 58vw);
+      height: min(244px, 58vw);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -535,7 +555,7 @@
     .bottom-bar {
       width: 100%;
       max-width: 680px;
-      padding: 6px 12px calc(16px + env(safe-area-inset-bottom, 0px));
+      padding: 6px 12px calc(56px + env(safe-area-inset-bottom, 0px));
       display: flex;
       gap: 8px;
       align-items: center;
@@ -919,16 +939,21 @@
 
   <div class="toast" id="appToast">🚀 புதிய அப்டேட் வந்திருக்கு! அப்டேட் ஆகுது...</div>
 
-  <!-- Top Bar -->
+  <!-- Top Bar (2-Row Mobile Safe HUD Header) -->
   <div class="top-bar">
-    <div class="status-pill">
-      <span id="dbDot" class="dot offline"></span>
-      <span id="statusText">இணைக்குது...</span>
+    <div class="top-row">
+      <div class="status-pill">
+        <span id="dbDot" class="dot offline"></span>
+        <span id="statusText">இணைக்குது...</span>
+      </div>
+      <div class="top-actions">
+        <button class="install-btn" id="btnInstall">📲</button>
+        <button class="lang-pill-btn" id="btnQuickLang" title="Mic Language Switch">தமிழ்/EN</button>
+        <button class="mode-pill-btn" id="btnModeQuick" title="Role Mode Switch">🦾 Jarvis</button>
+        <button class="icon-btn" id="btnSettings" title="Settings">⚙️</button>
+      </div>
     </div>
-    <div class="top-actions">
-      <button class="install-btn" id="btnInstall">📲 Install</button>
-      <button class="lang-pill-btn" id="btnQuickLang" title="Mic Language Switch">தமிழ்/EN</button>
-      <button class="mode-pill-btn" id="btnModeQuick" title="Role Mode Switch">🦾 Jarvis</button>
+    <div class="top-dock">
       <button class="icon-btn" id="btnWakeWord" title="Wake Word (Hey Jarvis)">👂</button>
       <button class="icon-btn" id="btnNotes" title="Notes, Expenses & Morning Briefing">📝</button>
       <button class="icon-btn" id="btnAutoTalk" title="Auto Listen Mode">🔄</button>
@@ -937,7 +962,6 @@
       <button class="icon-btn" id="btnMemory" title="Long-Term Memory">🧠</button>
       <button class="icon-btn" id="btnReminders" title="Reminders">⏰</button>
       <button class="icon-btn" id="btnHistory" title="History">💬</button>
-      <button class="icon-btn" id="btnSettings" title="Settings">⚙️</button>
     </div>
   </div>
 
@@ -977,7 +1001,7 @@
   <div class="action-bar" id="actionBar"></div>
 
   <!-- Live Caption -->
-  <div class="caption-box" id="caption">ஹாய் சார்! நான் உங்க ஜார்விஸ் v6.0. குட் மார்னிங், செலவு குறிப்பு, Mode Switch, Backup AI & Wake Word எல்லாம் ரெடியா இருக்கு!</div>
+  <div class="caption-box" id="caption">ஹாய் சார்! நான் உங்க ஜார்விஸ் v6.1. குட் மார்னிங், செலவு குறிப்பு, Mode Switch, Backup AI & Wake Word எல்லாம் ரெடியா இருக்கு!</div>
 
   <!-- Bottom Input Bar -->
   <div class="bottom-bar">
@@ -1236,7 +1260,7 @@
       </div>
       <button class="btn-secondary" id="resetUsageBtn" type="button" style="margin-bottom:10px;">📊 இன்றைய API Usage Counter Reset</button>
       <button class="btn-primary" id="saveSettingsBtn">சேமிக்கவும் (Save)</button>
-      <div class="ver-badge">My AI Robo • Version 6.0 (Ultimate Jarvis: Backup AI, Wake Word, Notes/Expenses, Modes & HUD Meter)</div>
+      <div class="ver-badge">My AI Robo • Version 6.1 (Mobile Nav Fix + 2-Row HUD Header)</div>
     </div>
   </div>
 
@@ -1291,7 +1315,7 @@
       query, orderBy, limit, serverTimestamp, onSnapshot
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const APP_VERSION = "6.0";
+    const APP_VERSION = "6.1";
 
     // Role / Mode Definitions
     const ROLE_MODES = [
@@ -3418,6 +3442,25 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
       setFaceState("");
     });
     if (wakeWordEnabled) setTimeout(startWakeListener, 1200);
+
+    // Sync body height with Android visualViewport (prevents clipping behind nav bar & keyboard)
+    function syncViewportHeight() {
+      const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+      document.body.style.height = Math.round(vh) + "px";
+      const isKeyboardOpen = window.visualViewport && (window.innerHeight - window.visualViewport.height > 120);
+      const bottomBar = document.querySelector(".bottom-bar");
+      if (bottomBar) {
+        bottomBar.style.paddingBottom = isKeyboardOpen
+          ? "10px"
+          : "calc(56px + env(safe-area-inset-bottom, 0px))";
+      }
+    }
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", syncViewportHeight);
+      window.visualViewport.addEventListener("scroll", syncViewportHeight);
+    }
+    window.addEventListener("resize", syncViewportHeight);
+    syncViewportHeight();
   </script>
 </body>
 </html>
