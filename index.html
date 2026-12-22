@@ -6,20 +6,91 @@
   <meta name="theme-color" content="#050816" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>My AI Robo v2.2</title>
+  <title>My AI Robo v5.0 — Iron Man HUD</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icon-192.png" />
   <style>
     :root {
-      --bg: #050816;
+      --bg: #040914;
+      --bg-radial: radial-gradient(circle at 50% 42%, rgba(0, 240, 255, 0.14), rgba(4, 9, 20, 0.98) 65%);
       --accent: #00f0ff;
+      --accent-2: #3b82f6;
       --accent-glow: rgba(0, 240, 255, 0.45);
-      --panel: rgba(15, 23, 42, 0.96);
+      --accent-soft: rgba(0, 240, 255, 0.12);
+      --panel: rgba(8, 16, 32, 0.96);
       --text: #e2e8f0;
+      --grid-color: rgba(0, 240, 255, 0.055);
+      --btn-text: #040914;
     }
+
+    /* Theme 2: J.A.R.V.I.S. Gold (Iron Man Hologram) */
+    body[data-theme="jarvis-gold"] {
+      --bg: #0e0802;
+      --bg-radial: radial-gradient(circle at 50% 42%, rgba(255, 174, 0, 0.16), rgba(14, 8, 2, 0.98) 65%);
+      --accent: #ffb703;
+      --accent-2: #fb8500;
+      --accent-glow: rgba(255, 183, 3, 0.5);
+      --accent-soft: rgba(255, 183, 3, 0.13);
+      --panel: rgba(22, 13, 4, 0.96);
+      --grid-color: rgba(255, 183, 3, 0.06);
+      --btn-text: #0e0802;
+    }
+
+    /* Theme 3: F.R.I.D.A.Y. Crimson (Mark Armor Red) */
+    body[data-theme="friday-red"] {
+      --bg: #110406;
+      --bg-radial: radial-gradient(circle at 50% 42%, rgba(255, 59, 48, 0.16), rgba(17, 4, 6, 0.98) 65%);
+      --accent: #ff4d4d;
+      --accent-2: #f97316;
+      --accent-glow: rgba(255, 77, 77, 0.5);
+      --accent-soft: rgba(255, 77, 77, 0.13);
+      --panel: rgba(24, 7, 10, 0.96);
+      --grid-color: rgba(255, 77, 77, 0.06);
+      --btn-text: #110406;
+    }
+
+    /* Theme 4: Stark Stealth Emerald */
+    body[data-theme="stealth-green"] {
+      --bg: #030e09;
+      --bg-radial: radial-gradient(circle at 50% 42%, rgba(16, 185, 129, 0.15), rgba(3, 14, 9, 0.98) 65%);
+      --accent: #10ff9a;
+      --accent-2: #06b6d4;
+      --accent-glow: rgba(16, 255, 154, 0.45);
+      --accent-soft: rgba(16, 255, 154, 0.12);
+      --panel: rgba(5, 22, 15, 0.96);
+      --grid-color: rgba(16, 255, 154, 0.055);
+      --btn-text: #030e09;
+    }
+
+    /* Theme 5: Vibranium Violet */
+    body[data-theme="vibranium-violet"] {
+      --bg: #090414;
+      --bg-radial: radial-gradient(circle at 50% 42%, rgba(168, 85, 247, 0.17), rgba(9, 4, 20, 0.98) 65%);
+      --accent: #c084fc;
+      --accent-2: #ec4899;
+      --accent-glow: rgba(192, 132, 252, 0.5);
+      --accent-soft: rgba(192, 132, 252, 0.14);
+      --panel: rgba(16, 8, 34, 0.96);
+      --grid-color: rgba(192, 132, 252, 0.06);
+      --btn-text: #090414;
+    }
+
+    /* Theme 6: Classic Minimal Robo Face */
+    body[data-theme="classic-robo"] {
+      --bg: #050816;
+      --bg-radial: #050816;
+      --accent: #00f0ff;
+      --accent-2: #3b82f6;
+      --accent-glow: rgba(0, 240, 255, 0.45);
+      --accent-soft: rgba(0, 240, 255, 0.12);
+      --panel: rgba(15, 23, 42, 0.96);
+      --grid-color: transparent;
+      --btn-text: #050816;
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body {
-      background: var(--bg);
+      background: var(--bg-radial), var(--bg);
       color: var(--text);
       height: 100dvh;
       width: 100vw;
@@ -29,12 +100,50 @@
       align-items: center;
       justify-content: space-between;
       user-select: none;
+      position: relative;
+      transition: background 0.35s ease;
     }
+
+    /* Subtle HUD Grid Backdrop */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(var(--grid-color) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+      background-size: 36px 36px;
+      z-index: 0;
+    }
+
+    /* HUD Corner Brackets (hidden in Classic Robo theme) */
+    .hud-corners {
+      position: fixed;
+      inset: 6px;
+      pointer-events: none;
+      z-index: 1;
+    }
+    body[data-theme="classic-robo"] .hud-corners,
+    body[data-theme="classic-robo"] .hud-rings {
+      display: none !important;
+    }
+    .hud-corner {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border: 2px solid var(--accent);
+      opacity: 0.45;
+    }
+    .hud-corner.tl { top: 0; left: 0; border-right: none; border-bottom: none; border-top-left-radius: 6px; }
+    .hud-corner.tr { top: 0; right: 0; border-left: none; border-bottom: none; border-top-right-radius: 6px; }
+    .hud-corner.bl { bottom: 0; left: 0; border-right: none; border-top: none; border-bottom-left-radius: 6px; }
+    .hud-corner.br { bottom: 0; right: 0; border-left: none; border-top: none; border-bottom-right-radius: 6px; }
 
     /* Top Bar */
     .top-bar {
       width: 100%;
-      padding: 12px 12px;
+      padding: 10px 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -46,10 +155,12 @@
       align-items: center;
       gap: 6px;
       background: rgba(255,255,255,0.06);
-      padding: 6px 10px;
+      border: 1px solid rgba(255,255,255,0.1);
+      padding: 6px 9px;
       border-radius: 20px;
-      font-size: 12px;
+      font-size: 11px;
       white-space: nowrap;
+      backdrop-filter: blur(8px);
     }
     .dot {
       width: 8px;
@@ -59,56 +170,61 @@
       box-shadow: 0 0 8px #22c55e;
     }
     .dot.offline { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
-    .top-actions { display: flex; gap: 6px; align-items: center; }
+    .top-actions { display: flex; gap: 5px; align-items: center; flex-wrap: nowrap; overflow-x: auto; }
     .icon-btn {
       background: rgba(255,255,255,0.08);
-      border: 1px solid rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.14);
       color: #fff;
-      width: 36px;
-      height: 36px;
+      width: 34px;
+      height: 34px;
       border-radius: 50%;
-      font-size: 16px;
+      font-size: 15px;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
+      backdrop-filter: blur(6px);
     }
     .lang-pill-btn {
-      background: rgba(0, 240, 255, 0.14);
-      border: 1px solid rgba(0, 240, 255, 0.45);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
       color: var(--accent);
-      height: 36px;
-      padding: 0 10px;
-      border-radius: 18px;
-      font-size: 12px;
+      height: 34px;
+      padding: 0 9px;
+      border-radius: 17px;
+      font-size: 11px;
       font-weight: 700;
       cursor: pointer;
+      flex-shrink: 0;
     }
     .icon-btn.active-toggle {
-      background: rgba(0, 240, 255, 0.22);
+      background: var(--accent-soft);
       border-color: var(--accent);
       box-shadow: 0 0 12px var(--accent-glow);
     }
     .install-btn {
       display: none;
-      background: linear-gradient(135deg, #00f0ff, #3b82f6);
-      color: #050816;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: var(--btn-text);
       border: none;
       padding: 6px 10px;
       border-radius: 20px;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
       cursor: pointer;
+      flex-shrink: 0;
     }
     .icon-btn:active, .lang-pill-btn:active { transform: scale(0.92); }
 
-    /* Update Toast */
+    /* Toast */
     .toast {
       position: fixed;
-      top: 62px;
+      top: 58px;
       left: 50%;
       transform: translateX(-50%);
-      background: #0ea5e9;
+      background: var(--panel);
+      border: 1px solid var(--accent);
       color: #fff;
       padding: 8px 16px;
       border-radius: 20px;
@@ -116,11 +232,13 @@
       font-weight: 600;
       display: none;
       z-index: 100;
-      box-shadow: 0 4px 20px rgba(14,165,233,0.5);
+      box-shadow: 0 4px 20px var(--accent-glow);
+      max-width: 90vw;
+      text-align: center;
     }
     .toast.show { display: block; }
 
-    /* Robot Face */
+    /* Robot Face / Iron Man Arc Reactor HUD */
     .face-container {
       flex: 1;
       display: flex;
@@ -129,31 +247,130 @@
       justify-content: center;
       width: 100%;
       cursor: pointer;
+      position: relative;
+      z-index: 2;
     }
+    .hud-rings {
+      position: relative;
+      width: 268px;
+      height: 268px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .hud-ring {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .ring-outer {
+      inset: 0;
+      border: 2px dashed var(--accent);
+      opacity: 0.42;
+      animation: spinSlow 24s linear infinite;
+      box-shadow: 0 0 26px var(--accent-soft), inset 0 0 26px var(--accent-soft);
+    }
+    .ring-mid {
+      inset: 16px;
+      border: 3px solid transparent;
+      border-top-color: var(--accent);
+      border-bottom-color: var(--accent);
+      opacity: 0.72;
+      animation: spinReverse 9s linear infinite;
+    }
+    .ring-inner {
+      inset: 34px;
+      border: 1.5px solid var(--accent);
+      opacity: 0.28;
+    }
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes spinReverse {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+    .listening .ring-mid {
+      border-top-color: #22c55e;
+      border-bottom-color: #22c55e;
+      animation-duration: 3s;
+      opacity: 0.95;
+    }
+    .thinking .ring-outer {
+      animation-duration: 5s;
+      border-color: #f59e0b;
+      opacity: 0.85;
+    }
+    .speaking .ring-outer {
+      animation-duration: 8s;
+      box-shadow: 0 0 42px var(--accent-glow), inset 0 0 32px var(--accent-glow);
+      opacity: 0.85;
+    }
+    .hud-core {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    body[data-theme="classic-robo"] .hud-core {
+      position: static;
+    }
+
+    .hud-label {
+      margin-top: 12px;
+      font-size: 11px;
+      letter-spacing: 2.2px;
+      text-transform: uppercase;
+      color: var(--accent);
+      opacity: 0.8;
+      font-weight: 700;
+    }
+    body[data-theme="classic-robo"] .hud-label { display: none; }
+
     .eyes {
       display: flex;
+      gap: 34px;
+      margin-bottom: 24px;
+    }
+    body[data-theme="classic-robo"] .eyes {
       gap: 48px;
       margin-bottom: 34px;
     }
     .eye {
-      width: 82px;
-      height: 96px;
+      width: 56px;
+      height: 66px;
       background: var(--accent);
-      border-radius: 42px;
-      box-shadow: 0 0 32px var(--accent-glow), inset 0 0 14px rgba(255,255,255,0.6);
+      border-radius: 30px;
+      box-shadow: 0 0 28px var(--accent-glow), inset 0 0 12px rgba(255,255,255,0.65);
       transition: all 0.25s ease;
       position: relative;
       animation: blink 4.5s infinite;
     }
+    body[data-theme="classic-robo"] .eye {
+      width: 82px;
+      height: 96px;
+      border-radius: 42px;
+    }
     .eye::after {
       content: "";
       position: absolute;
+      top: 12px;
+      left: 12px;
+      width: 13px;
+      height: 13px;
+      background: rgba(255,255,255,0.88);
+      border-radius: 50%;
+    }
+    body[data-theme="classic-robo"] .eye::after {
       top: 16px;
       left: 18px;
       width: 18px;
       height: 18px;
-      background: rgba(255,255,255,0.85);
-      border-radius: 50%;
     }
     @keyframes blink {
       0%, 94%, 100% { transform: scaleY(1); }
@@ -161,18 +378,22 @@
     }
     .listening .eye {
       background: #22c55e;
-      box-shadow: 0 0 36px rgba(34, 197, 94, 0.65);
+      box-shadow: 0 0 36px rgba(34, 197, 94, 0.7);
       transform: scale(1.08);
     }
     .thinking .eye {
       background: #f59e0b;
-      box-shadow: 0 0 36px rgba(245, 158, 11, 0.65);
-      animation: pulse 0.8s infinite alternate;
+      box-shadow: 0 0 36px rgba(245, 158, 11, 0.7);
+      animation: pulse 0.75s infinite alternate;
     }
     .happy .eye {
+      height: 36px;
+      border-radius: 30px 30px 10px 10px;
+      background: var(--accent-2);
+    }
+    body[data-theme="classic-robo"] .happy .eye {
       height: 52px;
       border-radius: 42px 42px 12px 12px;
-      background: #38bdf8;
     }
     @keyframes pulse {
       from { transform: scale(0.95); opacity: 0.75; }
@@ -183,25 +404,104 @@
     .mouth {
       display: flex;
       align-items: center;
-      gap: 8px;
-      height: 36px;
+      gap: 7px;
+      height: 30px;
     }
     .bar {
-      width: 10px;
-      height: 10px;
+      width: 8px;
+      height: 8px;
       border-radius: 8px;
       background: var(--accent);
       box-shadow: 0 0 12px var(--accent-glow);
       transition: height 0.12s ease;
     }
+    body[data-theme="classic-robo"] .bar { width: 10px; height: 10px; }
     .speaking .bar:nth-child(1) { animation: talk 0.45s infinite alternate; }
     .speaking .bar:nth-child(2) { animation: talk 0.35s 0.1s infinite alternate; }
     .speaking .bar:nth-child(3) { animation: talk 0.4s 0.05s infinite alternate; }
     .speaking .bar:nth-child(4) { animation: talk 0.3s 0.15s infinite alternate; }
     .speaking .bar:nth-child(5) { animation: talk 0.45s 0.08s infinite alternate; }
     @keyframes talk {
-      from { height: 8px; }
-      to { height: 34px; }
+      from { height: 7px; }
+      to { height: 30px; }
+    }
+
+    /* Attached Photo Preview Strip */
+    .img-preview-bar {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      padding: 6px 12px;
+      border-radius: 14px;
+      margin-bottom: 6px;
+      z-index: 3;
+      max-width: 92%;
+    }
+    .img-preview-bar.show { display: flex; }
+    .img-preview-bar img {
+      width: 44px;
+      height: 44px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--accent);
+    }
+    .img-preview-bar span { font-size: 12px; color: #f8fafc; }
+
+    /* Quick Action Bar (App Launcher + Live Web Sources) */
+    .action-bar {
+      width: 92%;
+      max-width: 680px;
+      display: none;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 8px;
+      z-index: 3;
+    }
+    .action-bar.show { display: flex; }
+    .launch-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(135deg, var(--accent-soft), rgba(59,130,246,0.22));
+      border: 1px solid var(--accent);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 22px;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      box-shadow: 0 0 14px var(--accent-glow);
+      cursor: pointer;
+    }
+    .source-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.18);
+      color: #bae6fd;
+      padding: 4px 10px;
+      border-radius: 14px;
+      font-size: 11px;
+      text-decoration: none;
+      max-width: 180px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .action-dismiss {
+      background: rgba(255,255,255,0.12);
+      border: none;
+      color: #cbd5e1;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      font-size: 12px;
+      cursor: pointer;
     }
 
     /* Caption */
@@ -212,41 +512,60 @@
       max-height: 110px;
       overflow-y: auto;
       text-align: center;
-      font-size: 16px;
+      font-size: 15.5px;
       line-height: 1.45;
       color: #f8fafc;
       padding: 8px 14px;
       margin-bottom: 8px;
-      background: rgba(255,255,255,0.04);
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
       border-radius: 14px;
+      z-index: 3;
+      backdrop-filter: blur(6px);
     }
 
     /* Bottom Controls */
     .bottom-bar {
       width: 100%;
       max-width: 680px;
-      padding: 8px 14px 18px;
+      padding: 6px 12px 16px;
       display: flex;
-      gap: 10px;
+      gap: 8px;
       align-items: center;
+      z-index: 3;
     }
     .text-input {
       flex: 1;
       background: rgba(255,255,255,0.08);
-      border: 1px solid rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.18);
       color: #fff;
-      padding: 12px 14px;
+      padding: 11px 14px;
       border-radius: 24px;
-      font-size: 15px;
+      font-size: 14.5px;
       outline: none;
+      min-width: 0;
+    }
+    .cam-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 19px;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
     .mic-btn {
-      width: 54px;
-      height: 54px;
+      width: 52px;
+      height: 52px;
       border-radius: 50%;
       border: none;
       background: var(--accent);
-      color: #050816;
+      color: var(--btn-text);
       font-size: 22px;
       font-weight: bold;
       cursor: pointer;
@@ -259,11 +578,105 @@
       box-shadow: 0 0 24px rgba(239, 68, 68, 0.7);
     }
 
+    /* Live Camera Vision Overlay */
+    .camera-overlay {
+      position: fixed;
+      inset: 0;
+      background: #000;
+      z-index: 80;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .camera-overlay.open { display: flex; }
+    .cam-stage {
+      position: relative;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    #camVideo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .cam-hud-frame {
+      position: absolute;
+      inset: 14% 10%;
+      border: 2px solid var(--accent);
+      border-radius: 16px;
+      box-shadow: 0 0 24px var(--accent-glow), inset 0 0 24px var(--accent-soft);
+      pointer-events: none;
+    }
+    .cam-scan-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+      animation: scanMove 2.4s ease-in-out infinite alternate;
+    }
+    @keyframes scanMove {
+      from { top: 4%; }
+      to { top: 96%; }
+    }
+    .cam-top {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 5;
+    }
+    .cam-badge {
+      background: rgba(0,0,0,0.65);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+    }
+    .cam-bottom {
+      background: rgba(4, 9, 20, 0.92);
+      border-top: 1px solid rgba(255,255,255,0.12);
+      padding: 12px 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .cam-prompt-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .cam-controls {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+    }
+    .shutter-btn {
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      border: 4px solid var(--accent);
+      background: radial-gradient(circle, #fff 40%, var(--accent) 100%);
+      box-shadow: 0 0 24px var(--accent-glow);
+      cursor: pointer;
+    }
+    .shutter-btn:active { transform: scale(0.92); }
+
     /* Modals */
     .modal {
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.75);
+      background: rgba(0,0,0,0.78);
       display: none;
       align-items: center;
       justify-content: center;
@@ -273,13 +686,14 @@
     .modal.open { display: flex; }
     .modal-card {
       background: var(--panel);
-      border: 1px solid rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.16);
       border-radius: 18px;
       width: 100%;
       max-width: 440px;
       max-height: 86dvh;
       overflow-y: auto;
       padding: 20px;
+      box-shadow: 0 0 36px rgba(0,0,0,0.6);
     }
     .modal-header {
       display: flex;
@@ -289,7 +703,7 @@
     }
     .field { margin-bottom: 13px; }
     .field label { display: flex; justify-content: space-between; font-size: 13px; color: #94a3b8; margin-bottom: 5px; }
-    .field input[type="text"], .field input[type="password"], .field input[type="datetime-local"], .field select {
+    .field input[type="text"], .field input[type="tel"], .field input[type="password"], .field input[type="datetime-local"], .field select {
       width: 100%;
       padding: 10px 12px;
       border-radius: 10px;
@@ -298,8 +712,54 @@
       color: #fff;
       font-size: 14px;
     }
-    .field select option { background: #0f172a; color: #fff; }
+    .field select option, .field select optgroup { background: #0f172a; color: #fff; }
     .field input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .section-box {
+      background: var(--accent-soft);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 13px;
+    }
+    .section-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 10px;
+      letter-spacing: 0.4px;
+    }
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .theme-card {
+      background: rgba(255,255,255,0.06);
+      border: 1.5px solid rgba(255,255,255,0.14);
+      border-radius: 12px;
+      padding: 10px;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-align: left;
+    }
+    .theme-card.selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 12px var(--accent-glow);
+      background: var(--accent-soft);
+    }
+    .theme-swatch {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 2px solid rgba(255,255,255,0.6);
+    }
     .toggle-row {
       display: flex;
       justify-content: space-between;
@@ -307,8 +767,9 @@
       background: rgba(255,255,255,0.05);
       padding: 10px 12px;
       border-radius: 10px;
-      margin-bottom: 12px;
-      font-size: 14px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      gap: 8px;
     }
     .btn-row { display: flex; gap: 8px; margin-bottom: 12px; }
     .btn-primary {
@@ -317,7 +778,7 @@
       border: none;
       border-radius: 12px;
       background: var(--accent);
-      color: #050816;
+      color: var(--btn-text);
       font-weight: 700;
       font-size: 15px;
       cursor: pointer;
@@ -327,7 +788,7 @@
       padding: 10px;
       border: 1px solid var(--accent);
       border-radius: 12px;
-      background: rgba(0,240,255,0.1);
+      background: var(--accent-soft);
       color: var(--accent);
       font-weight: 600;
       font-size: 13px;
@@ -343,6 +804,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
+      word-break: break-word;
     }
     .del-btn {
       background: #ef4444;
@@ -357,25 +819,41 @@
     .ver-badge {
       text-align: center;
       font-size: 12px;
-      color: #64748b;
+      color: #94a3b8;
       margin-top: 12px;
+    }
+    .hint-text {
+      font-size: 11px;
+      color: #94a3b8;
+      margin-top: 4px;
+      line-height: 1.35;
     }
   </style>
 </head>
-<body>
+<body data-theme="mark85-cyan">
 
-  <div class="toast" id="updateToast">🚀 புதிய அப்டேட் கிடைத்துள்ளது! புதுப்பிக்கிறது...</div>
+  <!-- Iron Man HUD Corner Frame -->
+  <div class="hud-corners">
+    <div class="hud-corner tl"></div>
+    <div class="hud-corner tr"></div>
+    <div class="hud-corner bl"></div>
+    <div class="hud-corner br"></div>
+  </div>
+
+  <div class="toast" id="appToast">🚀 புதிய அப்டேட் வந்திருக்கு! அப்டேட் ஆகுது...</div>
 
   <!-- Top Bar -->
   <div class="top-bar">
     <div class="status-pill">
       <span id="dbDot" class="dot offline"></span>
-      <span id="statusText">இணைக்கிறது...</span>
+      <span id="statusText">இணைக்குது...</span>
     </div>
     <div class="top-actions">
       <button class="install-btn" id="btnInstall">📲 Install</button>
       <button class="lang-pill-btn" id="btnQuickLang" title="Mic Language Switch">தமிழ்/EN</button>
       <button class="icon-btn" id="btnAutoTalk" title="Auto Listen Mode">🔄</button>
+      <button class="icon-btn" id="btnThemeQuick" title="Iron Man Themes">🎨</button>
+      <button class="icon-btn" id="btnContacts" title="Quick Contacts">📞</button>
       <button class="icon-btn" id="btnMemory" title="Long-Term Memory">🧠</button>
       <button class="icon-btn" id="btnReminders" title="Reminders">⏰</button>
       <button class="icon-btn" id="btnHistory" title="History">💬</button>
@@ -383,29 +861,112 @@
     </div>
   </div>
 
-  <!-- Robot Face -->
-  <div class="face-container" id="faceArea" title="பேச முகத்தைத் தட்டவும்">
-    <div class="eyes">
-      <div class="eye"></div>
-      <div class="eye"></div>
+  <!-- Robot Face / Iron Man Arc Reactor HUD -->
+  <div class="face-container" id="faceArea" title="பேச அல்லது நிறுத்த முகத்தைத் தட்டுங்க">
+    <div class="hud-rings">
+      <div class="hud-ring ring-outer"></div>
+      <div class="hud-ring ring-mid"></div>
+      <div class="hud-ring ring-inner"></div>
+      <div class="hud-core">
+        <div class="eyes">
+          <div class="eye"></div>
+          <div class="eye"></div>
+        </div>
+        <div class="mouth">
+          <div class="bar"></div>
+          <div class="bar"></div>
+          <div class="bar"></div>
+          <div class="bar"></div>
+          <div class="bar"></div>
+        </div>
+      </div>
     </div>
-    <div class="mouth">
-      <div class="bar"></div>
-      <div class="bar"></div>
-      <div class="bar"></div>
-      <div class="bar"></div>
-      <div class="bar"></div>
-    </div>
+    <div class="hud-label" id="hudLabel">J.A.R.V.I.S. • STANDBY</div>
   </div>
 
+  <!-- Attached Camera Photo Preview -->
+  <div class="img-preview-bar" id="imgPreviewBar">
+    <img id="imgPreviewThumb" alt="Captured" />
+    <span>📷 போட்டோ ரெடி — கேள்வி கேளுங்க சார்!</span>
+    <button class="action-dismiss" id="clearImgBtn" title="Remove">✕</button>
+  </div>
+
+  <!-- Quick App Launcher & Live Web Sources Bar -->
+  <div class="action-bar" id="actionBar"></div>
+
   <!-- Live Caption -->
-  <div class="caption-box" id="caption">வணக்கம் சார்! நான் ஜார்விஸ். தமிழ் அல்லது ஆங்கிலம் எதில் வேண்டுமானாலும் பேசலாம்.</div>
+  <div class="caption-box" id="caption">ஹாய் சார்! நான் உங்க ஜார்விஸ் v5.0. கேமராவில எதையாவது காட்டி கேக்கலாம், புது Iron Man HUD themes-ஐ 🎨 பட்டன்ல மாத்தலாம்!</div>
 
   <!-- Bottom Input Bar -->
   <div class="bottom-bar">
-    <input type="text" id="textInput" class="text-input" placeholder="தமிழ் அல்லது ஆங்கிலத்தில் கேளுங்கள்..." />
+    <button class="cam-btn" id="btnCamera" title="Live Camera Vision">📷</button>
+    <input type="text" id="textInput" class="text-input" placeholder="தமிழ் அல்லது இங்கிலீஷ்ல கேளுங்க..." />
     <button class="icon-btn" id="btnSend" title="Send">➤</button>
-    <button class="mic-btn" id="btnMic" title="Speak">🎤</button>
+    <button class="mic-btn" id="btnMic" title="Speak / Stop">🎤</button>
+  </div>
+
+  <!-- Hidden Gallery File Picker -->
+  <input type="file" id="galleryInput" accept="image/*" style="display:none;" />
+
+  <!-- Live Camera Vision Overlay -->
+  <div class="camera-overlay" id="cameraOverlay">
+    <div class="cam-stage">
+      <video id="camVideo" autoplay playsinline muted></video>
+      <div class="cam-hud-frame">
+        <div class="cam-scan-line"></div>
+      </div>
+      <div class="cam-top">
+        <div class="cam-badge">🎯 JARVIS VISION SCAN</div>
+        <button class="icon-btn" id="closeCamBtn" title="Close Camera">✕</button>
+      </div>
+    </div>
+    <div class="cam-bottom">
+      <div class="cam-prompt-row">
+        <input type="text" id="camPromptInput" class="text-input" placeholder="எ.கா: இது என்ன? / இந்த பில் டோட்டல் சொல்லு..." />
+      </div>
+      <div class="cam-controls">
+        <button class="icon-btn" id="galleryCamBtn" title="Gallery" style="width:48px;height:48px;font-size:20px;">🖼️</button>
+        <button class="shutter-btn" id="captureCamBtn" title="Scan & Ask Jarvis"></button>
+        <button class="icon-btn" id="switchCamBtn" title="Switch Camera" style="width:48px;height:48px;font-size:20px;">🔁</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Theme Picker Modal -->
+  <div class="modal" id="themeModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>🎨 Iron Man & Jarvis Themes</h3>
+        <button class="icon-btn" onclick="closeModal('themeModal')">✕</button>
+      </div>
+      <div class="theme-grid" id="quickThemeGrid"></div>
+      <div class="toggle-row" style="margin-top:12px;">
+        <span>🔊 Sci-Fi HUD சவுண்ட் எஃபெக்ட்ஸ்</span>
+        <input type="checkbox" id="sfxQuickToggle" checked style="width:20px;height:20px;" />
+      </div>
+      <button class="btn-secondary" id="testSfxBtn" type="button">🔊 Sci-Fi Sound Test</button>
+    </div>
+  </div>
+
+  <!-- Quick Contacts Modal -->
+  <div class="modal" id="contactsModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>📞 Quick Contacts (Call / WhatsApp)</h3>
+        <button class="icon-btn" onclick="closeModal('contactsModal')">✕</button>
+      </div>
+      <div class="hint-text" style="margin-bottom:10px;">
+        இங்கே சேமிச்சா "அப்பாவுக்கு கால் பண்ணு" அல்லது "ரவிக்கு வாட்ஸ்அப் அனுப்பு"னு சொன்னவுடன் ஜார்விஸ் திறக்கும்!
+      </div>
+      <div class="field">
+        <input type="text" id="contactNameInput" placeholder="பெயர் (எ.கா: அப்பா, Amma, Ravi)" />
+      </div>
+      <div class="field">
+        <input type="tel" id="contactPhoneInput" placeholder="போன் நம்பர் (எ.கா: 9876543210)" />
+      </div>
+      <button class="btn-primary" id="addContactBtn" style="margin-bottom:14px;">+ Contact சேர்</button>
+      <div id="contactsList">ஏற்றுகிறது...</div>
+    </div>
   </div>
 
   <!-- Settings Modal -->
@@ -420,37 +981,109 @@
         <input type="password" id="apiKeyInput" placeholder="AIzaSy..." />
       </div>
       <div class="field">
-        <label>Gemini மாடல் (Model)</label>
+        <label>Gemini Chat & Vision மாடல்</label>
         <input type="text" id="modelInput" value="gemini-3.5-flash-lite" />
       </div>
       <div class="field">
         <label>மொழி முறை (Language Mode)</label>
         <select id="langSelect">
-          <option value="auto">Auto (தமிழ் + English தானியங்கி)</option>
-          <option value="ta-IN">தமிழ் மட்டும் (Tamil Only)</option>
+          <option value="auto">Auto (பேச்சுத் தமிழ் + English தானியங்கி)</option>
+          <option value="ta-IN">பேச்சுத் தமிழ் மட்டும் (Spoken Tamil Only)</option>
           <option value="en-GB">English (UK - Jarvis Style)</option>
         </select>
       </div>
-      <div class="field">
-        <label>தமிழ் குரல் (Tamil Voice)</label>
-        <select id="taVoiceSelect"></select>
+
+      <!-- Theme & HUD Section -->
+      <div class="section-box">
+        <div class="section-title">🎨 IRON MAN HUD THEME & SCI-FI SOUND</div>
+        <div class="field">
+          <label>தீம் தேர்வு (Choose Theme)</label>
+          <select id="themeSelect">
+            <option value="mark85-cyan">🔵 Mark 85 Cyan HUD (Iron Man Classic)</option>
+            <option value="jarvis-gold">🟡 J.A.R.V.I.S. Gold Hologram</option>
+            <option value="friday-red">🔴 F.R.I.D.A.Y. Crimson Armor</option>
+            <option value="stealth-green">🟢 Stark Stealth Emerald</option>
+            <option value="vibranium-violet">🟣 Vibranium Violet Neon</option>
+            <option value="classic-robo">🤖 Classic Robo Face (Minimal)</option>
+          </select>
+        </div>
+        <div class="toggle-row" style="margin-bottom:0;">
+          <span>🔊 Sci-Fi HUD சவுண்ட் எஃபெக்ட்ஸ்</span>
+          <input type="checkbox" id="sfxToggle" checked style="width:20px;height:20px;" />
+        </div>
       </div>
-      <div class="field">
-        <label>ஆங்கிலக் குரல் (English Jarvis Voice)</label>
-        <select id="enVoiceSelect"></select>
+
+      <!-- Smart Capabilities Section -->
+      <div class="section-box">
+        <div class="section-title">🌐 LIVE SEARCH & APP LAUNCHER</div>
+        <div class="toggle-row">
+          <span>🌐 Live Google Search (வானிலை, செய்தி, விலை)</span>
+          <input type="checkbox" id="liveSearchToggle" checked style="width:20px;height:20px;" />
+        </div>
+        <div class="toggle-row" style="margin-bottom:0;">
+          <span>🚀 ஆப்களைத் தானாகத் திறக்க (Auto-Launch Apps)</span>
+          <input type="checkbox" id="autoLaunchToggle" checked style="width:20px;height:20px;" />
+        </div>
       </div>
-      <div class="field">
-        <label><span>குரல் ஆழம் (Jarvis Male Pitch)</span><span id="pitchVal">0.78</span></label>
-        <input type="range" id="pitchInput" min="0.55" max="1.25" step="0.02" value="0.78" />
+
+      <!-- Stylish AI Voice Section -->
+      <div class="section-box">
+        <div class="section-title">🎙️ JARVIS AI VOICE STUDIO (30 குரல்கள்)</div>
+        <div class="field">
+          <label>குரல் எஞ்சின் (Voice Engine)</label>
+          <select id="voiceEngineSelect">
+            <option value="gemini">✨ Gemini AI Studio Voice (Jarvis Realistic)</option>
+            <option value="device">📱 Device Voice (Offline / Fast)</option>
+          </select>
+        </div>
+
+        <div id="geminiVoiceFields">
+          <div class="field">
+            <label>AI குரலைத் தேர்வு செய் (30 Studio Voices)</label>
+            <select id="geminiVoiceSelect"></select>
+            <div class="hint-text">⭐ Jarvis-க்கு சிறந்தவை: Charon, Orus, Algieba, Alnilam, Algenib, Rasalgethi</div>
+          </div>
+          <div class="field">
+            <label>பேசும் ஸ்டைல் (Voice Style / Mood)</label>
+            <select id="voiceStyleSelect">
+              <option value="jarvis">🦾 Iron Man J.A.R.V.I.S. (Stylish, Calm & Sharp)</option>
+              <option value="buddy">😎 Cool Buddy (Casual, Friendly & Natural)</option>
+              <option value="hero">⚡ Action Hero (Deep, Bold & Energetic)</option>
+              <option value="smooth">🌙 Late Night Smooth (Soft, Deep & Relaxed)</option>
+              <option value="crisp">🎙️ Pro Anchor (Fast, Crisp & Clear)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>TTS மாடல் (Gemini Audio Model)</label>
+            <input type="text" id="ttsModelInput" value="gemini-2.5-flash-preview-tts" />
+          </div>
+        </div>
+
+        <div id="deviceVoiceFields" style="display:none;">
+          <div class="field">
+            <label>தமிழ் Device குரல் (Tamil Voice)</label>
+            <select id="taVoiceSelect"></select>
+          </div>
+          <div class="field">
+            <label>ஆங்கில Device குரல் (English Voice)</label>
+            <select id="enVoiceSelect"></select>
+          </div>
+          <div class="field">
+            <label><span>Device குரல் ஆழம் (Pitch)</span><span id="pitchVal">0.78</span></label>
+            <input type="range" id="pitchInput" min="0.55" max="1.25" step="0.02" value="0.78" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label><span>பேசும் வேகம் (Speed)</span><span id="rateVal">1.05</span></label>
+          <input type="range" id="rateInput" min="0.80" max="1.45" step="0.05" value="1.05" />
+        </div>
+        <div class="btn-row" style="margin-bottom:0;">
+          <button class="btn-secondary" id="testTaBtn" type="button">🔊 தமிழ் Test</button>
+          <button class="btn-secondary" id="testEnBtn" type="button">🔊 English Test</button>
+        </div>
       </div>
-      <div class="field">
-        <label><span>பேசும் வேகம் (Speed)</span><span id="rateVal">1.15</span></label>
-        <input type="range" id="rateInput" min="0.80" max="1.50" step="0.05" value="1.15" />
-      </div>
-      <div class="btn-row">
-        <button class="btn-secondary" id="testTaBtn" type="button">🔊 தமிழ் Test</button>
-        <button class="btn-secondary" id="testEnBtn" type="button">🔊 English Test</button>
-      </div>
+
       <div class="field">
         <label>ரோபோ பெயர்</label>
         <input type="text" id="roboNameInput" value="Jarvis" />
@@ -460,7 +1093,7 @@
         <input type="checkbox" id="wakeLockToggle" checked style="width:20px;height:20px;" />
       </div>
       <button class="btn-primary" id="saveSettingsBtn">சேமிக்கவும் (Save)</button>
-      <div class="ver-badge">My AI Robo • Version 2.2 (Auto TA+EN Voice & Fast Jarvis)</div>
+      <div class="ver-badge">My AI Robo • Version 5.0 (Iron Man HUD + Camera Vision)</div>
     </div>
   </div>
 
@@ -483,7 +1116,7 @@
   <div class="modal" id="remindersModal">
     <div class="modal-card">
       <div class="modal-header">
-        <h3>⏰ ரிமைண்டர்கள் (Firebase Cloud)</h3>
+        <h3>⏰ ரிமைண்டர்கள் (Real-Time Cloud)</h3>
         <button class="icon-btn" onclick="closeModal('remindersModal')">✕</button>
       </div>
       <div class="field">
@@ -512,17 +1145,196 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
       getFirestore, collection, addDoc, getDocs, deleteDoc, doc,
-      query, orderBy, limit, serverTimestamp
+      query, orderBy, limit, serverTimestamp, onSnapshot
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const APP_VERSION = "2.2";
+    const APP_VERSION = "5.0";
 
-    // One-time v2.2 speed & auto-lang defaults upgrade
-    if (localStorage.getItem("robo_migrated_v22") !== "yes") {
-      localStorage.setItem("robo_lang", "auto");
-      localStorage.setItem("robo_rate", "1.15");
-      localStorage.setItem("robo_pitch", "0.78");
-      localStorage.setItem("robo_migrated_v22", "yes");
+    // Available Iron Man / Jarvis Themes
+    const THEMES = [
+      { id: "mark85-cyan", name: "Mark 85 Cyan HUD", swatch: "#00f0ff", meta: "#040914" },
+      { id: "jarvis-gold", name: "J.A.R.V.I.S. Gold", swatch: "#ffb703", meta: "#0e0802" },
+      { id: "friday-red", name: "F.R.I.D.A.Y. Crimson", swatch: "#ff4d4d", meta: "#110406" },
+      { id: "stealth-green", name: "Stark Stealth Green", swatch: "#10ff9a", meta: "#030e09" },
+      { id: "vibranium-violet", name: "Vibranium Violet", swatch: "#c084fc", meta: "#090414" },
+      { id: "classic-robo", name: "Classic Robo Face", swatch: "#38bdf8", meta: "#050816" }
+    ];
+
+    // All 30 Gemini AI Studio Voices
+    const GEMINI_VOICE_GROUPS = [
+      {
+        label: "🦾 Top Jarvis Style (Deep & Stylish Male)",
+        voices: [
+          { id: "Charon", desc: "Charon — Deep, Calm & Stylish Jarvis ⭐" },
+          { id: "Orus", desc: "Orus — Firm, Smart & Command Male ⭐" },
+          { id: "Algieba", desc: "Algieba — Smooth, Sleek & Classy Male ⭐" },
+          { id: "Alnilam", desc: "Alnilam — Confident & Bold Male ⭐" },
+          { id: "Algenib", desc: "Algenib — Deep Gravelly & Cinematic Male" },
+          { id: "Rasalgethi", desc: "Rasalgethi — Pro Narrator & Sharp Male" }
+        ]
+      },
+      {
+        label: "😎 Casual, Energetic & Friendly Male Voices",
+        voices: [
+          { id: "Fenrir", desc: "Fenrir — Energetic & Action Hero Male" },
+          { id: "Puck", desc: "Puck — Upbeat, Lively & Cool Male" },
+          { id: "Iapetus", desc: "Iapetus — Crisp & Clear Male" },
+          { id: "Schedar", desc: "Schedar — Steady & Balanced Male" },
+          { id: "Enceladus", desc: "Enceladus — Soft, Deep & Breathy Male" },
+          { id: "Umbriel", desc: "Umbriel — Relaxed & Easy-going Male" },
+          { id: "Achird", desc: "Achird — Friendly & Warm Male" },
+          { id: "Zubenelgenubi", desc: "Zubenelgenubi — Casual Buddy Male" },
+          { id: "Sadachbia", desc: "Sadachbia — Lively & Expressive Male" },
+          { id: "Sadaltager", desc: "Sadaltager — Smart & Knowledgeable Male" }
+        ]
+      },
+      {
+        label: "✨ Female AI Voices (Friday Style)",
+        voices: [
+          { id: "Kore", desc: "Kore — Strong & Firm Friday Style ⭐" },
+          { id: "Zephyr", desc: "Zephyr — Bright & Clear Female" },
+          { id: "Aoede", desc: "Aoede — Relaxed & Natural Female" },
+          { id: "Despina", desc: "Despina — Smooth & Gentle Female" },
+          { id: "Erinome", desc: "Erinome — Clear & Articulate Female" },
+          { id: "Gacrux", desc: "Gacrux — Mature & Steady Female" },
+          { id: "Sulafat", desc: "Sulafat — Warm & Friendly Female" },
+          { id: "Leda", desc: "Leda — Youthful & Energetic Female" },
+          { id: "Callirrhoe", desc: "Callirrhoe — Easy-going & Casual Female" },
+          { id: "Autonoe", desc: "Autonoe — Bright & Cheerful Female" },
+          { id: "Achernar", desc: "Achernar — Soft & Warm Female" },
+          { id: "Laomedeia", desc: "Laomedeia — Upbeat & Positive Female" },
+          { id: "Vindemiatrix", desc: "Vindemiatrix — Gentle & Calm Female" },
+          { id: "Pulcherrima", desc: "Pulcherrima — Forward & Expressive" }
+        ]
+      }
+    ];
+
+    const VOICE_STYLE_PROMPTS = {
+      jarvis: "Speak like J.A.R.V.I.S. from Iron Man — sleek, stylish, calm, intelligent, confident, slightly witty, with smooth natural pacing",
+      buddy: "Speak like a cool, smart, friendly Tamil buddy — casual, relaxed, expressive, and super natural",
+      hero: "Speak in a deep, bold, confident, charismatic cinematic hero voice with clear energy",
+      smooth: "Speak in a smooth, deep, soft, calm late-night voice with relaxed warmth",
+      crisp: "Speak in a crisp, sharp, clear, energetic and fast professional voice"
+    };
+
+    // Offline Web Audio Sci-Fi HUD Sound Synthesizer
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freqStart, freqEnd, duration, type = "sine", vol = 0.08, delay = 0) {
+      if (!getSettings().sfxEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freqStart, now);
+      if (freqEnd !== freqStart) {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(freqEnd, 40), now + duration);
+      }
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(vol, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    function playSciFi(sound) {
+      try {
+        if (sound === "mic-on") {
+          playTone(520, 1080, 0.11, "sine", 0.09);
+          playTone(1080, 1480, 0.09, "triangle", 0.06, 0.07);
+        } else if (sound === "mic-off") {
+          playTone(860, 420, 0.13, "sine", 0.07);
+        } else if (sound === "think") {
+          playTone(320, 480, 0.09, "triangle", 0.045);
+          playTone(480, 640, 0.09, "triangle", 0.04, 0.09);
+        } else if (sound === "ready") {
+          playTone(660, 880, 0.10, "sine", 0.06);
+          playTone(880, 1320, 0.14, "sine", 0.05, 0.08);
+        } else if (sound === "scan") {
+          playTone(1200, 340, 0.14, "sawtooth", 0.04);
+          playTone(600, 1600, 0.18, "sine", 0.06, 0.09);
+        } else if (sound === "launch") {
+          playTone(400, 1200, 0.18, "triangle", 0.07);
+        } else if (sound === "alert") {
+          playTone(880, 880, 0.12, "sine", 0.09);
+          playTone(1175, 1175, 0.14, "sine", 0.09, 0.14);
+          playTone(880, 880, 0.12, "sine", 0.09, 0.30);
+        } else if (sound === "theme") {
+          playTone(540, 960, 0.11, "sine", 0.06);
+          playTone(960, 1280, 0.12, "triangle", 0.05, 0.07);
+        }
+      } catch (e) {}
+    }
+
+    // Toast Helper
+    let toastTimer = null;
+    function showToast(msg, duration = 2600) {
+      const el = document.getElementById("appToast");
+      el.textContent = msg;
+      el.classList.add("show");
+      if (toastTimer) clearTimeout(toastTimer);
+      if (duration > 0) {
+        toastTimer = setTimeout(() => el.classList.remove("show"), duration);
+      }
+    }
+
+    // One-time defaults init
+    if (!localStorage.getItem("robo_lang")) localStorage.setItem("robo_lang", "auto");
+    if (!localStorage.getItem("robo_pitch")) localStorage.setItem("robo_pitch", "0.78");
+    if (!localStorage.getItem("robo_voice_engine")) localStorage.setItem("robo_voice_engine", "gemini");
+    if (!localStorage.getItem("robo_gemini_voice")) localStorage.setItem("robo_gemini_voice", "Charon");
+    if (!localStorage.getItem("robo_voice_style")) localStorage.setItem("robo_voice_style", "jarvis");
+    if (!localStorage.getItem("robo_tts_model")) localStorage.setItem("robo_tts_model", "gemini-2.5-flash-preview-tts");
+    if (!localStorage.getItem("robo_rate")) localStorage.setItem("robo_rate", "1.05");
+    if (!localStorage.getItem("robo_theme")) localStorage.setItem("robo_theme", "mark85-cyan");
+
+    // Apply Theme
+    function applyTheme(themeId) {
+      const valid = THEMES.find(t => t.id === themeId) || THEMES[0];
+      document.body.setAttribute("data-theme", valid.id);
+      localStorage.setItem("robo_theme", valid.id);
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute("content", valid.meta);
+      renderQuickThemeGrid(valid.id);
+    }
+
+    function renderQuickThemeGrid(activeId) {
+      const grid = document.getElementById("quickThemeGrid");
+      if (!grid) return;
+      grid.textContent = "";
+      THEMES.forEach((t) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "theme-card" + (t.id === activeId ? " selected" : "");
+        const swatch = document.createElement("span");
+        swatch.className = "theme-swatch";
+        swatch.style.background = t.swatch;
+        const label = document.createElement("span");
+        label.textContent = t.name;
+        btn.appendChild(swatch);
+        btn.appendChild(label);
+        btn.onclick = () => {
+          applyTheme(t.id);
+          document.getElementById("themeSelect").value = t.id;
+          playSciFi("theme");
+          showToast("🎨 Theme: " + t.name, 1600);
+        };
+        grid.appendChild(btn);
+      });
     }
 
     // PWA Service Worker + Auto Version Update
@@ -535,7 +1347,7 @@
           navigator.serviceWorker.addEventListener("controllerchange", () => {
             if (refreshing) return;
             refreshing = true;
-            document.getElementById("updateToast").classList.add("show");
+            showToast("🚀 புதிய அப்டேட் வந்திருக்கு! அப்டேட் ஆகுது...", 0);
             setTimeout(() => window.location.reload(), 1400);
           });
         } catch (e) {}
@@ -575,7 +1387,11 @@
 
     // UI Elements
     const faceArea = document.getElementById("faceArea");
+    const hudLabel = document.getElementById("hudLabel");
     const captionEl = document.getElementById("caption");
+    const actionBar = document.getElementById("actionBar");
+    const imgPreviewBar = document.getElementById("imgPreviewBar");
+    const imgPreviewThumb = document.getElementById("imgPreviewThumb");
     const textInput = document.getElementById("textInput");
     const btnMic = document.getElementById("btnMic");
     const btnSend = document.getElementById("btnSend");
@@ -583,28 +1399,99 @@
     const btnQuickLang = document.getElementById("btnQuickLang");
     const dbDot = document.getElementById("dbDot");
     const statusText = document.getElementById("statusText");
+    const themeSelect = document.getElementById("themeSelect");
+    const sfxToggle = document.getElementById("sfxToggle");
+    const sfxQuickToggle = document.getElementById("sfxQuickToggle");
+    const liveSearchToggle = document.getElementById("liveSearchToggle");
+    const autoLaunchToggle = document.getElementById("autoLaunchToggle");
+    const voiceEngineSelect = document.getElementById("voiceEngineSelect");
+    const geminiVoiceSelect = document.getElementById("geminiVoiceSelect");
+    const voiceStyleSelect = document.getElementById("voiceStyleSelect");
+    const ttsModelInput = document.getElementById("ttsModelInput");
+    const geminiVoiceFields = document.getElementById("geminiVoiceFields");
+    const deviceVoiceFields = document.getElementById("deviceVoiceFields");
     const taVoiceSelect = document.getElementById("taVoiceSelect");
     const enVoiceSelect = document.getElementById("enVoiceSelect");
     const pitchInput = document.getElementById("pitchInput");
     const rateInput = document.getElementById("rateInput");
 
+    // Camera Elements
+    const cameraOverlay = document.getElementById("cameraOverlay");
+    const camVideo = document.getElementById("camVideo");
+    const camPromptInput = document.getElementById("camPromptInput");
+    const galleryInput = document.getElementById("galleryInput");
+
+    // App State
     let autoListen = false;
+    let isListening = false;
+    let isThinking = false;
+    let isSpeaking = false;
+    let manualStop = false;
+    let gotSpeechResult = false;
+    let autoRestartTimer = null;
+    let speechSessionId = 0;
+    let currentAudio = null;
+    let currentAudioUrl = null;
+
+    let cameraStream = null;
+    let camFacing = "environment";
+    let pendingImage = null; // { data: base64, mimeType: "image/jpeg", previewUrl }
+
     let micLang = localStorage.getItem("robo_mic_lang") || "ta-IN";
     let chatMemory = [];
     let longTermMemories = [];
+    let quickContacts = [];
+    let activeReminders = [];
     let allVoices = [];
+
+    const reminderTimers = new Map();
+    const firedReminderIds = new Set();
 
     const getSettings = () => ({
       apiKey: localStorage.getItem("robo_api_key") || "",
       model: localStorage.getItem("robo_model") || "gemini-3.5-flash-lite",
       lang: localStorage.getItem("robo_lang") || "auto",
+      theme: localStorage.getItem("robo_theme") || "mark85-cyan",
+      sfxEnabled: localStorage.getItem("robo_sfx") !== "false",
+      liveSearch: localStorage.getItem("robo_live_search") !== "false",
+      autoLaunch: localStorage.getItem("robo_auto_launch") !== "false",
+      voiceEngine: localStorage.getItem("robo_voice_engine") || "gemini",
+      geminiVoice: localStorage.getItem("robo_gemini_voice") || "Charon",
+      voiceStyle: localStorage.getItem("robo_voice_style") || "jarvis",
+      ttsModel: localStorage.getItem("robo_tts_model") || "gemini-2.5-flash-preview-tts",
       taVoice: localStorage.getItem("robo_ta_voice") || "",
       enVoice: localStorage.getItem("robo_en_voice") || "",
       pitch: parseFloat(localStorage.getItem("robo_pitch") || "0.78"),
-      rate: parseFloat(localStorage.getItem("robo_rate") || "1.15"),
+      rate: parseFloat(localStorage.getItem("robo_rate") || "1.05"),
       name: localStorage.getItem("robo_name") || "Jarvis",
       wakeLock: localStorage.getItem("robo_wakelock") !== "false"
     });
+
+    // Apply saved theme immediately
+    applyTheme(getSettings().theme);
+
+    function populateGeminiVoices(selectedId) {
+      geminiVoiceSelect.textContent = "";
+      GEMINI_VOICE_GROUPS.forEach((grp) => {
+        const optGroup = document.createElement("optgroup");
+        optGroup.label = grp.label;
+        grp.voices.forEach((v) => {
+          const opt = document.createElement("option");
+          opt.value = v.id;
+          opt.textContent = v.desc;
+          if (v.id === selectedId) opt.selected = true;
+          optGroup.appendChild(opt);
+        });
+        geminiVoiceSelect.appendChild(optGroup);
+      });
+    }
+
+    function syncVoiceEngineUI() {
+      const isGemini = voiceEngineSelect.value === "gemini";
+      geminiVoiceFields.style.display = isGemini ? "block" : "none";
+      deviceVoiceFields.style.display = isGemini ? "none" : "block";
+    }
+    voiceEngineSelect.addEventListener("change", syncVoiceEngineUI);
 
     function updateQuickLangUI() {
       btnQuickLang.textContent = micLang === "ta-IN" ? "🎤 தமிழ்" : "🎤 EN";
@@ -615,18 +1502,18 @@
       micLang = micLang === "ta-IN" ? "en-GB" : "ta-IN";
       localStorage.setItem("robo_mic_lang", micLang);
       updateQuickLangUI();
+      playSciFi("theme");
       captionEl.textContent = micLang === "ta-IN"
-        ? "மைக் மொழி: தமிழ் (ஆங்கிலம் கேட்டாலும் தானாகப் பதில் சொல்லும்)"
+        ? "மைக் மொழி: தமிழ் (இங்கிலீஷ்ல கேட்டாலும் தானா பதில் சொல்லுவேன்!)"
         : "Mic Language: English (UK Jarvis Mode)";
     });
 
-    // Populate Separate Tamil & English Voice Dropdowns
-    function populateVoices() {
+    function populateDeviceVoices() {
       allVoices = window.speechSynthesis.getVoices();
       const cfg = getSettings();
 
       function fillSelect(selectEl, prefix, savedVal, defaultLabel) {
-        selectEl.innerHTML = "";
+        selectEl.textContent = "";
         const autoOpt = document.createElement("option");
         autoOpt.value = "";
         autoOpt.textContent = defaultLabel;
@@ -642,11 +1529,11 @@
         });
       }
 
-      fillSelect(taVoiceSelect, "ta", cfg.taVoice, "தானியங்கி தமிழ் ஆண் குரல் (Auto Tamil)");
-      fillSelect(enVoiceSelect, "en", cfg.enVoice, "தானியங்கி Jarvis ஆண் குரல் (Auto UK Male)");
+      fillSelect(taVoiceSelect, "ta", cfg.taVoice, "Auto Tamil Device Voice");
+      fillSelect(enVoiceSelect, "en", cfg.enVoice, "Auto UK Male Device Voice");
     }
-    window.speechSynthesis.onvoiceschanged = populateVoices;
-    setTimeout(populateVoices, 400);
+    window.speechSynthesis.onvoiceschanged = populateDeviceVoices;
+    setTimeout(populateDeviceVoices, 400);
 
     pitchInput.addEventListener("input", () => {
       document.getElementById("pitchVal").textContent = parseFloat(pitchInput.value).toFixed(2);
@@ -690,28 +1577,442 @@
     function setFaceState(state) {
       faceArea.classList.remove("listening", "thinking", "speaking", "happy");
       if (state) faceArea.classList.add(state);
+      const nameTag = (getSettings().name || "JARVIS").toUpperCase();
+      if (state === "listening") hudLabel.textContent = `${nameTag} • LISTENING`;
+      else if (state === "thinking") hudLabel.textContent = `${nameTag} • PROCESSING`;
+      else if (state === "speaking") hudLabel.textContent = `${nameTag} • SPEAKING`;
+      else if (state === "happy") hudLabel.textContent = `${nameTag} • ONLINE`;
+      else hudLabel.textContent = `${nameTag} • STANDBY`;
+    }
+
+    function clearAutoRestart() {
+      if (autoRestartTimer) {
+        clearTimeout(autoRestartTimer);
+        autoRestartTimer = null;
+      }
     }
 
     btnAutoTalk.addEventListener("click", () => {
       autoListen = !autoListen;
       btnAutoTalk.classList.toggle("active-toggle", autoListen);
-      captionEl.textContent = autoListen
-        ? "🔄 தொடர் உரையாடல் (Auto-Listen) ஆன் செய்யப்பட்டது!"
-        : "தொடர் உரையாடல் நிறுத்தப்பட்டது.";
+      playSciFi(autoListen ? "mic-on" : "mic-off");
+      if (autoListen) {
+        manualStop = false;
+        captionEl.textContent = "🔄 தொடர் உரையாடல் (Auto-Listen) ஆன் ஆயிடுச்சு!";
+        if (!isListening && !isThinking && !isSpeaking) startListening();
+      } else {
+        clearAutoRestart();
+        captionEl.textContent = "தொடர் உரையாடல் நிறுத்திட்டேன் சார்.";
+      }
     });
 
-    // Init Firebase + Auto-Load last 15 chats & Long-Term Memories
+    // Live Camera Vision Functions
+    function clearPendingImage() {
+      pendingImage = null;
+      imgPreviewBar.classList.remove("show");
+      imgPreviewThumb.removeAttribute("src");
+    }
+    document.getElementById("clearImgBtn").addEventListener("click", clearPendingImage);
+
+    function setPendingImage(base64Data, mimeType) {
+      const previewUrl = `data:${mimeType};base64,${base64Data}`;
+      pendingImage = { data: base64Data, mimeType, previewUrl };
+      imgPreviewThumb.src = previewUrl;
+      imgPreviewBar.classList.add("show");
+    }
+
+    function stopCameraStream() {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(t => t.stop());
+        cameraStream = null;
+      }
+      camVideo.srcObject = null;
+    }
+
+    async function openCamera() {
+      stopSpeaking();
+      clearAutoRestart();
+      if (!navigator.mediaDevices?.getUserMedia) {
+        galleryInput.click();
+        return;
+      }
+      try {
+        stopCameraStream();
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: camFacing, width: { ideal: 1280 }, height: { ideal: 720 } },
+          audio: false
+        });
+        camVideo.srcObject = cameraStream;
+        cameraOverlay.classList.add("open");
+        playSciFi("ready");
+      } catch (e) {
+        showToast("📷 கேமரா அனுமதி இல்லை — Gallery-இல் இருந்து தேர்வு செய்யுங்க!");
+        galleryInput.click();
+      }
+    }
+
+    function closeCamera() {
+      stopCameraStream();
+      cameraOverlay.classList.remove("open");
+    }
+
+    document.getElementById("btnCamera").addEventListener("click", openCamera);
+    document.getElementById("closeCamBtn").addEventListener("click", closeCamera);
+    document.getElementById("switchCamBtn").addEventListener("click", () => {
+      camFacing = camFacing === "environment" ? "user" : "environment";
+      openCamera();
+    });
+    document.getElementById("galleryCamBtn").addEventListener("click", () => {
+      galleryInput.click();
+    });
+
+    function captureFrameAsBase64() {
+      const w = camVideo.videoWidth || 640;
+      const h = camVideo.videoHeight || 480;
+      const maxDim = 1024;
+      const scale = Math.min(1, maxDim / Math.max(w, h));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(w * scale);
+      canvas.height = Math.round(h * scale);
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(camVideo, 0, 0, canvas.width, canvas.height);
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+      return { base64: dataUrl.split(",")[1], mimeType: "image/jpeg" };
+    }
+
+    document.getElementById("captureCamBtn").addEventListener("click", () => {
+      if (!cameraStream) return;
+      playSciFi("scan");
+      const { base64, mimeType } = captureFrameAsBase64();
+      const promptText = camPromptInput.value.trim();
+      camPromptInput.value = "";
+      closeCamera();
+
+      if (promptText) {
+        askGemini(promptText, { data: base64, mimeType });
+      } else {
+        setPendingImage(base64, mimeType);
+        const defaultPrompt = micLang === "ta-IN"
+          ? "இந்த போட்டோவுல என்ன இருக்குனு சுருக்கமா பேச்சு வழக்கு தமிழ்ல சொல்லுங்க."
+          : "Briefly describe what you see in this image.";
+        askGemini(defaultPrompt, { data: base64, mimeType });
+      }
+    });
+
+    galleryInput.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const result = String(reader.result || "");
+        const base64 = result.split(",")[1];
+        const mimeType = file.type || "image/jpeg";
+        if (!base64) return;
+        playSciFi("scan");
+        closeCamera();
+        setPendingImage(base64, mimeType);
+        captionEl.textContent = "📷 போட்டோ ரெடி சார்! இதைப் பத்தி என்ன கேக்கணும்னு சொல்லுங்க அல்லது டைப் பண்ணுங்க.";
+      };
+      reader.readAsDataURL(file);
+      galleryInput.value = "";
+    });
+
+    function sanitizeChatHistory(messages, maxTurns = 16) {
+      const cleaned = [];
+      for (const msg of messages) {
+        const role = msg.role === "user" ? "user" : "model";
+        const text = (msg.parts?.[0]?.text || msg.text || "").trim();
+        if (!text) continue;
+        if (cleaned.length > 0 && cleaned[cleaned.length - 1].role === role) {
+          cleaned[cleaned.length - 1].parts[0].text += "\n" + text;
+        } else {
+          cleaned.push({ role, parts: [{ text }] });
+        }
+      }
+      let sliced = cleaned.slice(-maxTurns);
+      while (sliced.length > 0 && sliced[0].role !== "user") {
+        sliced.shift();
+      }
+      return sliced;
+    }
+
+    function getLocalDateTimeContext() {
+      const now = new Date();
+      const pad = (n) => String(n).padStart(2, "0");
+      const isoLocal = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
+      const weekday = now.toLocaleDateString("en-US", { weekday: "long" });
+      return `${isoLocal} (${weekday})`;
+    }
+
+    function normalizePhone(rawPhone, forWhatsApp = false) {
+      const digits = (rawPhone || "").replace(/[^\d+]/g, "");
+      if (!digits) return "";
+      if (forWhatsApp) {
+        const onlyNums = digits.replace(/\+/g, "");
+        if (onlyNums.length === 10) return "91" + onlyNums;
+        return onlyNums;
+      }
+      if (!digits.startsWith("+") && digits.length === 10) return "+91" + digits;
+      return digits;
+    }
+
+    function isSafeActionUrl(url) {
+      return /^(https?:|tel:|sms:|mailto:)/i.test((url || "").trim());
+    }
+
+    function clearActionBar() {
+      actionBar.textContent = "";
+      actionBar.classList.remove("show");
+    }
+
+    function renderActionBar(launchActions = [], webSources = []) {
+      actionBar.textContent = "";
+      if (!launchActions.length && !webSources.length) {
+        actionBar.classList.remove("show");
+        return;
+      }
+
+      launchActions.forEach((act) => {
+        if (!isSafeActionUrl(act.url)) return;
+        const link = document.createElement("a");
+        link.className = "launch-chip";
+        link.href = act.url;
+        if (/^https?:/i.test(act.url)) {
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+        }
+        link.textContent = act.label;
+        link.onclick = () => playSciFi("launch");
+        actionBar.appendChild(link);
+      });
+
+      webSources.slice(0, 3).forEach((src) => {
+        if (!isSafeActionUrl(src.url)) return;
+        const link = document.createElement("a");
+        link.className = "source-chip";
+        link.href = src.url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "🌐 " + (src.title || "Source");
+        actionBar.appendChild(link);
+      });
+
+      const dismissBtn = document.createElement("button");
+      dismissBtn.className = "action-dismiss";
+      dismissBtn.textContent = "✕";
+      dismissBtn.title = "Close";
+      dismissBtn.onclick = clearActionBar;
+      actionBar.appendChild(dismissBtn);
+
+      actionBar.classList.add("show");
+    }
+
+    function buildLauncherAction(type, p1 = "", p2 = "") {
+      const t = (type || "").trim().toUpperCase();
+      const arg1 = (p1 || "").trim();
+      const arg2 = (p2 || "").trim();
+
+      if (t === "CALL") {
+        const phone = normalizePhone(arg1, false);
+        if (!phone) return null;
+        return { label: `📞 Call ${arg2 || phone}`, url: `tel:${phone}`, directNav: true };
+      }
+      if (t === "WHATSAPP") {
+        const waNum = normalizePhone(arg1, true);
+        if (!waNum) return null;
+        const url = `https://wa.me/${waNum}${arg2 ? "?text=" + encodeURIComponent(arg2) : ""}`;
+        return { label: `💬 WhatsApp திறக்க`, url, directNav: false };
+      }
+      if (t === "SMS") {
+        const phone = normalizePhone(arg1, false);
+        if (!phone) return null;
+        const url = `sms:${phone}${arg2 ? "?body=" + encodeURIComponent(arg2) : ""}`;
+        return { label: `✉️ SMS அனுப்ப`, url, directNav: true };
+      }
+      if (t === "YOUTUBE") {
+        if (!arg1) return null;
+        return { label: `▶️ YouTube: ${arg1}`, url: `https://www.youtube.com/results?search_query=${encodeURIComponent(arg1)}`, directNav: false };
+      }
+      if (t === "MAPS") {
+        if (!arg1) return null;
+        return { label: `🗺️ Maps: ${arg1}`, url: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(arg1)}`, directNav: false };
+      }
+      if (t === "MAPS_DIR") {
+        if (!arg1) return null;
+        return { label: `🧭 வழி காட்டு: ${arg1}`, url: `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(arg1)}`, directNav: false };
+      }
+      if (t === "SEARCH") {
+        if (!arg1) return null;
+        return { label: `🔍 Google: ${arg1}`, url: `https://www.google.com/search?q=${encodeURIComponent(arg1)}`, directNav: false };
+      }
+      if (t === "OPEN_URL") {
+        if (!isSafeActionUrl(arg1)) return null;
+        return { label: `🚀 ${arg2 || "Open App"}`, url: arg1, directNav: false };
+      }
+      return null;
+    }
+
+    // Real-Time Firestore Reminders
+    function clearAllReminderTimers() {
+      for (const timerId of reminderTimers.values()) clearTimeout(timerId);
+      reminderTimers.clear();
+    }
+
+    async function triggerReminder(rem) {
+      if (firedReminderIds.has(rem.id)) return;
+      firedReminderIds.add(rem.id);
+
+      playSciFi("alert");
+      const msg = "சார், ஒரு சின்ன ரிமைண்டர்: " + rem.text;
+      captionEl.textContent = "⏰ " + msg;
+      speak(msg);
+
+      if ("Notification" in window && Notification.permission === "granted") {
+        try {
+          new Notification("⏰ My AI Robo Reminder", { body: rem.text, icon: "./icon-192.png" });
+        } catch (e) {}
+      }
+      try { await deleteDoc(doc(db, "reminders", rem.id)); } catch (e) {}
+    }
+
+    function scheduleReminderTimer(rem) {
+      const targetMs = new Date(rem.time).getTime();
+      if (Number.isNaN(targetMs)) return;
+      const delay = targetMs - Date.now();
+      if (delay <= 0) {
+        triggerReminder(rem);
+        return;
+      }
+      const MAX_DELAY = 2147483000;
+      const timerId = setTimeout(() => {
+        reminderTimers.delete(rem.id);
+        if (targetMs - Date.now() <= 1000) triggerReminder(rem);
+        else scheduleReminderTimer(rem);
+      }, Math.min(delay, MAX_DELAY));
+      reminderTimers.set(rem.id, timerId);
+    }
+
+    function renderRemindersUI() {
+      const list = document.getElementById("remList");
+      list.textContent = "";
+      if (!activeReminders.length) {
+        const empty = document.createElement("small");
+        empty.textContent = "ரிமைண்டர்கள் எதுவும் இல்லை.";
+        list.appendChild(empty);
+        return;
+      }
+      activeReminders.forEach((r) => {
+        const div = document.createElement("div");
+        div.className = "list-item";
+        const info = document.createElement("div");
+        const titleEl = document.createElement("b");
+        titleEl.textContent = r.text;
+        const br = document.createElement("br");
+        const timeEl = document.createElement("small");
+        const parsedDate = new Date(r.time);
+        timeEl.textContent = Number.isNaN(parsedDate.getTime()) ? r.time : parsedDate.toLocaleString();
+        info.appendChild(titleEl);
+        info.appendChild(br);
+        info.appendChild(timeEl);
+        const delBtn = document.createElement("button");
+        delBtn.className = "del-btn";
+        delBtn.textContent = "நீக்கு";
+        delBtn.onclick = async () => { await deleteDoc(doc(db, "reminders", r.id)); };
+        div.appendChild(info);
+        div.appendChild(delBtn);
+        list.appendChild(div);
+      });
+    }
+
+    function startRealtimeReminders() {
+      const q = query(collection(db, "reminders"), orderBy("time", "asc"));
+      onSnapshot(q, (snap) => {
+        clearAllReminderTimers();
+        activeReminders = [];
+        snap.forEach((d) => {
+          const data = d.data();
+          const rem = { id: d.id, text: data.text || "", time: data.time || "" };
+          activeReminders.push(rem);
+          scheduleReminderTimer(rem);
+        });
+        if (document.getElementById("remindersModal").classList.contains("open")) {
+          renderRemindersUI();
+        }
+      }, () => {});
+    }
+
+    // Quick Contacts Cloud DB
+    async function refreshContacts() {
+      const snap = await getDocs(collection(db, "contacts"));
+      quickContacts = [];
+      snap.forEach(d => {
+        const c = d.data();
+        quickContacts.push({ id: d.id, name: c.name || "", phone: c.phone || "" });
+      });
+    }
+
+    async function saveContact(name, phone) {
+      const cleanName = (name || "").trim();
+      const cleanPhone = (phone || "").trim();
+      if (!cleanName || !cleanPhone) return false;
+      try {
+        await addDoc(collection(db, "contacts"), { name: cleanName, phone: cleanPhone, createdAt: serverTimestamp() });
+        await refreshContacts();
+        return true;
+      } catch (e) { return false; }
+    }
+
+    async function loadContactsUI() {
+      const list = document.getElementById("contactsList");
+      list.textContent = "ஏற்றுகிறது...";
+      await refreshContacts();
+      list.textContent = "";
+      if (!quickContacts.length) {
+        const empty = document.createElement("small");
+        empty.textContent = "Contacts எதுவும் சேமிக்கப்படவில்லை.";
+        list.appendChild(empty);
+        return;
+      }
+      quickContacts.forEach((c) => {
+        const div = document.createElement("div");
+        div.className = "list-item";
+        const info = document.createElement("div");
+        const nameEl = document.createElement("b");
+        nameEl.textContent = c.name;
+        const br = document.createElement("br");
+        const phoneEl = document.createElement("small");
+        phoneEl.textContent = c.phone;
+        info.appendChild(nameEl);
+        info.appendChild(br);
+        info.appendChild(phoneEl);
+        const delBtn = document.createElement("button");
+        delBtn.className = "del-btn";
+        delBtn.textContent = "நீக்கு";
+        delBtn.onclick = async () => {
+          await deleteDoc(doc(db, "contacts", c.id));
+          loadContactsUI();
+        };
+        div.appendChild(info);
+        div.appendChild(delBtn);
+        list.appendChild(div);
+      });
+    }
+
+    // Init Firebase
     async function initDB() {
       try {
         const chatSnap = await getDocs(query(collection(db, "chats"), orderBy("createdAt", "desc"), limit(15)));
         const recent = [];
         chatSnap.forEach(d => {
           const c = d.data();
-          recent.push({ role: c.role === "user" ? "user" : "model", parts: [{ text: c.text }] });
+          recent.push({ role: c.role === "user" ? "user" : "model", parts: [{ text: c.text || "" }] });
         });
-        chatMemory = recent.reverse();
+        chatMemory = sanitizeChatHistory(recent.reverse());
 
         await refreshMemories();
+        await refreshContacts();
+        startRealtimeReminders();
+
         dbDot.classList.remove("offline");
         statusText.textContent = "Cloud DB • v" + APP_VERSION;
       } catch (e) {
@@ -723,44 +2024,111 @@
     async function refreshMemories() {
       const memSnap = await getDocs(collection(db, "memories"));
       longTermMemories = [];
-      memSnap.forEach(d => longTermMemories.push({ id: d.id, text: d.data().text }));
+      memSnap.forEach(d => longTermMemories.push({ id: d.id, text: d.data().text || "" }));
     }
 
     initDB();
 
     async function saveChat(role, text) {
-      try {
-        await addDoc(collection(db, "chats"), { role, text, createdAt: serverTimestamp() });
-      } catch (e) {}
+      try { await addDoc(collection(db, "chats"), { role, text, createdAt: serverTimestamp() }); } catch (e) {}
     }
 
     async function saveMemory(text) {
+      const clean = (text || "").trim();
+      if (!clean) return false;
+      const exists = longTermMemories.some(m => m.text.toLowerCase() === clean.toLowerCase());
+      if (exists) return false;
       try {
-        await addDoc(collection(db, "memories"), { text, createdAt: serverTimestamp() });
+        await addDoc(collection(db, "memories"), { text: clean, createdAt: serverTimestamp() });
         await refreshMemories();
-      } catch (e) {}
+        return true;
+      } catch (e) { return false; }
     }
 
-    // Call Gemini API with Auto-Language + Cloud Memory + Jarvis Persona
-    async function askGemini(userText) {
+    async function saveReminder(text, timeStr) {
+      const cleanText = (text || "").trim();
+      const parsed = new Date(timeStr);
+      if (!cleanText || Number.isNaN(parsed.getTime())) return false;
+      try {
+        await addDoc(collection(db, "reminders"), { text: cleanText, time: timeStr, done: false, createdAt: serverTimestamp() });
+        if ("Notification" in window && Notification.permission === "default") {
+          Notification.requestPermission().catch(() => {});
+        }
+        return true;
+      } catch (e) { return false; }
+    }
+
+    // Parse Smart [[REMINDER|...]], [[MEMORY|...]], [[ACTION|...]] tags
+    async function extractAndRunActions(rawReply, userText) {
+      let cleanText = rawReply;
+      let savedAnyMemory = false;
+      const launchActions = [];
+
+      const remRegex = /\[\[REMINDER\|([^|\]]+)\|([^\]]+)\]\]/gi;
+      for (const m of [...cleanText.matchAll(remRegex)]) {
+        const ok = await saveReminder(m[2].trim(), m[1].trim());
+        if (ok) showToast("⏰ ரிமைண்டர் செட் ஆயிடுச்சு: " + m[2].trim());
+      }
+      cleanText = cleanText.replace(remRegex, "");
+
+      const memRegex = /\[\[MEMORY\|([^\]]+)\]\]/gi;
+      for (const m of [...cleanText.matchAll(memRegex)]) {
+        const ok = await saveMemory(m[1].trim());
+        if (ok) {
+          savedAnyMemory = true;
+          showToast("🧠 நினைவில் சேமிச்சிட்டேன்!");
+        }
+      }
+      cleanText = cleanText.replace(memRegex, "");
+
+      const actRegex = /\[\[ACTION\|([^|\]]+)\|([^|\]]+)(?:\|([^\]]*))?\]\]/gi;
+      for (const m of [...cleanText.matchAll(actRegex)]) {
+        const act = buildLauncherAction(m[1], m[2], m[3] || "");
+        if (act) launchActions.push(act);
+      }
+      cleanText = cleanText.replace(actRegex, "");
+
+      const memTriggers = ["நினைவில் வச்சுக்கோ", "ஞாபகம் வச்சுக்கோ", "மறக்காத", "remember this", "remember that"];
+      if (!savedAnyMemory && memTriggers.some(t => userText.toLowerCase().includes(t))) {
+        let stripped = userText;
+        memTriggers.forEach(t => { stripped = stripped.replace(new RegExp(t, "gi"), ""); });
+        stripped = stripped.replace(/^[\s,.:-]+|[\s,.:-]+$/g, "").trim();
+        if (stripped.length > 2) {
+          const ok = await saveMemory(stripped);
+          if (ok) showToast("🧠 நினைவில் சேமிச்சிட்டேன்!");
+        }
+      }
+
+      const finalReply = cleanText.replace(/[*#_`]/g, "").replace(/\s{2,}/g, " ").trim();
+      return { finalReply, launchActions };
+    }
+
+    // Call Gemini API (Multimodal Vision + Live Google Search + Voice App Launcher + Spoken Tamil)
+    async function askGemini(userText, imageInput = null) {
       const cfg = getSettings();
       if (!cfg.apiKey) {
-        captionEl.textContent = "முதலில் ⚙️ Settings-இல் உங்கள் Gemini API Key-ஐ சேமிக்கவும்.";
+        captionEl.textContent = "முதல்ல ⚙️ Settings-ல உங்க Gemini API Key-ஐ சேவ் பண்ணுங்க சார்.";
         openModal("settingsModal");
         return;
       }
 
-      const memTriggers = ["நினைவில் வச்சுக்கோ", "ஞாபகம் வச்சுக்கோ", "மறக்காத", "remember this", "remember that"];
-      if (memTriggers.some(t => userText.toLowerCase().includes(t))) {
-        await saveMemory(userText);
-      }
-
+      const activeImg = imageInput || (pendingImage ? { data: pendingImage.data, mimeType: pendingImage.mimeType } : null);
+      clearPendingImage();
+      clearAutoRestart();
+      clearActionBar();
+      isThinking = true;
       setFaceState("thinking");
-      captionEl.textContent = "யோசிக்கிறேன் சார்...";
-      await saveChat("user", userText);
+      playSciFi("think");
+      captionEl.textContent = activeImg
+        ? "🔍 ஸ்கேன் பண்றேன் சார்..."
+        : (cfg.liveSearch ? "🌐 செக் பண்றேன் சார்..." : "யோசிக்கிறேன் சார்...");
 
-      chatMemory.push({ role: "user", parts: [{ text: userText }] });
-      if (chatMemory.length > 16) chatMemory = chatMemory.slice(-16);
+      const baseHistory = sanitizeChatHistory(chatMemory);
+      const userParts = [{ text: userText }];
+      if (activeImg?.data) {
+        userParts.push({ inlineData: { mimeType: activeImg.mimeType, data: activeImg.data } });
+      }
+      const requestContents = [...baseHistory, { role: "user", parts: userParts }];
 
       try {
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${cfg.model}:generateContent?key=${cfg.apiKey}`;
@@ -768,74 +2136,315 @@
           ? "\nImportant long-term memories about the user:\n- " + longTermMemories.map(m => m.text).join("\n- ")
           : "";
 
+        const contactsBlock = quickContacts.length
+          ? "\nUser's saved Quick Contacts (use these phone numbers when user asks to call/WhatsApp/SMS them):\n- " +
+            quickContacts.map(c => `${c.name}: ${c.phone}`).join("\n- ")
+          : "\nUser has no saved Quick Contacts yet. If they ask to call/WhatsApp someone by name without giving a number, politely ask them to save the number in the 📞 Contacts button.";
+
+        const spokenTamilRule = `CRITICAL TAMIL STYLE RULE (பேச்சு வழக்கு தமிழ் ONLY):
+- NEVER use formal, literary, or bookish Senthamil (செந்தமிழ்) words like "உள்ளது", "வருகிறது", "செய்யப்பட்டது", "எவ்வாறு", "தங்களுக்கு", "தயாராக உள்ளது", "மன்னிக்கவும்", "உதவ முடியும்".
+- ALWAYS speak in natural, modern, stylish everyday spoken Tamil (இயல்பான பேச்சுத் தமிழ்) written in Tamil script — e.g., "இருக்கு", "வருது", "பண்ணிட்டேன்", "எப்படி", "உங்களுக்கு", "ரெடியா இருக்கு", "சாரி சார்", "ஹெல்ப் பண்றேன்", "சொல்லுங்க சார்", "பக்காவா முடிச்சிடலாம்".`;
+
         let langRule = "";
         if (cfg.lang === "auto") {
-          langRule = 'If the user speaks or writes in Tamil or Tanglish, reply in natural spoken Tamil script (தமிழ்) and address them as "சார்". If the user speaks or writes in English, reply in crisp British-style English and address them as "Sir".';
+          langRule = `If the user speaks or writes in Tamil or Tanglish, reply in natural colloquial spoken Tamil script (பேச்சு வழக்கு தமிழ்) and address them as "சார்". ${spokenTamilRule} If the user speaks or writes in English, reply in crisp, stylish, witty British-style English like Iron Man's J.A.R.V.I.S. and address them as "Sir".`;
         } else if (cfg.lang === "ta-IN") {
-          langRule = 'Always reply in natural spoken Tamil script (தமிழ்) and address the user as "சார்".';
+          langRule = `Always reply in natural colloquial spoken Tamil script (பேச்சு வழக்கு தமிழ்) and address the user as "சார்". ${spokenTamilRule}`;
         } else {
-          langRule = 'Always reply in crisp British-style English and address the user as "Sir".';
+          langRule = 'Always reply in crisp, stylish, witty British-style English like Iron Man\'s J.A.R.V.I.S. and address them as "Sir".';
         }
 
-        const systemInstruction = `You are ${cfg.name}, an intelligent, calm, loyal male AI assistant like J.A.R.V.I.S. from Iron Man. ${langRule} Keep answers short, clear, and natural for voice speaking.${memBlock}`;
+        const actionRules = `
+Current local date and time: ${getLocalDateTimeContext()}.
+ACTION TAGS (append silently at the very end of your reply ONLY when applicable; never explain the tags):
+1. Set reminder: [[REMINDER|YYYY-MM-DDTHH:MM|Short reminder title]]
+2. Save clean memory (no trigger words): [[MEMORY|Clean concise fact]]
+3. Launch apps on user's phone when asked:
+   - Call someone: [[ACTION|CALL|phone_number|Contact Name]]
+   - Send WhatsApp: [[ACTION|WHATSAPP|phone_number|Message text]]
+   - Send SMS: [[ACTION|SMS|phone_number|Message text]]
+   - Play/Search YouTube: [[ACTION|YOUTUBE|search query]]
+   - Google Maps place: [[ACTION|MAPS|place name]]
+   - Google Maps directions: [[ACTION|MAPS_DIR|destination]]
+   - Open Google Search in browser: [[ACTION|SEARCH|query]]
+   - Open a known website/app: [[ACTION|OPEN_URL|https://...|App Name]]`;
 
-        const res = await fetch(url, {
+        const systemInstruction = `You are ${cfg.name}, a stylish, sharp, loyal, slightly witty male AI assistant inspired by J.A.R.V.I.S. from Iron Man. ${langRule} Keep answers short, punchy, and natural for voice conversation (1-3 crisp sentences unless details are asked).${memBlock}${contactsBlock}\n${actionRules}`;
+
+        const basePayload = {
+          system_instruction: { parts: [{ text: systemInstruction }] },
+          contents: requestContents
+        };
+
+        // Enable Live Search only for text queries (not raw image scans)
+        const useSearch = cfg.liveSearch && !activeImg;
+        const payload = useSearch
+          ? { ...basePayload, tools: [{ google_search: {} }] }
+          : basePayload;
+
+        let res = await fetch(url, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            system_instruction: { parts: [{ text: systemInstruction }] },
-            contents: chatMemory
-          })
+          body: JSON.stringify(payload)
         });
+        let data = await res.json();
 
-        const data = await res.json();
+        if (data.error && useSearch && /google_search|tool/i.test(data.error.message || "")) {
+          res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(basePayload)
+          });
+          data = await res.json();
+        }
+
         if (data.error) throw new Error(data.error.message);
 
-        const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || "மன்னிக்கவும் சார், பதில் கிடைக்கவில்லை.";
-        const cleanReply = reply.replace(/[*#_`]/g, "");
-        chatMemory.push({ role: "model", parts: [{ text: cleanReply }] });
+        const candidate = data.candidates?.[0];
+        const rawReply = candidate?.content?.parts?.map(p => p.text || "").join("") || "சாரி சார், இப்போ பதில் வரல. இன்னொரு தடவை கேளுங்க.";
+        const { finalReply, launchActions } = await extractAndRunActions(rawReply, userText);
+        const cleanReply = finalReply || "சரி சார், பண்ணிட்டேன்!";
 
-        captionEl.textContent = cleanReply;
+        const webSources = [];
+        const chunks = candidate?.groundingMetadata?.groundingChunks || [];
+        for (const ch of chunks) {
+          if (ch.web?.uri) {
+            webSources.push({ title: ch.web.title || new URL(ch.web.uri).hostname, url: ch.web.uri });
+          }
+        }
+
+        if (launchActions.length || webSources.length) {
+          renderActionBar(launchActions, webSources);
+        }
+
+        if (launchActions.length && cfg.autoLaunch) {
+          const first = launchActions[0];
+          setTimeout(() => {
+            try {
+              playSciFi("launch");
+              if (first.directNav) window.location.href = first.url;
+              else window.open(first.url, "_blank", "noopener,noreferrer");
+            } catch (e) {}
+          }, 450);
+        }
+
+        const logUserText = activeImg ? `[📷 Vision] ${userText}` : userText;
+        await saveChat("user", logUserText);
         await saveChat("robo", cleanReply);
+
+        chatMemory = sanitizeChatHistory([
+          ...baseHistory,
+          { role: "user", parts: [{ text: logUserText }] },
+          { role: "model", parts: [{ text: cleanReply }] }
+        ]);
+
+        isThinking = false;
+        playSciFi("ready");
+        captionEl.textContent = (activeImg ? "📷 " : webSources.length ? "🌐 " : "") + cleanReply;
         speak(cleanReply);
       } catch (err) {
+        isThinking = false;
         setFaceState("");
         captionEl.textContent = "பிழை: " + err.message;
       }
     }
 
-    // Smart Auto-Switch Text to Speech (Tamil + English Jarvis)
-    function speak(text, customCfg = null) {
-      const cfg = customCfg || getSettings();
-      window.speechSynthesis.cancel();
-
-      let targetLang = cfg.lang;
-      if (targetLang === "auto") {
-        targetLang = isTamilText(text) ? "ta-IN" : "en-GB";
-      }
-
-      const savedVoice = targetLang.startsWith("ta") ? cfg.taVoice : cfg.enVoice;
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = targetLang;
-      utter.pitch = cfg.pitch;
-      utter.rate = cfg.rate;
-
-      const voice = pickBestVoiceForLang(targetLang, savedVoice);
-      if (voice) utter.voice = voice;
-
-      utter.onstart = () => setFaceState("speaking");
-      utter.onend = () => {
-        setFaceState("happy");
-        setTimeout(() => {
-          setFaceState("");
-          if (autoListen && !customCfg) startListening();
-        }, 600);
+    // PCM Base64 -> WAV Blob for Gemini AI Studio TTS
+    function pcmBase64ToWavBlob(base64Pcm, sampleRate = 24000) {
+      const binary = atob(base64Pcm);
+      const pcmLen = binary.length;
+      const buffer = new ArrayBuffer(44 + pcmLen);
+      const view = new DataView(buffer);
+      const writeStr = (offset, str) => {
+        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
       };
-      utter.onerror = () => setFaceState("");
-      window.speechSynthesis.speak(utter);
+      writeStr(0, "RIFF");
+      view.setUint32(4, 36 + pcmLen, true);
+      writeStr(8, "WAVE");
+      writeStr(12, "fmt ");
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, "data");
+      view.setUint32(40, pcmLen, true);
+      const outBytes = new Uint8Array(buffer, 44);
+      for (let i = 0; i < pcmLen; i++) outBytes[i] = binary.charCodeAt(i);
+      return new Blob([buffer], { type: "audio/wav" });
     }
 
-    // Speech to Text
+    function splitIntoSpeechChunks(text, maxLen = 150) {
+      const normalized = (text || "").replace(/\s+/g, " ").trim();
+      if (!normalized) return [];
+      const sentences = normalized.match(/[^.!?\n।]+[.!?\n।]*/g) || [normalized];
+      const chunks = [];
+      for (let s of sentences) {
+        s = s.trim();
+        if (!s) continue;
+        if (s.length <= maxLen) { chunks.push(s); continue; }
+        const words = s.split(" ");
+        let buf = "";
+        for (const w of words) {
+          if ((buf + " " + w).trim().length > maxLen && buf) {
+            chunks.push(buf.trim());
+            buf = w;
+          } else {
+            buf = (buf + " " + w).trim();
+          }
+        }
+        if (buf) chunks.push(buf.trim());
+      }
+      return chunks;
+    }
+
+    function stopSpeaking() {
+      speechSessionId++;
+      isSpeaking = false;
+      window.speechSynthesis.cancel();
+      if (currentAudio) {
+        try {
+          currentAudio.pause();
+          currentAudio.onended = null;
+          currentAudio.onerror = null;
+          currentAudio.onplay = null;
+        } catch (e) {}
+        currentAudio = null;
+      }
+      if (currentAudioUrl) {
+        URL.revokeObjectURL(currentAudioUrl);
+        currentAudioUrl = null;
+      }
+    }
+
+    function finishSpeaking(mySession, isTest) {
+      if (mySession !== speechSessionId) return;
+      isSpeaking = false;
+      setFaceState("happy");
+      setTimeout(() => {
+        if (mySession !== speechSessionId) return;
+        setFaceState("");
+        if (autoListen && !isTest && !manualStop) startListening();
+      }, 600);
+    }
+
+    function speakWithDeviceTTS(text, cfg, mySession, isTest) {
+      const chunks = splitIntoSpeechChunks(text);
+      if (!chunks.length) return;
+      let targetLang = cfg.lang;
+      if (targetLang === "auto") targetLang = isTamilText(text) ? "ta-IN" : "en-GB";
+      const savedVoice = targetLang.startsWith("ta") ? cfg.taVoice : cfg.enVoice;
+      const voice = pickBestVoiceForLang(targetLang, savedVoice);
+
+      let idx = 0;
+      function speakNext() {
+        if (mySession !== speechSessionId) return;
+        if (idx >= chunks.length) { finishSpeaking(mySession, isTest); return; }
+        const utter = new SpeechSynthesisUtterance(chunks[idx]);
+        utter.lang = targetLang;
+        utter.pitch = cfg.pitch;
+        utter.rate = cfg.rate;
+        if (voice) utter.voice = voice;
+        utter.onstart = () => {
+          if (mySession !== speechSessionId) return;
+          isSpeaking = true;
+          setFaceState("speaking");
+        };
+        utter.onend = () => {
+          if (mySession !== speechSessionId) return;
+          idx++;
+          speakNext();
+        };
+        utter.onerror = () => {
+          if (mySession !== speechSessionId) return;
+          isSpeaking = false;
+          setFaceState("");
+        };
+        window.speechSynthesis.speak(utter);
+      }
+      speakNext();
+    }
+
+    async function speakWithGeminiTTS(text, cfg, mySession, isTest) {
+      const ttsModel = cfg.ttsModel || "gemini-2.5-flash-preview-tts";
+      const voiceName = cfg.geminiVoice || "Charon";
+      const styleGuide = VOICE_STYLE_PROMPTS[cfg.voiceStyle] || VOICE_STYLE_PROMPTS.jarvis;
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${ttsModel}:generateContent?key=${cfg.apiKey}`;
+
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: `${styleGuide}. Speak naturally without reading this instruction:\n${text}` }] }],
+          generationConfig: {
+            responseModalities: ["AUDIO"],
+            speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName } } }
+          }
+        })
+      });
+
+      if (mySession !== speechSessionId) return;
+      const data = await res.json();
+      if (data.error) throw new Error(data.error.message);
+
+      const part = data.candidates?.[0]?.content?.parts?.find(p => p.inlineData?.data);
+      if (!part?.inlineData?.data) throw new Error("Audio data not returned");
+
+      const mime = part.inlineData.mimeType || "audio/L16;codec=pcm;rate=24000";
+      let blob;
+      if (mime.toLowerCase().includes("pcm") || mime.toLowerCase().includes("l16")) {
+        const rateMatch = mime.match(/rate=(\d+)/i);
+        const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+        blob = pcmBase64ToWavBlob(part.inlineData.data, sampleRate);
+      } else {
+        const bin = atob(part.inlineData.data);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        blob = new Blob([bytes], { type: mime });
+      }
+
+      if (mySession !== speechSessionId) return;
+      currentAudioUrl = URL.createObjectURL(blob);
+      const audio = new Audio(currentAudioUrl);
+      audio.playbackRate = Math.min(Math.max(cfg.rate || 1.05, 0.75), 1.5);
+      currentAudio = audio;
+
+      audio.onplay = () => {
+        if (mySession !== speechSessionId) return;
+        isSpeaking = true;
+        setFaceState("speaking");
+      };
+      audio.onended = () => finishSpeaking(mySession, isTest);
+      audio.onerror = () => {
+        if (mySession !== speechSessionId) return;
+        speakWithDeviceTTS(text, cfg, mySession, isTest);
+      };
+      await audio.play();
+    }
+
+    async function speak(text, customCfg = null) {
+      const cfg = customCfg ? { ...getSettings(), ...customCfg } : getSettings();
+      const isTest = Boolean(customCfg);
+      stopSpeaking();
+      const mySession = speechSessionId;
+      if (cfg.voiceEngine === "gemini" && cfg.apiKey) {
+        try {
+          setFaceState("thinking");
+          await speakWithGeminiTTS(text, cfg, mySession, isTest);
+          return;
+        } catch (err) {
+          if (mySession !== speechSessionId) return;
+          showToast("⚡ Device Voice fallback பயன்படுத்தப்படுது", 2000);
+          speakWithDeviceTTS(text, cfg, mySession, isTest);
+          return;
+        }
+      }
+      speakWithDeviceTTS(text, cfg, mySession, isTest);
+    }
+
+    // Speech-to-Text
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     let recognition = null;
     if (SpeechRecognition) {
@@ -844,42 +2453,96 @@
       recognition.interimResults = false;
 
       recognition.onstart = () => {
+        isListening = true;
+        gotSpeechResult = false;
         btnMic.classList.add("active");
         setFaceState("listening");
-        captionEl.textContent = micLang === "ta-IN" ? "கேட்கிறேன் சார்... பேசுங்கள்" : "Listening Sir...";
+        playSciFi("mic-on");
+        captionEl.textContent = micLang === "ta-IN" ? "கேக்குறேன் சார்... சொல்லுங்க" : "Listening Sir...";
       };
+
       recognition.onresult = (e) => {
+        gotSpeechResult = true;
         const transcript = e.results[0][0].transcript;
         captionEl.textContent = "நீங்கள்: " + transcript;
         askGemini(transcript);
       };
+
       recognition.onerror = (e) => {
+        isListening = false;
         btnMic.classList.remove("active");
         setFaceState("");
-        if (e.error !== "no-speech") captionEl.textContent = "மைக் பிழை: " + e.error;
+        if (e.error === "not-allowed" || e.error === "service-not-allowed" || e.error === "audio-capture") {
+          autoListen = false;
+          btnAutoTalk.classList.remove("active-toggle");
+          captionEl.textContent = "மைக் அனுமதி இல்லை: " + e.error;
+          return;
+        }
+        if (e.error === "no-speech" || e.error === "aborted") {
+          if (autoListen && !manualStop && !isThinking && !isSpeaking) {
+            clearAutoRestart();
+            autoRestartTimer = setTimeout(() => {
+              if (autoListen && !manualStop && !isListening && !isThinking && !isSpeaking) startListening();
+            }, 700);
+          }
+          return;
+        }
+        captionEl.textContent = "மைக் பிழை: " + e.error;
       };
-      recognition.onend = () => btnMic.classList.remove("active");
+
+      recognition.onend = () => {
+        isListening = false;
+        btnMic.classList.remove("active");
+        if (!isThinking && !isSpeaking) setFaceState("");
+        if (autoListen && !manualStop && !gotSpeechResult && !isThinking && !isSpeaking) {
+          clearAutoRestart();
+          autoRestartTimer = setTimeout(() => {
+            if (autoListen && !manualStop && !isListening && !isThinking && !isSpeaking) startListening();
+          }, 700);
+        }
+      };
     }
 
     function startListening() {
       if (!recognition) {
-        captionEl.textContent = "இந்த பிரவுசரில் Voice input இல்லை.";
+        captionEl.textContent = "இந்த பிரவுசர்ல Voice input இல்ல சார்.";
         return;
       }
-      window.speechSynthesis.cancel();
+      clearAutoRestart();
+      stopSpeaking();
+      manualStop = false;
       const cfg = getSettings();
       recognition.lang = cfg.lang === "auto" ? micLang : cfg.lang;
       try { recognition.start(); } catch (e) {}
     }
 
-    btnMic.addEventListener("click", startListening);
-    faceArea.addEventListener("click", startListening);
+    function toggleListening() {
+      if (!recognition) {
+        captionEl.textContent = "இந்த பிரவுசர்ல Voice input இல்ல சார்.";
+        return;
+      }
+      if (isListening) {
+        manualStop = true;
+        clearAutoRestart();
+        try { recognition.stop(); } catch (e) {}
+        isListening = false;
+        btnMic.classList.remove("active");
+        setFaceState("");
+        playSciFi("mic-off");
+        captionEl.textContent = "மைக் நிறுத்திட்டேன் சார்.";
+      } else {
+        startListening();
+      }
+    }
+
+    btnMic.addEventListener("click", toggleListening);
+    faceArea.addEventListener("click", toggleListening);
 
     btnSend.addEventListener("click", () => {
       const val = textInput.value.trim();
-      if (!val) return;
+      if (!val && !pendingImage) return;
       textInput.value = "";
-      askGemini(val);
+      askGemini(val || "இந்த போட்டோவுல என்ன இருக்குனு சுருக்கமா சொல்லுங்க.");
     });
     textInput.addEventListener("keydown", (e) => {
       if (e.key === "Enter") btnSend.click();
@@ -888,13 +2551,57 @@
     window.openModal = (id) => document.getElementById(id).classList.add("open");
     window.closeModal = (id) => document.getElementById(id).classList.remove("open");
 
+    // Quick Theme Modal
+    document.getElementById("btnThemeQuick").addEventListener("click", () => {
+      const cfg = getSettings();
+      renderQuickThemeGrid(cfg.theme);
+      sfxQuickToggle.checked = cfg.sfxEnabled;
+      openModal("themeModal");
+    });
+    sfxQuickToggle.addEventListener("change", () => {
+      localStorage.setItem("robo_sfx", sfxQuickToggle.checked);
+      sfxToggle.checked = sfxQuickToggle.checked;
+      if (sfxQuickToggle.checked) playSciFi("ready");
+    });
+    document.getElementById("testSfxBtn").addEventListener("click", () => {
+      localStorage.setItem("robo_sfx", "true");
+      sfxQuickToggle.checked = true;
+      sfxToggle.checked = true;
+      playSciFi("scan");
+      setTimeout(() => playSciFi("ready"), 320);
+    });
+
+    // Quick Contacts Modal
+    document.getElementById("btnContacts").addEventListener("click", () => {
+      openModal("contactsModal");
+      loadContactsUI();
+    });
+    document.getElementById("addContactBtn").addEventListener("click", async () => {
+      const name = document.getElementById("contactNameInput").value.trim();
+      const phone = document.getElementById("contactPhoneInput").value.trim();
+      if (!name || !phone) return alert("பெயர் மற்றும் போன் நம்பரை உள்ளிடவும்.");
+      await saveContact(name, phone);
+      document.getElementById("contactNameInput").value = "";
+      document.getElementById("contactPhoneInput").value = "";
+      showToast("📞 Contact சேமிச்சிட்டேன்!");
+      loadContactsUI();
+    });
+
     // Settings Modal
     document.getElementById("btnSettings").addEventListener("click", () => {
       const cfg = getSettings();
       document.getElementById("apiKeyInput").value = cfg.apiKey;
       document.getElementById("modelInput").value = cfg.model;
       document.getElementById("langSelect").value = cfg.lang;
-      populateVoices();
+      themeSelect.value = cfg.theme;
+      sfxToggle.checked = cfg.sfxEnabled;
+      liveSearchToggle.checked = cfg.liveSearch;
+      autoLaunchToggle.checked = cfg.autoLaunch;
+      voiceEngineSelect.value = cfg.voiceEngine;
+      populateGeminiVoices(cfg.geminiVoice);
+      voiceStyleSelect.value = cfg.voiceStyle;
+      ttsModelInput.value = cfg.ttsModel;
+      populateDeviceVoices();
       taVoiceSelect.value = cfg.taVoice;
       enVoiceSelect.value = cfg.enVoice;
       pitchInput.value = cfg.pitch;
@@ -903,12 +2610,24 @@
       document.getElementById("rateVal").textContent = cfg.rate.toFixed(2);
       document.getElementById("roboNameInput").value = cfg.name;
       document.getElementById("wakeLockToggle").checked = cfg.wakeLock;
+      syncVoiceEngineUI();
       openModal("settingsModal");
     });
 
+    themeSelect.addEventListener("change", () => {
+      applyTheme(themeSelect.value);
+      playSciFi("theme");
+    });
+
     document.getElementById("testTaBtn").addEventListener("click", () => {
-      speak("வணக்கம் சார், நான் ஜார்விஸ். அனைத்து சிஸ்டமும் வேகமாகவும் தயாராகவும் உள்ளது.", {
+      const apiKey = document.getElementById("apiKeyInput").value.trim();
+      speak("ஹாய் சார்! நான் உங்க ஜார்விஸ். எல்லாம் பக்காவா ரெடியா இருக்கு, இன்னிக்கு என்ன பிளான் சொல்லுங்க!", {
+        apiKey,
         lang: "ta-IN",
+        voiceEngine: voiceEngineSelect.value,
+        geminiVoice: geminiVoiceSelect.value,
+        voiceStyle: voiceStyleSelect.value,
+        ttsModel: ttsModelInput.value.trim() || "gemini-2.5-flash-preview-tts",
         taVoice: taVoiceSelect.value,
         enVoice: enVoiceSelect.value,
         pitch: parseFloat(pitchInput.value),
@@ -917,8 +2636,14 @@
     });
 
     document.getElementById("testEnBtn").addEventListener("click", () => {
-      speak("Good evening Sir. I am Jarvis. All systems are online and running smoothly.", {
+      const apiKey = document.getElementById("apiKeyInput").value.trim();
+      speak("Good evening, Sir. I am Jarvis. All HUD systems and optics are online. What's the plan today?", {
+        apiKey,
         lang: "en-GB",
+        voiceEngine: voiceEngineSelect.value,
+        geminiVoice: geminiVoiceSelect.value,
+        voiceStyle: voiceStyleSelect.value,
+        ttsModel: ttsModelInput.value.trim() || "gemini-2.5-flash-preview-tts",
         taVoice: taVoiceSelect.value,
         enVoice: enVoiceSelect.value,
         pitch: parseFloat(pitchInput.value),
@@ -930,6 +2655,14 @@
       localStorage.setItem("robo_api_key", document.getElementById("apiKeyInput").value.trim());
       localStorage.setItem("robo_model", document.getElementById("modelInput").value.trim() || "gemini-3.5-flash-lite");
       localStorage.setItem("robo_lang", document.getElementById("langSelect").value);
+      applyTheme(themeSelect.value);
+      localStorage.setItem("robo_sfx", sfxToggle.checked);
+      localStorage.setItem("robo_live_search", liveSearchToggle.checked);
+      localStorage.setItem("robo_auto_launch", autoLaunchToggle.checked);
+      localStorage.setItem("robo_voice_engine", voiceEngineSelect.value);
+      localStorage.setItem("robo_gemini_voice", geminiVoiceSelect.value);
+      localStorage.setItem("robo_voice_style", voiceStyleSelect.value);
+      localStorage.setItem("robo_tts_model", ttsModelInput.value.trim() || "gemini-2.5-flash-preview-tts");
       localStorage.setItem("robo_ta_voice", taVoiceSelect.value);
       localStorage.setItem("robo_en_voice", enVoiceSelect.value);
       localStorage.setItem("robo_pitch", pitchInput.value);
@@ -937,34 +2670,45 @@
       localStorage.setItem("robo_name", document.getElementById("roboNameInput").value.trim() || "Jarvis");
       localStorage.setItem("robo_wakelock", document.getElementById("wakeLockToggle").checked);
       requestWakeLock();
+      setFaceState("");
+      playSciFi("ready");
       closeModal("settingsModal");
-      captionEl.textContent = "அமைப்புகள் சேமிக்கப்பட்டன சார்!";
+      captionEl.textContent = "அமைப்புகள் சேவ் ஆயிடுச்சு சார்!";
     });
 
     // Long-Term Memory Modal
     async function loadMemoryUI() {
       const list = document.getElementById("memList");
-      list.innerHTML = "ஏற்றுகிறது...";
+      list.textContent = "ஏற்றுகிறது...";
       await refreshMemories();
-      list.innerHTML = "";
+      list.textContent = "";
+      if (!longTermMemories.length) {
+        const empty = document.createElement("small");
+        empty.textContent = "நிரந்தர நினைவுகள் எதுவும் இல்லை.";
+        list.appendChild(empty);
+        return;
+      }
       longTermMemories.forEach(m => {
         const div = document.createElement("div");
         div.className = "list-item";
-        div.innerHTML = `<div>${m.text}</div><button class="del-btn">நீக்கு</button>`;
-        div.querySelector(".del-btn").onclick = async () => {
+        const textDiv = document.createElement("div");
+        textDiv.textContent = m.text;
+        const delBtn = document.createElement("button");
+        delBtn.className = "del-btn";
+        delBtn.textContent = "நீக்கு";
+        delBtn.onclick = async () => {
           await deleteDoc(doc(db, "memories", m.id));
           loadMemoryUI();
         };
+        div.appendChild(textDiv);
+        div.appendChild(delBtn);
         list.appendChild(div);
       });
-      if (!longTermMemories.length) list.innerHTML = "<small>நிரந்தர நினைவுகள் எதுவும் இல்லை.</small>";
     }
-
     document.getElementById("btnMemory").addEventListener("click", () => {
       openModal("memoryModal");
       loadMemoryUI();
     });
-
     document.getElementById("addMemBtn").addEventListener("click", async () => {
       const val = document.getElementById("memText").value.trim();
       if (!val) return;
@@ -973,72 +2717,49 @@
       loadMemoryUI();
     });
 
-    // Reminders
-    async function loadReminders() {
-      const list = document.getElementById("remList");
-      list.innerHTML = "ஏற்றுகிறது...";
-      const snap = await getDocs(query(collection(db, "reminders"), orderBy("time", "asc")));
-      list.innerHTML = "";
-      snap.forEach((d) => {
-        const r = d.data();
-        const div = document.createElement("div");
-        div.className = "list-item";
-        div.innerHTML = `<div><b>${r.text}</b><br><small>${new Date(r.time).toLocaleString()}</small></div>
-          <button class="del-btn">நீக்கு</button>`;
-        div.querySelector(".del-btn").onclick = async () => {
-          await deleteDoc(doc(db, "reminders", d.id));
-          loadReminders();
-        };
-        list.appendChild(div);
-      });
-      if (snap.empty) list.innerHTML = "<small>ரிமைண்டர்கள் எதுவும் இல்லை.</small>";
-    }
-
+    // Reminders Modal
     document.getElementById("btnReminders").addEventListener("click", () => {
       openModal("remindersModal");
-      loadReminders();
+      renderRemindersUI();
     });
-
     document.getElementById("addRemBtn").addEventListener("click", async () => {
       const text = document.getElementById("remText").value.trim();
       const time = document.getElementById("remTime").value;
       if (!text || !time) return alert("விவரம் மற்றும் நேரத்தைத் தேர்ந்தெடுக்கவும்.");
-      await addDoc(collection(db, "reminders"), { text, time, done: false });
+      await saveReminder(text, time);
       document.getElementById("remText").value = "";
-      loadReminders();
+      showToast("⏰ ரிமைண்டர் செட் ஆயிடுச்சு!");
     });
 
-    setInterval(async () => {
-      try {
-        const snap = await getDocs(collection(db, "reminders"));
-        const now = Date.now();
-        snap.forEach(async (d) => {
-          const r = d.data();
-          if (new Date(r.time).getTime() <= now) {
-            const msg = "நினைவூட்டல் சார்: " + r.text;
-            captionEl.textContent = "⏰ " + msg;
-            speak(msg);
-            await deleteDoc(doc(db, "reminders", d.id));
-          }
-        });
-      } catch (e) {}
-    }, 20000);
-
-    // History
+    // History Modal
     document.getElementById("btnHistory").addEventListener("click", async () => {
       openModal("historyModal");
       const list = document.getElementById("historyList");
-      list.innerHTML = "ஏற்றுகிறது...";
-      const snap = await getDocs(query(collection(db, "chats"), orderBy("createdAt", "desc"), limit(30)));
-      list.innerHTML = "";
-      snap.forEach((d) => {
-        const c = d.data();
-        const div = document.createElement("div");
-        div.className = "list-item";
-        div.innerHTML = `<div><b>${c.role === "user" ? "நீங்கள்" : "🤖 Jarvis"}:</b> ${c.text}</div>`;
-        list.appendChild(div);
-      });
-      if (snap.empty) list.innerHTML = "<small>பதிவுகள் எதுவும் இல்லை.</small>";
+      list.textContent = "ஏற்றுகிறது...";
+      try {
+        const snap = await getDocs(query(collection(db, "chats"), orderBy("createdAt", "desc"), limit(30)));
+        list.textContent = "";
+        if (snap.empty) {
+          const empty = document.createElement("small");
+          empty.textContent = "பதிவுகள் எதுவும் இல்லை.";
+          list.appendChild(empty);
+          return;
+        }
+        snap.forEach((d) => {
+          const c = d.data();
+          const div = document.createElement("div");
+          div.className = "list-item";
+          const content = document.createElement("div");
+          const label = document.createElement("b");
+          label.textContent = (c.role === "user" ? "நீங்கள்" : "🤖 Jarvis") + ": ";
+          content.appendChild(label);
+          content.appendChild(document.createTextNode(c.text || ""));
+          div.appendChild(content);
+          list.appendChild(div);
+        });
+      } catch (e) {
+        list.textContent = "பதிவுகளை ஏற்ற முடியவில்லை.";
+      }
     });
 
     if (!getSettings().apiKey) {

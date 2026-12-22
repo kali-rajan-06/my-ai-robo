@@ -1,4 +1,4 @@
-const CACHE_NAME = "my-ai-robo-v2.2";
+const CACHE_NAME = "my-ai-robo-v5.0";
 const ASSETS = [
   "./",
   "./index.html",
