@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#050816" />
+  <title>My AI Robo</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --bg: #050816;
+      --accent: #00f0ff;
+      --accent-glow: rgba(0, 240, 255, 0.45);
+      --panel: rgba(15, 23, 42, 0.92);
+      --text: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      height: 100dvh;
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+
+    /* Top Bar */
+    .top-bar {
+      width: 100%;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 10;
+    }
+    .status-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,255,255,0.06);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+    }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 8px #22c55e;
+    }
+    .dot.offline { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
+    .top-actions { display: flex; gap: 10px; }
+    .icon-btn {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: #fff;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .icon-btn:active { transform: scale(0.92); }
+
+    /* Robot Face */
+    .face-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      cursor: pointer;
+    }
+    .eyes {
+      display: flex;
+      gap: 48px;
+      margin-bottom: 34px;
+    }
+    .eye {
+      width: 82px;
+      height: 96px;
+      background: var(--accent);
+      border-radius: 42px;
+      box-shadow: 0 0 32px var(--accent-glow), inset 0 0 14px rgba(255,255,255,0.6);
+      transition: all 0.25s ease;
+      position: relative;
+      animation: blink 4.5s infinite;
+    }
+    .eye::after {
+      content: "";
+      position: absolute;
+      top: 16px;
+      left: 18px;
+      width: 18px;
+      height: 18px;
+      background: rgba(255,255,255,0.85);
+      border-radius: 50%;
+    }
+    @keyframes blink {
+      0%, 94%, 100% { transform: scaleY(1); }
+      97% { transform: scaleY(0.08); }
+    }
+    .listening .eye {
+      background: #22c55e;
+      box-shadow: 0 0 36px rgba(34, 197, 94, 0.65);
+      transform: scale(1.08);
+    }
+    .thinking .eye {
+      background: #f59e0b;
+      box-shadow: 0 0 36px rgba(245, 158, 11, 0.65);
+      animation: pulse 0.9s infinite alternate;
+    }
+    @keyframes pulse {
+      from { transform: scale(0.95); opacity: 0.75; }
+      to { transform: scale(1.08); opacity: 1; }
+    }
+
+    /* Mouth / Lip Sync */
+    .mouth {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 36px;
+    }
+    .bar {
+      width: 10px;
+      height: 10px;
+      border-radius: 8px;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent-glow);
+      transition: height 0.12s ease;
+    }
+    .speaking .bar:nth-child(1) { animation: talk 0.45s infinite alternate; }
+    .speaking .bar:nth-child(2) { animation: talk 0.35s 0.1s infinite alternate; }
+    .speaking .bar:nth-child(3) { animation: talk 0.4s 0.05s infinite alternate; }
+    .speaking .bar:nth-child(4) { animation: talk 0.3s 0.15s infinite alternate; }
+    .speaking .bar:nth-child(5) { animation: talk 0.45s 0.08s infinite alternate; }
+    @keyframes talk {
+      from { height: 8px; }
+      to { height: 34px; }
+    }
+
+    /* Caption */
+    .caption-box {
+      width: 92%;
+      max-width: 680px;
+      min-height: 54px;
+      max-height: 110px;
+      overflow-y: auto;
+      text-align: center;
+      font-size: 16px;
+      line-height: 1.45;
+      color: #f8fafc;
+      padding: 8px 14px;
+      margin-bottom: 10px;
+      background: rgba(255,255,255,0.04);
+      border-radius: 14px;
+    }
+
+    /* Bottom Controls */
+    .bottom-bar {
+      width: 100%;
+      max-width: 680px;
+      padding: 10px 14px 18px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .text-input {
+      flex: 1;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.16);
+      color: #fff;
+      padding: 12px 14px;
+      border-radius: 24px;
+      font-size: 15px;
+      outline: none;
+    }
+    .mic-btn {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      border: none;
+      background: var(--accent);
+      color: #050816;
+      font-size: 22px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 0 20px var(--accent-glow);
+      flex-shrink: 0;
+    }
+    .mic-btn.active {
+      background: #ef4444;
+      color: #fff;
+      box-shadow: 0 0 24px rgba(239, 68, 68, 0.7);
+    }
+
+    /* Modals */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+    .modal.open { display: flex; }
+    .modal-card {
+      background: var(--panel);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 440px;
+      max-height: 85dvh;
+      overflow-y: auto;
+      padding: 20px;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 13px; color: #94a3b8; margin-bottom: 6px; }
+    .field input, .field select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.06);
+      color: #fff;
+      font-size: 14px;
+    }
+    .btn-primary {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #050816;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .list-item {
+      background: rgba(255,255,255,0.06);
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      font-size: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .del-btn {
+      background: #ef4444;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <div class="top-bar">
+    <div class="status-pill">
+      <span id="dbDot" class="dot offline"></span>
+      <span id="statusText">Firebase இணைக்கிறது...</span>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" id="btnReminders" title="Reminders">⏰</button>
+      <button class="icon-btn" id="btnHistory" title="History">💬</button>
+      <button class="icon-btn" id="btnFullscreen" title="Fullscreen">⛶</button>
+      <button class="icon-btn" id="btnSettings" title="Settings">⚙️</button>
+    </div>
+  </div>
+
+  <!-- Robot Face -->
+  <div class="face-container" id="faceArea">
+    <div class="eyes">
+      <div class="eye"></div>
+      <div class="eye"></div>
+    </div>
+    <div class="mouth">
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+    </div>
+  </div>
+
+  <!-- Live Caption -->
+  <div class="caption-box" id="caption">வணக்கம்! பேச மைக் பட்டனை அழுத்தவும் அல்லது கீழே டைப் செய்யவும்.</div>
+
+  <!-- Bottom Input Bar -->
+  <div class="bottom-bar">
+    <input type="text" id="textInput" class="text-input" placeholder="தமிழ் அல்லது ஆங்கிலத்தில் கேளுங்கள்..." />
+    <button class="icon-btn" id="btnSend" title="Send">➤</button>
+    <button class="mic-btn" id="btnMic" title="Speak">🎤</button>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal" id="settingsModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>⚙️ AI Robo அமைப்புகள்</h3>
+        <button class="icon-btn" onclick="closeModal('settingsModal')">✕</button>
+      </div>
+      <div class="field">
+        <label>Gemini API Key (உங்கள் போனில் மட்டும் பாதுகாப்பாக சேமிக்கப்படும்)</label>
+        <input type="password" id="apiKeyInput" placeholder="AIzaSy..." />
+      </div>
+      <div class="field">
+        <label>Gemini மாடல் (Model)</label>
+        <input type="text" id="modelInput" value="gemini-3.5-flash-lite" />
+      </div>
+      <div class="field">
+        <label>மொழி (Voice Language)</label>
+        <select id="langSelect">
+          <option value="ta-IN">தமிழ் (Tamil)</option>
+          <option value="en-US">English</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>ரோபோ பெயர்</label>
+        <input type="text" id="roboNameInput" value="Chutti Robo" />
+      </div>
+      <button class="btn-primary" id="saveSettingsBtn">சேமிக்கவும் (Save)</button>
+    </div>
+  </div>
+
+  <!-- Reminders Modal -->
+  <div class="modal" id="remindersModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>⏰ ரிமைண்டர்கள் (Firebase Cloud)</h3>
+        <button class="icon-btn" onclick="closeModal('remindersModal')">✕</button>
+      </div>
+      <div class="field">
+        <input type="text" id="remText" placeholder="என்ன நினைவூட்ட வேண்டும்?" />
+      </div>
+      <div class="field">
+        <input type="datetime-local" id="remTime" />
+      </div>
+      <button class="btn-primary" id="addRemBtn" style="margin-bottom:14px;">+ ரிமைண்டர் சேர்</button>
+      <div id="remList"></div>
+    </div>
+  </div>
+
+  <!-- History Modal -->
+  <div class="modal" id="historyModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>💬 உரையாடல் பதிவுகள் (Cloud DB)</h3>
+        <button class="icon-btn" onclick="closeModal('historyModal')">✕</button>
+      </div>
+      <div id="historyList">ஏற்றுகிறது...</div>
+    </div>
+  </div>
+
+  <!-- Firebase & App Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore, collection, addDoc, getDocs, deleteDoc, doc,
+      query, orderBy, limit, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // Your Firebase Configuration (my-ai-robo)
+    const firebaseConfig = {
+      apiKey: "AIzaSyBg_K6yTWYJkHZjvN1P0HxB06Yci2smhNQ",
+      authDomain: "my-ai-robo.firebaseapp.com",
+      projectId: "my-ai-robo",
+      storageBucket: "my-ai-robo.firebasestorage.app",
+      messagingSenderId: "574831073150",
+      appId: "1:574831073150:web:4073d1e7a86bc2c6ff052f",
+      measurementId: "G-YVMQBXVLTD"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // UI Elements
+    const faceArea = document.getElementById("faceArea");
+    const captionEl = document.getElementById("caption");
+    const textInput = document.getElementById("textInput");
+    const btnMic = document.getElementById("btnMic");
+    const btnSend = document.getElementById("btnSend");
+    const dbDot = document.getElementById("dbDot");
+    const statusText = document.getElementById("statusText");
+
+    // Local Settings
+    const getSettings = () => ({
+      apiKey: localStorage.getItem("robo_api_key") || "",
+      model: localStorage.getItem("robo_model") || "gemini-3.5-flash-lite",
+      lang: localStorage.getItem("robo_lang") || "ta-IN",
+      name: localStorage.getItem("robo_name") || "Chutti Robo"
+    });
+
+    function setFaceState(state) {
+      faceArea.classList.remove("listening", "thinking", "speaking");
+      if (state) faceArea.classList.add(state);
+    }
+
+    // Check Firebase Connection
+    async function initDB() {
+      try {
+        await getDocs(query(collection(db, "chats"), limit(1)));
+        dbDot.classList.remove("offline");
+        statusText.textContent = "Cloud DB இணைக்கப்பட்டது";
+      } catch (e) {
+        dbDot.classList.add("offline");
+        statusText.textContent = "DB பிழை (Rules சரிபார்க்கவும்)";
+        console.error(e);
+      }
+    }
+    initDB();
+
+    // Save Chat to Firestore
+    async function saveChat(role, text) {
+      try {
+        await addDoc(collection(db, "chats"), {
+          role,
+          text,
+          createdAt: serverTimestamp()
+        });
+      } catch (e) { console.error("Save chat error:", e); }
+    }
+
+    // Call Gemini API
+    async function askGemini(userText) {
+      const cfg = getSettings();
+      if (!cfg.apiKey) {
+        captionEl.textContent = "முதலில் ⚙️ Settings-இல் உங்கள் Gemini API Key-ஐ சேமிக்கவும்.";
+        openModal("settingsModal");
+        return;
+      }
+
+      setFaceState("thinking");
+      captionEl.textContent = "யோசிக்கிறேன்...";
+      await saveChat("user", userText);
+
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${cfg.model}:generateContent?key=${cfg.apiKey}`;
+        const systemPrompt = `You are ${cfg.name}, a friendly smart AI robot. Reply concisely in ${cfg.lang === "ta-IN" ? "Tamil (தமிழ்)" : "English"}. Keep answers short and natural for voice speaking.`;
+
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: `${systemPrompt}\n\nUser: ${userText}` }] }]
+          })
+        });
+
+        const data = await res.json();
+        if (data.error) throw new Error(data.error.message);
+
+        const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || "மன்னிக்கவும், பதில் கிடைக்கவில்லை.";
+        const cleanReply = reply.replace(/[*#_`]/g, "");
+        captionEl.textContent = cleanReply;
+        await saveChat("robo", cleanReply);
+        speak(cleanReply, cfg.lang);
+      } catch (err) {
+        setFaceState("");
+        captionEl.textContent = "பிழை: " + err.message;
+      }
+    }
+
+    // Text to Speech
+    function speak(text, lang) {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = lang;
+      utter.onstart = () => setFaceState("speaking");
+      utter.onend = () => setFaceState("");
+      utter.onerror = () => setFaceState("");
+      window.speechSynthesis.speak(utter);
+    }
+
+    // Speech to Text
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    if (SpeechRecognition) {
+      recognition = new SpeechRecognition();
+      recognition.continuous = false;
+      recognition.interimResults = false;
+
+      recognition.onstart = () => {
+        btnMic.classList.add("active");
+        setFaceState("listening");
+        captionEl.textContent = "கேட்கிறேன்... பேசுங்கள்";
+      };
+      recognition.onresult = (e) => {
+        const transcript = e.results[0][0].transcript;
+        captionEl.textContent = "நீங்கள்: " + transcript;
+        askGemini(transcript);
+      };
+      recognition.onerror = (e) => {
+        btnMic.classList.remove("active");
+        setFaceState("");
+        captionEl.textContent = "மைக் பிழை: " + e.error;
+      };
+      recognition.onend = () => {
+        btnMic.classList.remove("active");
+      };
+    }
+
+    btnMic.addEventListener("click", () => {
+      if (!recognition) {
+        captionEl.textContent = "இந்த பிரவுசரில் Voice input இல்லை.";
+        return;
+      }
+      window.speechSynthesis.cancel();
+      recognition.lang = getSettings().lang;
+      recognition.start();
+    });
+
+    btnSend.addEventListener("click", () => {
+      const val = textInput.value.trim();
+      if (!val) return;
+      textInput.value = "";
+      askGemini(val);
+    });
+    textInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") btnSend.click();
+    });
+
+    // Modal Helpers
+    window.openModal = (id) => document.getElementById(id).classList.add("open");
+    window.closeModal = (id) => document.getElementById(id).classList.remove("open");
+
+    // Settings
+    document.getElementById("btnSettings").addEventListener("click", () => {
+      const cfg = getSettings();
+      document.getElementById("apiKeyInput").value = cfg.apiKey;
+      document.getElementById("modelInput").value = cfg.model;
+      document.getElementById("langSelect").value = cfg.lang;
+      document.getElementById("roboNameInput").value = cfg.name;
+      openModal("settingsModal");
+    });
+
+    document.getElementById("saveSettingsBtn").addEventListener("click", () => {
+      localStorage.setItem("robo_api_key", document.getElementById("apiKeyInput").value.trim());
+      localStorage.setItem("robo_model", document.getElementById("modelInput").value.trim() || "gemini-3.5-flash-lite");
+      localStorage.setItem("robo_lang", document.getElementById("langSelect").value);
+      localStorage.setItem("robo_name", document.getElementById("roboNameInput").value.trim() || "Chutti Robo");
+      closeModal("settingsModal");
+      captionEl.textContent = "அமைப்புகள் சேமிக்கப்பட்டன!";
+    });
+
+    // Fullscreen
+    document.getElementById("btnFullscreen").addEventListener("click", () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.();
+      } else {
+        document.exitFullscreen?.();
+      }
+    });
+
+    // Reminders
+    async function loadReminders() {
+      const list = document.getElementById("remList");
+      list.innerHTML = "ஏற்றுகிறது...";
+      const snap = await getDocs(query(collection(db, "reminders"), orderBy("time", "asc")));
+      list.innerHTML = "";
+      snap.forEach((d) => {
+        const r = d.data();
+        const div = document.createElement("div");
+        div.className = "list-item";
+        div.innerHTML = `<div><b>${r.text}</b><br><small>${new Date(r.time).toLocaleString()}</small></div>
+          <button class="del-btn" data-id="${d.id}">நீக்கு</button>`;
+        div.querySelector(".del-btn").onclick = async () => {
+          await deleteDoc(doc(db, "reminders", d.id));
+          loadReminders();
+        };
+        list.appendChild(div);
+      });
+      if (snap.empty) list.innerHTML = "<small>ரிமைண்டர்கள் எதுவும் இல்லை.</small>";
+    }
+
+    document.getElementById("btnReminders").addEventListener("click", () => {
+      openModal("remindersModal");
+      loadReminders();
+    });
+
+    document.getElementById("addRemBtn").addEventListener("click", async () => {
+      const text = document.getElementById("remText").value.trim();
+      const time = document.getElementById("remTime").value;
+      if (!text || !time) return alert("விவரம் மற்றும் நேரத்தைத் தேர்ந்தெடுக்கவும்.");
+      await addDoc(collection(db, "reminders"), { text, time, done: false });
+      document.getElementById("remText").value = "";
+      loadReminders();
+    });
+
+    // Background Reminder Checker (every 20 sec)
+    setInterval(async () => {
+      try {
+        const snap = await getDocs(collection(db, "reminders"));
+        const now = Date.now();
+        snap.forEach(async (d) => {
+          const r = d.data();
+          if (new Date(r.time).getTime() <= now) {
+            const msg = "நினைவூட்டல்: " + r.text;
+            captionEl.textContent = "⏰ " + msg;
+            speak(msg, getSettings().lang);
+            await deleteDoc(doc(db, "reminders", d.id));
+          }
+        });
+      } catch (e) {}
+    }, 20000);
+
+    // History
+    document.getElementById("btnHistory").addEventListener("click", async () => {
+      openModal("historyModal");
+      const list = document.getElementById("historyList");
+      list.innerHTML = "ஏற்றுகிறது...";
+      const snap = await getDocs(query(collection(db, "chats"), orderBy("createdAt", "desc"), limit(20)));
+      list.innerHTML = "";
+      snap.forEach((d) => {
+        const c = d.data();
+        const div = document.createElement("div");
+        div.className = "list-item";
+        div.innerHTML = `<div><b>${c.role === "user" ? "நீங்கள்" : "🤖 Robo"}:</b> ${c.text}</div>`;
+        list.appendChild(div);
+      });
+      if (snap.empty) list.innerHTML = "<small>பதிவுகள் எதுவும் இல்லை.</small>";
+    });
+
+    // Prompt for API key on first load
+    if (!getSettings().apiKey) {
+      setTimeout(() => openModal("settingsModal"), 800);
+    }
+  </script>
+</body>
+</html>

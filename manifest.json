@@ -1,0 +1,8 @@
+{
+  "name": "My AI Robo",
+  "short_name": "AI Robo",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "background_color": "#050816",
+  "theme_color": "#050816"
+}
