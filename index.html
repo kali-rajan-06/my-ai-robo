@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#050816" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>My AI Robo v6.2 — Ultimate Jarvis HUD</title>
+  <title>My AI Robo v7.0.1 — Ultimate Jarvis HUD</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icon-192.png" />
   <style>
@@ -925,6 +925,193 @@
       justify-content: space-between;
       align-items: center;
     }
+
+    /* v6.4: Desk Robot Always-On HUD Strip, Weather, Offline Timer, Export Buttons & Barge-in Stop */
+    .desk-hud-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 8px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(8, 16, 28, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 12px;
+      letter-spacing: 0.4px;
+      color: var(--text-soft, #cbd5e1);
+      backdrop-filter: blur(8px);
+      flex-wrap: wrap;
+    }
+    .desk-hud-strip span { white-space: nowrap; }
+    .desk-hud-strip .hud-clock { color: var(--accent, #00f0ff); font-weight: 700; font-variant-numeric: tabular-nums; }
+    .desk-hud-strip .hud-weather { color: #f8fafc; font-weight: 600; }
+    .desk-hud-strip .hud-bat { color: #86efac; font-weight: 600; }
+
+    body.desk-mode {
+      filter: brightness(0.92);
+    }
+    body.desk-mode .desk-hud-strip {
+      padding: 7px 16px;
+      font-size: 14px;
+      border-color: var(--accent, #00f0ff);
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.22);
+    }
+    body.desk-mode .desk-hud-strip .hud-clock {
+      font-size: 18px;
+    }
+    .eye.blink {
+      transform: scaleY(0.12) !important;
+      transition: transform 0.09s ease !important;
+    }
+
+    .timer-hud-badge {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.18);
+      border: 1px solid rgba(251, 191, 36, 0.75);
+      color: #fde68a;
+      font-size: 13px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      animation: timerPulse 1.6s ease-in-out infinite;
+    }
+    .timer-hud-badge.show { display: inline-flex; }
+    .timer-hud-badge button {
+      background: rgba(239, 68, 68, 0.25);
+      border: 1px solid rgba(248, 113, 113, 0.6);
+      color: #fecaca;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      font-size: 11px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+    @keyframes timerPulse {
+      0%, 100% { box-shadow: 0 0 8px rgba(251, 191, 36, 0.2); }
+      50% { box-shadow: 0 0 18px rgba(251, 191, 36, 0.55); }
+    }
+
+    .stop-speak-btn {
+      display: none;
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      border-radius: 50%;
+      border: 1.5px solid #f87171;
+      background: rgba(239, 68, 68, 0.26);
+      color: #fecaca;
+      font-size: 17px;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 14px rgba(239, 68, 68, 0.45);
+      transition: transform 0.15s ease;
+    }
+    .stop-speak-btn.show { display: inline-flex; }
+    .stop-speak-btn:active { transform: scale(0.92); }
+
+    .export-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .btn-export {
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-export.wa {
+      border-color: rgba(34, 197, 94, 0.5);
+      background: rgba(34, 197, 94, 0.16);
+      color: #bbf7d0;
+    }
+    .top-dock { flex-wrap: wrap; justify-content: center; gap: 6px; }
+
+    /* v7.0: Eye Tracking, Touch Expressions, Translator, Ambient Audio, Quiz, Diagnostics */
+    .eyes {
+      transition: transform 0.14s ease-out;
+      will-change: transform;
+    }
+    .emotion-badge {
+      position: absolute;
+      top: -12px;
+      right: -12px;
+      font-size: 22px;
+      opacity: 0;
+      transform: scale(0.4);
+      transition: all 0.25s cubic-bezier(0.2, 1.3, 0.4, 1);
+      pointer-events: none;
+      filter: drop-shadow(0 0 8px rgba(0, 240, 255, 0.6));
+      z-index: 5;
+    }
+    .emotion-badge.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .face-container.emo-love .eye { background: #fb7185 !important; box-shadow: 0 0 24px #f43f5e !important; border-radius: 50%; }
+    .face-container.emo-angry .eye { background: #ef4444 !important; box-shadow: 0 0 24px #dc2626 !important; transform: skewY(-10deg) scaleY(0.75); }
+    .face-container.emo-angry .eye:last-child { transform: skewY(10deg) scaleY(0.75); }
+    .face-container.emo-sleepy .eye { transform: scaleY(0.22); opacity: 0.7; }
+    .face-container.emo-surprised .eye { transform: scale(1.22); }
+    .face-container.emo-cool .eye { border-radius: 6px !important; transform: scaleY(0.58); background: #38bdf8 !important; }
+    .face-container.emo-laugh .eye { transform: scaleY(0.35) scaleX(1.15); border-radius: 50% 50% 10% 10% !important; }
+    .face-container.emo-wink .eye:last-child { transform: scaleY(0.14); }
+
+    .avatar-layer {
+      position: absolute;
+      inset: 6px;
+      border-radius: 50%;
+      background-size: cover;
+      background-position: center top;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      border: 2px solid var(--accent, #00f0ff);
+      box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.5);
+    }
+    .hud-core.has-avatar .avatar-layer { opacity: 0.92; }
+    .hud-core.has-avatar .eyes, .hud-core.has-avatar .mouth { opacity: 0.22; }
+
+    .v7-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 6px;
+    }
+    .v7-pill {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      border: 1px solid rgba(56, 189, 248, 0.6);
+      background: rgba(15, 23, 42, 0.8);
+      color: #bae6fd;
+    }
+    .v7-pill.show { display: inline-flex; }
+    .v7-pill.quiz { border-color: rgba(168, 85, 247, 0.7); color: #e9d5ff; }
+    .v7-pill.amb { border-color: rgba(52, 211, 153, 0.7); color: #a7f3d0; }
+    .v7-pill.tr { border-color: rgba(251, 191, 36, 0.75); color: #fde68a; }
+    .v7-pill.eye { border-color: rgba(34, 211, 238, 0.75); color: #a5f3fc; }
   </style>
 </head>
 <body data-theme="mark85-cyan">
@@ -955,6 +1142,11 @@
     </div>
     <div class="top-dock">
       <button class="icon-btn" id="btnWakeWord" title="Wake Word (Hey Jarvis)">👂</button>
+      <button class="icon-btn" id="btnDeskMode" title="Desk Robot Always-On Mode">🖥️</button>
+      <button class="icon-btn" id="btnEyeTrack" title="Live Eye Tracking (Camera)">👁️</button>
+      <button class="icon-btn" id="btnTranslator" title="Live Translator Tamil ↔ English">🌐</button>
+      <button class="icon-btn" id="btnAmbient" title="Ambient Focus Sounds">🎧</button>
+      <button class="icon-btn" id="btnDiag" title="System Diagnostics">📊</button>
       <button class="icon-btn" id="btnNotes" title="Notes, Expenses & Morning Briefing">📝</button>
       <button class="icon-btn" id="btnAutoTalk" title="Auto Listen Mode">🔄</button>
       <button class="icon-btn" id="btnThemeQuick" title="Iron Man Themes">🎨</button>
@@ -971,7 +1163,7 @@
       <div class="hud-ring ring-outer"></div>
       <div class="hud-ring ring-mid"></div>
       <div class="hud-ring ring-inner"></div>
-      <div class="hud-core">
+      <div class="hud-core" id="hudCore"><div class="avatar-layer" id="avatarLayer"></div><div class="emotion-badge" id="emotionBadge"></div>
         <div class="eyes">
           <div class="eye"></div>
           <div class="eye"></div>
@@ -988,6 +1180,22 @@
     <div class="hud-label" id="hudLabel">J.A.R.V.I.S. • STANDBY</div>
     <canvas id="waveCanvas" width="190" height="28"></canvas>
     <div class="hud-meter" id="usageMeter">API: 0 • TTS: 0 • VIS: 0</div>
+    <div class="desk-hud-strip" id="deskHudStrip">
+      <span class="hud-clock" id="hudClock">--:--</span>
+      <span id="hudDate"></span>
+      <span class="hud-weather" id="hudWeather">🌤️ --°C</span>
+      <span class="hud-bat" id="hudBattery" style="display:none;">🔋 --%</span>
+    </div>
+    <div class="timer-hud-badge" id="timerHudBadge">
+      <span id="timerHudText">⏱️ 00:00</span>
+      <button type="button" id="btnCancelTimer" title="Cancel timer">✕</button>
+    </div>
+    <div class="v7-pills">
+      <span class="v7-pill eye" id="pillEye">👁️ Tracking</span>
+      <span class="v7-pill tr" id="pillTranslator">🌐 TA ↔ EN</span>
+      <span class="v7-pill amb" id="pillAmbient">🎧 Off</span>
+      <span class="v7-pill quiz" id="pillQuiz">🎮 Quiz</span>
+    </div>
   </div>
 
   <!-- Attached Camera Photo Preview -->
@@ -1001,13 +1209,14 @@
   <div class="action-bar" id="actionBar"></div>
 
   <!-- Live Caption -->
-  <div class="caption-box" id="caption">ஹாய் சார்! நான் உங்க ஜார்விஸ் v6.2. குட் மார்னிங், செலவு குறிப்பு, Mode Switch, Backup AI & Wake Word எல்லாம் ரெடியா இருக்கு!</div>
+  <div class="caption-box" id="caption">ஹாய் சார்! நான் உங்க ஜார்விஸ் v7.0.1. Eye Tracking, Touch Emotions, Live Translator, Focus Sounds, Tamil Quiz & System Diagnostics எல்லாம் ரெடியா இருக்கு!</div>
 
   <!-- Bottom Input Bar -->
   <div class="bottom-bar">
     <button class="cam-btn" id="btnCamera" title="Live Camera Vision">📷</button>
     <input type="text" id="textInput" class="text-input" placeholder="தமிழ் அல்லது இங்கிலீஷ்ல கேளுங்க..." />
     <button class="icon-btn" id="btnSend" title="Send">➤</button>
+    <button class="stop-speak-btn" id="btnStopSpeak" type="button" title="Stop Speaking">⏹</button>
     <button class="mic-btn" id="btnMic" title="Speak / Stop">🎤</button>
   </div>
 
@@ -1091,7 +1300,11 @@
         <div class="field">
           <input type="text" id="noteInput" placeholder="புதிய குறிப்பு / பணி (எ.கா: பால் வாங்கணும்)" />
         </div>
-        <button class="btn-primary" id="addNoteBtn" style="margin-bottom:12px;">+ Note சேர்</button>
+        <button class="btn-primary" id="addNoteBtn" style="margin-bottom:8px;">+ Note சேர்</button>
+        <div class="export-row">
+          <button class="btn-export" id="exportNotesCsvBtn" type="button">📥 Notes CSV</button>
+          <button class="btn-export wa" id="shareNotesWaBtn" type="button">📲 WhatsApp Share</button>
+        </div>
         <div id="notesList">ஏற்றுகிறது...</div>
       </div>
       <div id="expensesPanel" style="display:none;">
@@ -1105,7 +1318,11 @@
         <div class="field">
           <input type="text" id="expItemInput" placeholder="விவரம் (எ.கா: பெட்ரோல், டீ)" />
         </div>
-        <button class="btn-primary" id="addExpBtn" style="margin-bottom:12px;">+ செலவு சேர்</button>
+        <button class="btn-primary" id="addExpBtn" style="margin-bottom:8px;">+ செலவு சேர்</button>
+        <div class="export-row">
+          <button class="btn-export" id="exportExpCsvBtn" type="button">📥 Expenses CSV</button>
+          <button class="btn-export wa" id="shareExpWaBtn" type="button">📲 WhatsApp Share</button>
+        </div>
         <div id="expensesList">ஏற்றுகிறது...</div>
       </div>
     </div>
@@ -1117,6 +1334,14 @@
       <div class="modal-header">
         <h3>⚙️ AI Robo அமைப்புகள்</h3>
         <button class="icon-btn" onclick="closeModal('settingsModal')">✕</button>
+      </div>
+      <div class="field">
+        <label>Custom Avatar (Local Only — Privacy Safe)</label>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input type="file" id="avatarFileInput" accept="image/*" style="font-size:12px;" />
+          <button type="button" class="del-btn" id="clearAvatarBtn">Reset</button>
+        </div>
+        <small style="color:#94a3b8;">உங்கள் போட்டோ இந்த ஃபோன் browser-ல் மட்டுமே சேவ் ஆகும் (GitHub-க்குப் போகாது).</small>
       </div>
       <div class="field">
         <label>Gemini API Key</label>
@@ -1315,7 +1540,7 @@
       query, orderBy, limit, serverTimestamp, onSnapshot
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const APP_VERSION = "6.2";
+    const APP_VERSION = "7.0.1";
 
     // Role / Mode Definitions
     const ROLE_MODES = [
@@ -1646,6 +1871,18 @@
     let wakeRecognition = null;
     let isWakeListening = false;
     let wakeRestartTimer = null;
+    let followUpActive = false;
+    let audioUnlocked = false;
+    function unlockAudio() {
+      if (audioUnlocked) return;
+      try {
+        const ctx = getAudioCtx();
+        if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
+        const silent = new Audio("data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA");
+        silent.volume = 0.01;
+        silent.play().then(() => { audioUnlocked = true; }).catch(() => {});
+      } catch (e) {}
+    }
     let waveAnimId = null;
     let waveMicStream = null;
     let waveAnalyser = null;
@@ -1792,6 +2029,8 @@
       const cfg = getSettings();
       const modeObj = ROLE_MODES.find(m => m.id === cfg.mode) || ROLE_MODES[0];
       const nameTag = modeObj.id === "jarvis" ? (cfg.name || "JARVIS").toUpperCase() : modeObj.tag;
+      const stopBtn = document.getElementById("btnStopSpeak");
+      if (stopBtn) stopBtn.classList.toggle("show", state === "speaking" || state === "thinking");
       if (state === "listening") {
         hudLabel.textContent = `${nameTag} • LISTENING`;
         startWaveform("mic");
@@ -1854,9 +2093,14 @@
       camVideo.srcObject = null;
     }
 
+    let eyeTrackPausedByCam = false;
     async function openCamera() {
       stopSpeaking();
       clearAutoRestart();
+      if (typeof eyeTrackOn !== "undefined" && eyeTrackOn) {
+        eyeTrackPausedByCam = true;
+        stopEyeTracking();
+      }
       if (!navigator.mediaDevices?.getUserMedia) {
         galleryInput.click();
         return;
@@ -1879,6 +2123,10 @@
     function closeCamera() {
       stopCameraStream();
       cameraOverlay.classList.remove("open");
+      if (eyeTrackPausedByCam) {
+        eyeTrackPausedByCam = false;
+        setTimeout(() => startEyeTracking(), 350);
+      }
     }
 
     document.getElementById("btnCamera").addEventListener("click", openCamera);
@@ -2352,6 +2600,14 @@
 
     // Call Gemini API (Multimodal Vision + Live Google Search + Voice App Launcher + Spoken Tamil)
     async function askGemini(userText, imageInput = null) {
+      // Zero-API local intercepts (Timer & Live Weather)
+      if (!imageInput && !pendingImage) {
+        if (await handleLocalTimerCommand(userText)) return;
+        if (await handleLocalDiagnosticsCommand(userText)) return;
+        if (await handleLocalWeatherCommand(userText)) return;
+        if (await handleTranslatorModeCommand(userText)) return;
+        if (await handleLocalQuizCommand(userText)) return;
+      }
       const cfg = getSettings();
       if (!cfg.apiKey) {
         captionEl.textContent = "முதல்ல ⚙️ Settings-ல உங்க Gemini API Key-ஐ சேவ் பண்ணுங்க சார்.";
@@ -2501,9 +2757,6 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
         }
 
         const logUserText = activeImg ? `[📷 Vision] ${userText}` : userText;
-        await saveChat("user", logUserText);
-        await saveChat("robo", cleanReply);
-
         chatMemory = sanitizeChatHistory([
           ...baseHistory,
           { role: "user", parts: [{ text: logUserText }] },
@@ -2514,6 +2767,8 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
         playSciFi("ready");
         captionEl.textContent = (activeImg ? "📷 " : webSources.length ? "🌐 " : "") + cleanReply;
         speak(cleanReply);
+        // Save chat to Firestore in background so it never delays voice!
+        saveChat("user", logUserText).then(() => saveChat("robo", cleanReply)).catch(() => {});
       } catch (err) {
         isThinking = false;
         setFaceState("");
@@ -2580,6 +2835,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
     function stopSpeaking() {
       speechSessionId++;
       isSpeaking = false;
+      pendingAfterSpeak = null;
       window.speechSynthesis.cancel();
       if (currentAudio) {
         try {
@@ -2603,9 +2859,18 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
       setTimeout(() => {
         if (mySession !== speechSessionId) return;
         setFaceState("");
-        if (autoListen && !isTest && !manualStop) startListening();
-        else if (wakeWordEnabled && !isTest) startWakeListener();
-      }, 600);
+        if (pendingAfterSpeak && !manualStop) {
+          const nextFn = pendingAfterSpeak;
+          pendingAfterSpeak = null;
+          nextFn();
+          return;
+        }
+        if (!isTest && !manualStop && (autoListen || followUpActive)) {
+          startListening(true);
+        } else if (wakeWordEnabled && !isTest && !manualStop) {
+          startWakeListener();
+        }
+      }, 300);
     }
 
     function speakWithDeviceTTS(text, cfg, mySession, isTest) {
@@ -2637,8 +2902,9 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
         };
         utter.onerror = () => {
           if (mySession !== speechSessionId) return;
-          isSpeaking = false;
-          setFaceState("");
+          idx++;
+          if (idx < chunks.length) speakNext();
+          else finishSpeaking(mySession, isTest);
         };
         window.speechSynthesis.speak(utter);
       }
@@ -2651,17 +2917,25 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
       const styleGuide = VOICE_STYLE_PROMPTS[cfg.voiceStyle] || VOICE_STYLE_PROMPTS.jarvis;
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${ttsModel}:generateContent?key=${cfg.apiKey}`;
 
-      const res = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: `${styleGuide}. Speak naturally without reading this instruction:\n${text}` }] }],
-          generationConfig: {
-            responseModalities: ["AUDIO"],
-            speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName } } }
-          }
-        })
-      });
+      const controller = new AbortController();
+      const ttsTimer = setTimeout(() => controller.abort(), 4500);
+      let res;
+      try {
+        res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: controller.signal,
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: `${styleGuide}. Speak naturally without reading this instruction:\n${text}` }] }],
+            generationConfig: {
+              responseModalities: ["AUDIO"],
+              speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName } } }
+            }
+          })
+        });
+      } finally {
+        clearTimeout(ttsTimer);
+      }
 
       if (mySession !== speechSessionId) return;
       const data = await res.json();
@@ -2703,9 +2977,10 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
       await audio.play();
     }
 
+    let pendingAfterSpeak = null;
     async function speak(text, customCfg = null) {
       const cfg = customCfg ? { ...getSettings(), ...customCfg } : getSettings();
-      const isTest = Boolean(customCfg);
+      const isTest = Boolean(customCfg && customCfg.isTest !== false);
       stopSpeaking();
       const mySession = speechSessionId;
       if (cfg.voiceEngine === "gemini" && cfg.apiKey) {
@@ -2715,7 +2990,8 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
           return;
         } catch (err) {
           if (mySession !== speechSessionId) return;
-          showToast("⚡ Device Voice fallback பயன்படுத்தப்படுது", 2000);
+          const isTimeout = err && err.name === "AbortError";
+          showToast(isTimeout ? "⚡ Gemini Voice லேட் — Instant Voice!" : "⚡ Device Voice fallback பயன்படுத்தப்படுது", 2000);
           speakWithDeviceTTS(text, cfg, mySession, isTest);
           return;
         }
@@ -2742,6 +3018,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
 
       recognition.onresult = (e) => {
         gotSpeechResult = true;
+        followUpActive = true;
         const transcript = e.results[0][0].transcript;
         captionEl.textContent = "நீங்கள்: " + transcript;
         askGemini(transcript);
@@ -2761,12 +3038,17 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
           if (autoListen && !manualStop && !isThinking && !isSpeaking) {
             clearAutoRestart();
             autoRestartTimer = setTimeout(() => {
-              if (autoListen && !manualStop && !isListening && !isThinking && !isSpeaking) startListening();
-            }, 700);
-          } else if (!isThinking && !isSpeaking && /கேக்குறேன்|Listening/.test(captionEl.textContent)) {
-            captionEl.textContent = micLang === "ta-IN"
-              ? "சத்தமே கேக்கல சார், மறுபடியும் மைக் தட்டிப் பேசுங்க."
-              : "Didn't catch that Sir, tap mic and try again.";
+              if (autoListen && !manualStop && !isListening && !isThinking && !isSpeaking) startListening(true);
+            }, 600);
+          } else {
+            followUpActive = false;
+            if (!isThinking && !isSpeaking && /கேக்குறேன்|Listening|தொடர்ந்து/.test(captionEl.textContent)) {
+              captionEl.textContent = wakeWordEnabled
+                ? "👂 'ஜார்விஸ்'னு கூப்பிடுங்க அல்லது மைக் தட்டுங்க சார்."
+                : (micLang === "ta-IN"
+                  ? "சத்தமே கேக்கல சார், மறுபடியும் மைக் தட்டிப் பேசுங்க."
+                  : "Didn't catch that Sir, tap mic and try again.");
+            }
           }
           return;
         }
@@ -2780,28 +3062,32 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
         if (autoListen && !manualStop && !gotSpeechResult && !isThinking && !isSpeaking) {
           clearAutoRestart();
           autoRestartTimer = setTimeout(() => {
-            if (autoListen && !manualStop && !isListening && !isThinking && !isSpeaking) startListening();
-          }, 700);
+            if (autoListen && !manualStop && !isListening && !isThinking && !isSpeaking) startListening(true);
+          }, 600);
         } else if (!gotSpeechResult && !isThinking && !isSpeaking) {
-          if (/கேக்குறேன்|Listening/.test(captionEl.textContent)) {
-            captionEl.textContent = micLang === "ta-IN"
-              ? "சத்தமே கேக்கல சார், மறுபடியும் மைக் தட்டிப் பேசுங்க."
-              : "Didn't catch that Sir, tap mic and try again.";
+          followUpActive = false;
+          if (/கேக்குறேன்|Listening|தொடர்ந்து/.test(captionEl.textContent)) {
+            captionEl.textContent = wakeWordEnabled
+              ? "👂 'ஜார்விஸ்'னு கூப்பிடுங்க அல்லது மைக் தட்டுங்க சார்."
+              : (micLang === "ta-IN"
+                ? "சத்தமே கேக்கல சார், மறுபடியும் மைக் தட்டிப் பேசுங்க."
+                : "Didn't catch that Sir, tap mic and try again.");
           }
           if (wakeWordEnabled && !manualStop) {
             if (wakeRestartTimer) clearTimeout(wakeRestartTimer);
-            wakeRestartTimer = setTimeout(startWakeListener, 900);
+            wakeRestartTimer = setTimeout(startWakeListener, 850);
           }
         }
       };
     }
 
     let listenStartTimer = null;
-    function startListening() {
+    function startListening(isFollowUp = false) {
       if (!recognition) {
         captionEl.textContent = "இந்த பிரவுசர்ல Voice input இல்ல சார்.";
         return;
       }
+      unlockAudio();
       const wasWakeActive = stopWakeListener();
       clearAutoRestart();
       if (listenStartTimer) { clearTimeout(listenStartTimer); listenStartTimer = null; }
@@ -2814,6 +3100,11 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
         if (isListening || isThinking || isSpeaking) return;
         try {
           recognition.start();
+          if (isFollowUp) {
+            captionEl.textContent = micLang === "ta-IN"
+              ? "கேக்குறேன் சார்... தொடர்ந்து சொல்லுங்க"
+              : "Listening for follow-up Sir...";
+          }
         } catch (e) {
           isListening = false;
           btnMic.classList.remove("active");
@@ -2837,6 +3128,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
       }
       if (isListening) {
         manualStop = true;
+        followUpActive = false;
         clearAutoRestart();
         try { recognition.stop(); } catch (e) {}
         isListening = false;
@@ -2850,9 +3142,27 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
     }
 
     btnMic.addEventListener("click", toggleListening);
-    faceArea.addEventListener("click", toggleListening);
+    let faceTapTimer = null;
+    let suppressNextFaceClick = false;
+    faceArea.addEventListener("click", () => {
+      if (suppressNextFaceClick) {
+        suppressNextFaceClick = false;
+        return;
+      }
+      if (faceTapTimer) {
+        clearTimeout(faceTapTimer);
+        faceTapTimer = null;
+        triggerRandomEmotion();
+        return;
+      }
+      faceTapTimer = setTimeout(() => {
+        faceTapTimer = null;
+        toggleListening();
+      }, 240);
+    });
 
     btnSend.addEventListener("click", () => {
+      unlockAudio();
       const val = textInput.value.trim();
       if (!val && !pendingImage) return;
       textInput.value = "";
@@ -3415,7 +3725,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
         wakeRecognition.onresult = (e) => {
           const raw = (e.results?.[0]?.[0]?.transcript || "").trim();
           const low = raw.toLowerCase();
-          const wakeMatch = raw.match(/(?:hey\s+|ஹே\s+)?(jarvis|ஜார்விஸ்)[,\s]*(.*)/i);
+          const wakeMatch = raw.match(/(?:hey\s+|hello\s+|ஹே\s+|ஹலோ\s+)?(jarvis|jarvish|ஜார்விஸ்|ஜார்விஷ்|சார்விஸ்)[,\s]*(.*)/i);
           if (wakeMatch) {
             stopWakeListener();
             playSciFi("mic-on");
@@ -3426,7 +3736,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
             } else {
               startListening();
             }
-          } else if (low.includes("jarvis") || raw.includes("ஜார்விஸ்")) {
+          } else if (low.includes("jarvis") || low.includes("jarvish") || raw.includes("ஜார்விஸ்") || raw.includes("ஜார்விஷ்") || raw.includes("சார்விஸ்")) {
             stopWakeListener();
             playSciFi("mic-on");
             startListening();
@@ -3468,6 +3778,773 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
       setFaceState("");
     });
     if (wakeWordEnabled) setTimeout(startWakeListener, 1200);
+
+
+    // =========================================================================
+    // v6.4: Desk Robot Always-On Mode, Live Weather, Offline Timer,
+    //       Notes/Expenses CSV + WhatsApp Export, & Instant Stop Button
+    // =========================================================================
+
+    // #6 Instant Barge-in / Stop Button
+    const btnStopSpeak = document.getElementById("btnStopSpeak");
+    if (btnStopSpeak) {
+      btnStopSpeak.addEventListener("click", () => {
+        stopSpeaking();
+        isThinking = false;
+        followUpActive = false;
+        setFaceState("");
+        playSciFi("mic-off");
+        captionEl.textContent = micLang === "ta-IN" ? "நிறுத்திட்டேன் சார்." : "Stopped Sir.";
+        if (wakeWordEnabled) {
+          if (wakeRestartTimer) clearTimeout(wakeRestartTimer);
+          wakeRestartTimer = setTimeout(startWakeListener, 700);
+        }
+      });
+    }
+
+    // #1 Desk Robot Always-On Mode (Screen Wake Lock + Live Clock + Battery + Idle Blink)
+    const btnDeskMode = document.getElementById("btnDeskMode");
+    let deskModeOn = localStorage.getItem("robo_desk_mode") === "true";
+    let wakeLockSentinel = null;
+
+    async function requestDeskWakeLock() {
+      if (!("wakeLock" in navigator) || !deskModeOn) return;
+      try {
+        wakeLockSentinel = await navigator.wakeLock.request("screen");
+        wakeLockSentinel.addEventListener("release", () => { wakeLockSentinel = null; });
+      } catch (e) {}
+    }
+
+    function releaseDeskWakeLock() {
+      if (wakeLockSentinel) {
+        try { wakeLockSentinel.release(); } catch (e) {}
+        wakeLockSentinel = null;
+      }
+    }
+
+    function applyDeskMode() {
+      document.body.classList.toggle("desk-mode", deskModeOn);
+      if (btnDeskMode) btnDeskMode.classList.toggle("active-toggle", deskModeOn);
+      if (deskModeOn) requestDeskWakeLock();
+      else releaseDeskWakeLock();
+    }
+
+    if (btnDeskMode) {
+      btnDeskMode.addEventListener("click", () => {
+        deskModeOn = !deskModeOn;
+        localStorage.setItem("robo_desk_mode", deskModeOn);
+        applyDeskMode();
+        playSciFi(deskModeOn ? "mic-on" : "mic-off");
+        showToast(deskModeOn ? "🖥️ Desk Always-On Mode ON" : "Desk Mode OFF", 2000);
+      });
+    }
+    let eyeTrackPausedByHide = false;
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") {
+        if (deskModeOn) requestDeskWakeLock();
+        if (eyeTrackPausedByHide) {
+          eyeTrackPausedByHide = false;
+          startEyeTracking();
+        }
+      } else if (typeof eyeTrackOn !== "undefined" && eyeTrackOn) {
+        eyeTrackPausedByHide = true;
+        stopEyeTracking();
+      }
+    });
+    applyDeskMode();
+
+    // Live HUD Clock & Date
+    function updateHudClock() {
+      const now = new Date();
+      const clockEl = document.getElementById("hudClock");
+      const dateEl = document.getElementById("hudDate");
+      if (clockEl) {
+        clockEl.textContent = now.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true }).toUpperCase();
+      }
+      if (dateEl) {
+        dateEl.textContent = now.toLocaleDateString("en-IN", { day: "2-digit", month: "short" });
+      }
+    }
+    updateHudClock();
+    setInterval(updateHudClock, 15000);
+
+    // Battery Status API
+    if (navigator.getBattery) {
+      navigator.getBattery().then(bat => {
+        const el = document.getElementById("hudBattery");
+        const renderBat = () => {
+          if (!el) return;
+          el.style.display = "inline";
+          const pct = Math.round(bat.level * 100);
+          el.textContent = `${bat.charging ? "⚡" : "🔋"} ${pct}%`;
+        };
+        renderBat();
+        bat.addEventListener("levelchange", renderBat);
+        bat.addEventListener("chargingchange", renderBat);
+      }).catch(() => {});
+    }
+
+    // Playful Idle Eye Blinking
+    setInterval(() => {
+      if (document.hidden || isSpeaking || isThinking) return;
+      const eyes = document.querySelectorAll(".eye");
+      eyes.forEach(e => e.classList.add("blink"));
+      setTimeout(() => eyes.forEach(e => e.classList.remove("blink")), 140);
+    }, 5200);
+
+    // #2 Free Live Weather (Open-Meteo API — Zero API Key)
+    const WEATHER_CACHE_KEY = "robo_weather_cache_v1";
+    const DEFAULT_LAT = 9.1731; // Kovilpatti fallback
+    const DEFAULT_LON = 77.8696;
+    const DEFAULT_CITY = "கோவில்பட்டி";
+
+    function wmoToInfo(code) {
+      if (code === 0) return { icon: "☀️", ta: "வெயில் தெளிவா இருக்கு", en: "Clear sky" };
+      if (code <= 3) return { icon: "⛅", ta: "லேசான மேகமூட்டம்", en: "Partly cloudy" };
+      if (code <= 48) return { icon: "🌫️", ta: "பனிமூட்டம்", en: "Foggy" };
+      if (code <= 67) return { icon: "🌧️", ta: "மழை பெய்யும் வாய்ப்பு", en: "Rain" };
+      if (code <= 77) return { icon: "❄️", ta: "குளிர்", en: "Snow" };
+      if (code <= 82) return { icon: "🌦️", ta: "சாரல் மழை", en: "Showers" };
+      return { icon: "⛈️", ta: "இடி மின்னலுடன் மழை", en: "Thunderstorm" };
+    }
+
+    async function fetchLiveWeather(force = false) {
+      const weatherEl = document.getElementById("hudWeather");
+      try {
+        if (!force) {
+          const cached = JSON.parse(localStorage.getItem(WEATHER_CACHE_KEY) || "null");
+          if (cached && Date.now() - cached.ts < 30 * 60 * 1000) {
+            if (weatherEl) weatherEl.textContent = `${cached.icon} ${Math.round(cached.temp)}°C`;
+            return cached;
+          }
+        }
+        let lat = DEFAULT_LAT, lon = DEFAULT_LON, city = DEFAULT_CITY;
+        if (navigator.geolocation) {
+          try {
+            const pos = await new Promise((res, rej) =>
+              navigator.geolocation.getCurrentPosition(res, rej, { timeout: 3500, maximumAge: 600000 })
+            );
+            lat = pos.coords.latitude;
+            lon = pos.coords.longitude;
+            city = "உங்கள் இடம்";
+          } catch (e) {}
+        }
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m`;
+        const r = await fetch(url);
+        const d = await r.json();
+        const cur = d.current;
+        if (!cur) return null;
+        const info = wmoToInfo(cur.weather_code);
+        const payload = {
+          temp: cur.temperature_2m,
+          humidity: cur.relative_humidity_2m,
+          wind: cur.wind_speed_10m,
+          code: cur.weather_code,
+          icon: info.icon,
+          ta: info.ta,
+          en: info.en,
+          city,
+          ts: Date.now()
+        };
+        localStorage.setItem(WEATHER_CACHE_KEY, JSON.stringify(payload));
+        if (weatherEl) weatherEl.textContent = `${payload.icon} ${Math.round(payload.temp)}°C`;
+        return payload;
+      } catch (e) {
+        return null;
+      }
+    }
+    fetchLiveWeather(false);
+
+    async function handleLocalWeatherCommand(text) {
+      const q = (text || "").trim().toLowerCase();
+      if (!/(வானிலை|weather|மழை|rain|temperature|வெப்பநிலை|வெயில்|சூடு)/i.test(q)) return false;
+      if (q.length > 60) return false;
+      captionEl.textContent = "🌤️ வானிலை செக் பண்றேன் சார்...";
+      const w = (await fetchLiveWeather(true)) || JSON.parse(localStorage.getItem(WEATHER_CACHE_KEY) || "null");
+      if (!w) {
+        const offMsg = micLang === "ta-IN" ? "இப்போது வானிலை தகவல் எடுக்க முடியல சார்." : "Couldn't fetch weather right now Sir.";
+        captionEl.textContent = offMsg;
+        speak(offMsg);
+        return true;
+      }
+      const msg = micLang === "ta-IN"
+        ? `${w.icon} ${w.city}ல இப்போ ${Math.round(w.temp)} டிகிரி செல்சியஸ் இருக்கு சார். ${w.ta}, ஈரப்பதம் ${w.humidity} சதவீதம்.`
+        : `${w.icon} Currently ${Math.round(w.temp)}°C, ${w.en}, humidity ${w.humidity}%, wind ${Math.round(w.wind)} km/h.`;
+      captionEl.textContent = msg;
+      speak(msg);
+      return true;
+    }
+
+    // #3 Offline Timer (Zero API)
+    let activeTimerInterval = null;
+    let activeTimerEndAt = 0;
+
+    function playTimerAlarmBeeps() {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      [0, 0.28, 0.56].forEach(offset => {
+        try {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(880, ctx.currentTime + offset);
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + offset);
+          gain.gain.exponentialRampToValueAtTime(0.22, ctx.currentTime + offset + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + offset + 0.22);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + offset);
+          osc.stop(ctx.currentTime + offset + 0.24);
+        } catch (e) {}
+      });
+    }
+
+    function cancelOfflineTimer(silent = false) {
+      if (activeTimerInterval) { clearInterval(activeTimerInterval); activeTimerInterval = null; }
+      activeTimerEndAt = 0;
+      const badge = document.getElementById("timerHudBadge");
+      if (badge) badge.classList.remove("show");
+      if (!silent) showToast("⏱️ Timer cancelled", 1500);
+    }
+
+    function startOfflineTimer(totalSeconds, label = "") {
+      cancelOfflineTimer(true);
+      activeTimerEndAt = Date.now() + totalSeconds * 1000;
+      const badge = document.getElementById("timerHudBadge");
+      const textEl = document.getElementById("timerHudText");
+      if (badge) badge.classList.add("show");
+
+      const tick = () => {
+        const left = Math.max(0, Math.ceil((activeTimerEndAt - Date.now()) / 1000));
+        const m = Math.floor(left / 60);
+        const s = left % 60;
+        const hrs = Math.floor(m / 60);
+        const mm = m % 60;
+        if (textEl) {
+          textEl.textContent = hrs > 0
+            ? `⏱️ ${String(hrs).padStart(2, "0")}:${String(mm).padStart(2, "0")}:${String(s).padStart(2, "0")}`
+            : `⏱️ ${String(mm).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+        }
+        if (left <= 0) {
+          cancelOfflineTimer(true);
+          playTimerAlarmBeeps();
+          const doneMsg = label
+            ? `⏰ ${label} டைமர் முடிஞ்சுது சார்!`
+            : (micLang === "ta-IN" ? "⏰ டைமர் முடிஞ்சுது சார்!" : "⏰ Timer finished Sir!");
+          captionEl.textContent = doneMsg;
+          speak(doneMsg);
+        }
+      };
+      tick();
+      activeTimerInterval = setInterval(tick, 500);
+    }
+
+    const btnCancelTimer = document.getElementById("btnCancelTimer");
+    if (btnCancelTimer) btnCancelTimer.addEventListener("click", () => cancelOfflineTimer(false));
+
+    async function handleLocalTimerCommand(text) {
+      const q = (text || "").trim();
+      if (/(டைமர் நிறுத்து|cancel timer|stop timer|டைமர் கேன்சல்)/i.test(q)) {
+        cancelOfflineTimer(true);
+        const msg = micLang === "ta-IN" ? "டைமர் நிறுத்திட்டேன் சார்." : "Timer cancelled Sir.";
+        captionEl.textContent = msg;
+        speak(msg);
+        return true;
+      }
+      if (!/(டைமர்|timer|கவுண்ட்|countdown)/i.test(q)) return false;
+      const hrMatch = q.match(/(\d+)\s*(?:மணி|hour|hr|hrs)/i);
+      const minMatch = q.match(/(\d+)\s*(?:நிமிஷம்|நிமிடம்|நிமிட|min|mins|minute|minutes|m\b)/i);
+      const secMatch = q.match(/(\d+)\s*(?:செகண்ட்|வினாடி|sec|secs|second|seconds|s\b)/i);
+      let total = 0;
+      if (hrMatch) total += parseInt(hrMatch[1], 10) * 3600;
+      if (minMatch) total += parseInt(minMatch[1], 10) * 60;
+      if (secMatch) total += parseInt(secMatch[1], 10);
+      if (total <= 0) return false;
+      const partsTa = [];
+      const partsEn = [];
+      if (hrMatch) { partsTa.push(`${hrMatch[1]} மணி`); partsEn.push(`${hrMatch[1]} hr`); }
+      if (minMatch) { partsTa.push(`${minMatch[1]} நிமிஷம்`); partsEn.push(`${minMatch[1]} min`); }
+      if (secMatch) { partsTa.push(`${secMatch[1]} செகண்ட்`); partsEn.push(`${secMatch[1]} sec`); }
+      const labelTa = partsTa.join(" ");
+      const labelEn = partsEn.join(" ");
+      startOfflineTimer(total, micLang === "ta-IN" ? labelTa : labelEn);
+      const msg = micLang === "ta-IN"
+        ? `⏱️ சரி சார்! ${labelTa} டைமர் ஸ்டார்ட் பண்ணிட்டேன்.`
+        : `⏱️ Timer set for ${labelEn} Sir.`;
+      captionEl.textContent = msg;
+      speak(msg);
+      return true;
+    }
+
+    // #4 Notes & Expenses Export (UTF-8 BOM CSV + WhatsApp Share)
+    function downloadCsvFile(filename, rows) {
+      const esc = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const csv = "\uFEFF" + rows.map(r => r.map(esc).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(`📥 ${filename} டவுன்லோட் ஆச்சு`, 2200);
+    }
+
+    function shareToWhatsApp(text) {
+      const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    document.getElementById("exportNotesCsvBtn")?.addEventListener("click", async () => {
+      await refreshNotes();
+      if (!dailyNotes.length) return showToast("Export செய்ய Notes இல்லை", 2000);
+      const rows = [["#", "Note"], ...dailyNotes.map((n, i) => [i + 1, n.text])];
+      downloadCsvFile(`my-ai-robo-notes-${getTodayKey()}.csv`, rows);
+    });
+
+    document.getElementById("shareNotesWaBtn")?.addEventListener("click", async () => {
+      await refreshNotes();
+      if (!dailyNotes.length) return showToast("Share செய்ய Notes இல்லை", 2000);
+      const body = `📝 *My AI Robo Notes (${getTodayKey()})*\n` + dailyNotes.map((n, i) => `${i + 1}. ${n.text}`).join("\n");
+      shareToWhatsApp(body);
+    });
+
+    document.getElementById("exportExpCsvBtn")?.addEventListener("click", async () => {
+      await refreshExpenses();
+      if (!dailyExpenses.length) return showToast("Export செய்ய செலவுகள் இல்லை", 2000);
+      const total = dailyExpenses.reduce((s, e) => s + e.amount, 0);
+      const rows = [["Date", "Item", "Amount (INR)"], ...dailyExpenses.map(e => [e.date, e.item, e.amount]), ["TOTAL", "", total]];
+      downloadCsvFile(`my-ai-robo-expenses-${getTodayKey()}.csv`, rows);
+    });
+
+    document.getElementById("shareExpWaBtn")?.addEventListener("click", async () => {
+      await refreshExpenses();
+      if (!dailyExpenses.length) return showToast("Share செய்ய செலவுகள் இல்லை", 2000);
+      const todayKey = getTodayKey();
+      const todayItems = dailyExpenses.filter(e => e.date === todayKey);
+      const list = todayItems.length ? todayItems : dailyExpenses.slice(0, 20);
+      const total = list.reduce((s, e) => s + e.amount, 0);
+      const body = `💰 *My AI Robo Expenses (${todayKey})*\n`
+        + list.map(e => `• ${e.date} — ${e.item}: ₹${e.amount}`).join("\n")
+        + `\n*மொத்தம்: ₹${total}*`;
+      shareToWhatsApp(body);
+    });
+
+
+    // =========================================================================
+    // v7.0: Eye Tracking, Touch Face Reactions, Live Translator,
+    //       Ambient Focus Audio, Tamil Quiz/Riddles, Diagnostics & Local Avatar
+    // =========================================================================
+
+    // Optional Local-Only Avatar (saved strictly in localStorage)
+    const AVATAR_KEY = "robo_local_avatar_data";
+    const hudCoreEl = document.getElementById("hudCore");
+    const avatarLayerEl = document.getElementById("avatarLayer");
+    function applySavedAvatar() {
+      const dataUrl = localStorage.getItem(AVATAR_KEY) || "";
+      if (dataUrl && hudCoreEl && avatarLayerEl) {
+        avatarLayerEl.style.backgroundImage = `url("${dataUrl}")`;
+        hudCoreEl.classList.add("has-avatar");
+      } else if (hudCoreEl && avatarLayerEl) {
+        avatarLayerEl.style.backgroundImage = "";
+        hudCoreEl.classList.remove("has-avatar");
+      }
+    }
+    applySavedAvatar();
+    document.getElementById("avatarFileInput")?.addEventListener("change", (ev) => {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement("canvas");
+          const size = 256;
+          c.width = size; c.height = size;
+          const cx = c.getContext("2d");
+          const side = Math.min(img.width, img.height);
+          const sx = (img.width - side) / 2;
+          const sy = (img.height - side) / 2;
+          cx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+          try {
+            localStorage.setItem(AVATAR_KEY, c.toDataURL("image/jpeg", 0.82));
+            applySavedAvatar();
+            showToast("✅ Avatar சேவ் ஆச்சு (Local Only)", 2200);
+          } catch (e) {
+            showToast("படம் ரொம்ப பெருசா இருக்கு சார்", 2200);
+          }
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+    document.getElementById("clearAvatarBtn")?.addEventListener("click", () => {
+      localStorage.removeItem(AVATAR_KEY);
+      applySavedAvatar();
+      showToast("🤖 Robot HUD திரும்பிடுச்சு!", 1800);
+    });
+
+    // #2 Touch Face Reactions & Emotion Moods (Double-tap or Long-press)
+    const EMOTIONS = [
+      { id: "love", icon: "❤️", line: "ரொம்ப நன்றி சார்!" },
+      { id: "laugh", icon: "😂", line: "ஹாஹா! சூப்பர் சார்!" },
+      { id: "cool", icon: "😎", line: "ஆல்வேஸ் ரெடி சார்!" },
+      { id: "surprised", icon: "😲", line: "ஓ! அப்படியா சார்!" },
+      { id: "wink", icon: "😉", line: "என்னால முடியும் சார்!" },
+      { id: "angry", icon: "😤", line: "டெஸ்ட் பண்றீங்களா சார்!" },
+      { id: "sleepy", icon: "😴", line: "கொஞ்சம் தூக்கம் வருது சார்..." }
+    ];
+    let emoIdx = 0;
+    let emoTimer = null;
+    function triggerRandomEmotion() {
+      const emo = EMOTIONS[emoIdx % EMOTIONS.length];
+      emoIdx++;
+      faceArea.classList.remove(...EMOTIONS.map(x => "emo-" + x.id));
+      faceArea.classList.add("emo-" + emo.id);
+      const badge = document.getElementById("emotionBadge");
+      if (badge) { badge.textContent = emo.icon; badge.classList.add("show"); }
+      playSciFi("ready");
+      showToast(`${emo.icon} ${emo.line}`, 1800);
+      if (emoTimer) clearTimeout(emoTimer);
+      emoTimer = setTimeout(() => {
+        faceArea.classList.remove("emo-" + emo.id);
+        if (badge) badge.classList.remove("show");
+      }, 2800);
+    }
+    let longPressTimer = null;
+    faceArea.addEventListener("touchstart", () => {
+      longPressTimer = setTimeout(() => {
+        suppressNextFaceClick = true;
+        triggerRandomEmotion();
+        setTimeout(() => { suppressNextFaceClick = false; }, 600);
+      }, 550);
+    }, { passive: true });
+    ["touchend", "touchmove", "touchcancel"].forEach(ev =>
+      faceArea.addEventListener(ev, () => { if (longPressTimer) { clearTimeout(longPressTimer); longPressTimer = null; } }, { passive: true })
+    );
+
+    // #1 Real-Time Eye Tracking (On-Device Front Camera Motion Tracking — Zero API)
+    const btnEyeTrack = document.getElementById("btnEyeTrack");
+    const pillEye = document.getElementById("pillEye");
+    let eyeTrackOn = false;
+    let eyeStream = null;
+    let eyeVideo = null;
+    let eyeLoopId = null;
+    let prevEyeFrame = null;
+    let eyePosX = 0, eyePosY = 0;
+
+    function stopEyeTracking() {
+      eyeTrackOn = false;
+      if (eyeLoopId) { cancelAnimationFrame(eyeLoopId); eyeLoopId = null; }
+      if (eyeStream) { eyeStream.getTracks().forEach(t => t.stop()); eyeStream = null; }
+      prevEyeFrame = null;
+      const eyesEl = document.querySelector(".eyes");
+      if (eyesEl) eyesEl.style.transform = "translate(0px, 0px)";
+      btnEyeTrack?.classList.remove("active-toggle");
+      pillEye?.classList.remove("show");
+    }
+
+    async function startEyeTracking() {
+      if (!navigator.mediaDevices?.getUserMedia) return showToast("Camera support இல்லை", 2000);
+      try {
+        eyeStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: 160, height: 120 }, audio: false });
+        eyeVideo = document.createElement("video");
+        eyeVideo.srcObject = eyeStream;
+        eyeVideo.muted = true;
+        eyeVideo.playsInline = true;
+        await eyeVideo.play();
+        const cv = document.createElement("canvas");
+        const W = 48, H = 36;
+        cv.width = W; cv.height = H;
+        const cx = cv.getContext("2d", { willReadFrequently: true });
+        eyeTrackOn = true;
+        btnEyeTrack?.classList.add("active-toggle");
+        pillEye?.classList.add("show");
+        showToast("👁️ Eye Tracking ON (On-device)", 2000);
+
+        const eyesEl = document.querySelector(".eyes");
+        let lastTick = 0;
+        const step = (ts) => {
+          if (!eyeTrackOn) return;
+          eyeLoopId = requestAnimationFrame(step);
+          if (ts - lastTick < 90) return;
+          lastTick = ts;
+          try {
+            cx.drawImage(eyeVideo, 0, 0, W, H);
+            const data = cx.getImageData(0, 0, W, H).data;
+            if (prevEyeFrame) {
+              let sumX = 0, sumY = 0, weight = 0;
+              for (let y = 0; y < H; y += 2) {
+                for (let x = 0; x < W; x += 2) {
+                  const i = (y * W + x) * 4;
+                  const diff = Math.abs(data[i] - prevEyeFrame[i]) + Math.abs(data[i + 1] - prevEyeFrame[i + 1]);
+                  if (diff > 48) {
+                    sumX += (W - x) * diff; // Mirror for front cam
+                    sumY += y * diff;
+                    weight += diff;
+                  }
+                }
+              }
+              if (weight > 4000) {
+                const tx = ((sumX / weight) / W - 0.5) * 26;
+                const ty = ((sumY / weight) / H - 0.5) * 14;
+                eyePosX += (tx - eyePosX) * 0.28;
+                eyePosY += (ty - eyePosY) * 0.28;
+              } else {
+                eyePosX *= 0.92;
+                eyePosY *= 0.92;
+              }
+              if (eyesEl) eyesEl.style.transform = `translate(${eyePosX.toFixed(1)}px, ${eyePosY.toFixed(1)}px)`;
+            }
+            prevEyeFrame = new Uint8ClampedArray(data);
+          } catch (e) {}
+        };
+        eyeLoopId = requestAnimationFrame(step);
+      } catch (e) {
+        stopEyeTracking();
+        showToast("Camera permission தேவை சார்", 2200);
+      }
+    }
+
+    btnEyeTrack?.addEventListener("click", () => {
+      if (eyeTrackOn) { stopEyeTracking(); showToast("Eye Tracking OFF", 1500); }
+      else startEyeTracking();
+    });
+
+    // #3 Live Voice Translator (Tamil ↔ English)
+    const btnTranslator = document.getElementById("btnTranslator");
+    const pillTranslator = document.getElementById("pillTranslator");
+    let translatorMode = false;
+
+    function setTranslatorMode(on) {
+      translatorMode = Boolean(on);
+      btnTranslator?.classList.toggle("active-toggle", translatorMode);
+      pillTranslator?.classList.toggle("show", translatorMode);
+      playSciFi(translatorMode ? "mic-on" : "mic-off");
+      showToast(translatorMode ? "🌐 Live Translator ON (Tamil ↔ English)" : "Translator OFF", 2000);
+    }
+    btnTranslator?.addEventListener("click", () => setTranslatorMode(!translatorMode));
+
+    async function handleTranslatorModeCommand(text) {
+      const q = (text || "").trim();
+      if (/(டிரான்ஸ்லேட்டர் ஆஃப்|translator off|stop translator|டிரான்ஸ்லேட் நிறுத்து)/i.test(q)) {
+        setTranslatorMode(false);
+        const msg = "டிரான்ஸ்லேட்டர் மோடு நிறுத்திட்டேன் சார்.";
+        captionEl.textContent = msg; speak(msg); return true;
+      }
+      if (/(டிரான்ஸ்லேட்டர் ஆன்|டிரான்ஸ்லேட்டர் மோடு|translator mode|translator on)/i.test(q)) {
+        setTranslatorMode(true);
+        const msg = "டிரான்ஸ்லேட்டர் மோடு ஆன்! தமிழ் பேசினா இங்கிலீஷ்லயும், இங்கிலீஷ் பேசினா தமிழ்லயும் உடனே சொல்றேன்.";
+        captionEl.textContent = msg; speak(msg); return true;
+      }
+      if (!translatorMode) return false;
+      const cfg = getSettings();
+      if (!cfg.apiKey) return false;
+      const fromTamil = isTamilText(q);
+      const target = fromTamil ? "natural everyday English" : "natural colloquial spoken Tamil (பேச்சு வழக்கு தமிழ்)";
+      isThinking = true; setFaceState("thinking");
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${cfg.model}:generateContent?key=${cfg.apiKey}`;
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            system_instruction: { parts: [{ text: `Translate the user's sentence directly into ${target}. Output ONLY the translated sentence, nothing else.` }] },
+            contents: [{ role: "user", parts: [{ text: q }] }]
+          })
+        });
+        const data = await res.json();
+        let out = "";
+        if (data.error && cfg.backupKey) {
+          out = (await askBackupBrain(cfg, `Translate the user's sentence directly into ${target}. Output ONLY the translated sentence.`, [{ role: "user", parts: [{ text: q }] }])).trim();
+          trackUsage("backup");
+        } else {
+          out = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "";
+          if (out) trackUsage("chat");
+        }
+        isThinking = false;
+        if (!out) {
+          const errTxt = "டிரான்ஸ்லேஷன் கிடைக்கல சார், மறுபடியும் சொல்லுங்க.";
+          captionEl.textContent = errTxt;
+          speak(errTxt);
+          return true;
+        }
+        captionEl.textContent = `🌐 ${out}`;
+        speak(out, { lang: fromTamil ? "en-GB" : "ta-IN", isTest: false });
+        return true;
+      } catch (e) {
+        isThinking = false; setFaceState("");
+        return false;
+      }
+    }
+
+    // #4 Ambient Rain & Focus Sound Generator (100% Offline Web Audio)
+    const AMBIENT_MODES = ["off", "rain", "space", "focus"];
+    const AMBIENT_LABELS = { off: "Off", rain: "🌧️ Rain", space: "🌌 Space", focus: "🧠 Focus" };
+    let ambientIdx = 0;
+    let ambientNodes = [];
+    const btnAmbient = document.getElementById("btnAmbient");
+    const pillAmbient = document.getElementById("pillAmbient");
+
+    function stopAmbientSound() {
+      ambientNodes.forEach(n => { try { if (n.stop) n.stop(); } catch (e) {} try { if (n.disconnect) n.disconnect(); } catch (e) {} });
+      ambientNodes = [];
+      btnAmbient?.classList.remove("active-toggle");
+      pillAmbient?.classList.remove("show");
+    }
+
+    function startAmbientSound(mode) {
+      stopAmbientSound();
+      if (mode === "off") return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      if (ctx.state === "suspended") ctx.resume().catch(() => {});
+
+      const master = ctx.createGain();
+      master.gain.value = 0.08;
+      master.connect(ctx.destination);
+      ambientNodes.push(master);
+
+      if (mode === "rain") {
+        const len = ctx.sampleRate * 2;
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const out = buf.getChannelData(0);
+        let b0 = 0;
+        for (let i = 0; i < len; i++) {
+          const white = Math.random() * 2 - 1;
+          b0 = 0.96 * b0 + white * 0.04;
+          out[i] = b0 * 3.0;
+        }
+        const src = ctx.createBufferSource();
+        src.buffer = buf; src.loop = true;
+        const filter = ctx.createBiquadFilter();
+        filter.type = "lowpass"; filter.frequency.value = 950;
+        src.connect(filter); filter.connect(master); src.start();
+        ambientNodes.push(src, filter);
+      } else if (mode === "space") {
+        [55, 82.4, 110].forEach(freq => {
+          const osc = ctx.createOscillator();
+          osc.type = "sine"; osc.frequency.value = freq;
+          const g = ctx.createGain(); g.gain.value = 0.28;
+          osc.connect(g); g.connect(master); osc.start();
+          ambientNodes.push(osc, g);
+        });
+      } else if (mode === "focus") {
+        // Gentle 40Hz binaural gamma hum
+        const oscL = ctx.createOscillator(); const oscR = ctx.createOscillator();
+        oscL.frequency.value = 200; oscR.frequency.value = 240;
+        const g = ctx.createGain(); g.gain.value = 0.32;
+        oscL.connect(g); oscR.connect(g); g.connect(master);
+        oscL.start(); oscR.start();
+        ambientNodes.push(oscL, oscR, g);
+      }
+      btnAmbient?.classList.add("active-toggle");
+      if (pillAmbient) { pillAmbient.textContent = `🎧 ${AMBIENT_LABELS[mode]}`; pillAmbient.classList.add("show"); }
+      showToast(`🎧 Ambient: ${AMBIENT_LABELS[mode]}`, 1800);
+    }
+
+    btnAmbient?.addEventListener("click", () => {
+      ambientIdx = (ambientIdx + 1) % AMBIENT_MODES.length;
+      const mode = AMBIENT_MODES[ambientIdx];
+      if (mode === "off") { stopAmbientSound(); showToast("🎧 Ambient OFF", 1400); }
+      else startAmbientSound(mode);
+    });
+
+    // #5 Tamil Quiz & Riddles Game Mode (Offline Riddles + Score Tracker)
+    const OFFLINE_RIDDLES = [
+      { q: "கால் இல்லாமல் ஓடும், வாய் இல்லாமல் கத்தும் — அது என்ன?", a: ["ஆறு", "தண்ணீர்", "நதி", "river"], ansText: "ஆறு" },
+      { q: "தலை உண்டு முகம் இல்லை, வால் உண்டு உடல் இல்லை — அது என்ன?", a: ["நாணயம்", "காசு", "coin"], ansText: "நாணயம் (Coin)" },
+      { q: "பிறக்கும்போது கருப்பு, வாழும்போது சிவப்பு, இறக்கும்போது சாம்பல் — அது என்ன?", a: ["நெருப்பு", "கரி", "fire", "charcoal"], ansText: "கரி / நெருப்பு" },
+      { q: "இரவிலும் பகலிலும் ஓடிக்கொண்டே இருக்கும், ஆனா ஒரு அடி கூட நகராது — அது என்ன?", a: ["கடிகாரம்", "கிளாக்", "clock", "watch"], ansText: "கடிகாரம்" },
+      { q: "எவ்வளவு எடுத்தாலும் இன்னும் பெரிதாகிக்கொண்டே போகும் — அது என்ன?", a: ["குழி", "பள்ளம்", "hole"], ansText: "குழி (Hole)" },
+      { q: "வண்ணம் உண்டு வாசனை இல்லை, சிறகு உண்டு கூடு இல்லை — அது என்ன?", a: ["பட்டாம்பூச்சி", "வண்ணத்துப்பூச்சி", "butterfly"], ansText: "பட்டாம்பூச்சி" }
+    ];
+    let quizActive = false;
+    let quizScore = 0;
+    let currentRiddle = null;
+    let riddleIdx = 0;
+    const pillQuiz = document.getElementById("pillQuiz");
+
+    function updateQuizPill() {
+      if (!pillQuiz) return;
+      pillQuiz.textContent = `🎮 Quiz: ${quizScore}`;
+      pillQuiz.classList.toggle("show", quizActive);
+    }
+
+    function askNextRiddle() {
+      currentRiddle = OFFLINE_RIDDLES[riddleIdx % OFFLINE_RIDDLES.length];
+      riddleIdx++;
+      const msg = `🎮 விடுகதை: ${currentRiddle.q}`;
+      captionEl.textContent = msg;
+      speak(msg);
+    }
+
+    async function handleLocalQuizCommand(text) {
+      const q = (text || "").trim().toLowerCase();
+      if (/(விளையாட்டு நிறுத்து|குவிஸ் நிறுத்து|stop quiz|exit game|quit quiz)/i.test(q)) {
+        quizActive = false; currentRiddle = null; updateQuizPill();
+        const msg = `விளையாட்டு முடிஞ்சது சார்! உங்க மொத்த ஸ்கோர்: ${quizScore}. சூப்பர்!`;
+        captionEl.textContent = msg; speak(msg); return true;
+      }
+      if (!quizActive && /(விடுகதை|riddle|குவிஸ்|quiz|கேம் விளையாடு|play game)/i.test(q)) {
+        quizActive = true; quizScore = 0; updateQuizPill();
+        askNextRiddle();
+        return true;
+      }
+      if (!quizActive || !currentRiddle) return false;
+      if (/(தெரியல|pass|skip|விடை சொல்லு|answer)/i.test(q)) {
+        const msg = `பதில்: ${currentRiddle.ansText}. அடுத்த விடுகதை கேக்கறேன்...`;
+        captionEl.textContent = msg;
+        pendingAfterSpeak = () => { if (quizActive) setTimeout(askNextRiddle, 450); };
+        speak(msg);
+        return true;
+      }
+      const correct = currentRiddle.a.some(k => q.includes(k.toLowerCase()));
+      if (correct) {
+        quizScore += 10; updateQuizPill(); playSciFi("ready");
+        const msg = `🎉 செம! சரியான பதில்: ${currentRiddle.ansText}! ஸ்கோர்: ${quizScore}. அடுத்தது கேக்கறேன்...`;
+        captionEl.textContent = msg;
+        pendingAfterSpeak = () => { if (quizActive) setTimeout(askNextRiddle, 450); };
+        speak(msg);
+        return true;
+      } else {
+        const msg = `கிட்டத்தட்ட வந்துட்டீங்க! 'பதில்'னு சொன்னா விடை சொல்றேன், இல்ல இன்னொரு முறை ட்ரை பண்ணுங்க.`;
+        captionEl.textContent = msg; speak(msg);
+        return true;
+      }
+    }
+
+    // #6 Iron Man "System Diagnostics" Report (Zero API)
+    async function runSystemDiagnostics() {
+      playSciFi("launch");
+      let batTxt = "தெரியவில்லை";
+      if (navigator.getBattery) {
+        try {
+          const b = await navigator.getBattery();
+          batTxt = `${Math.round(b.level * 100)}% (${b.charging ? "சார்ஜ் ஏறுது" : "பேட்டரி"})`;
+        } catch (e) {}
+      }
+      const net = navigator.onLine ? "ஆன்லைன்" : "ஆஃப்லைன்";
+      const wCache = JSON.parse(localStorage.getItem(WEATHER_CACHE_KEY) || "null");
+      const wTxt = wCache ? `${Math.round(wCache.temp)}°C (${wCache.ta})` : "இப்போ தகவல் இல்லை";
+      const todayKey = getTodayKey();
+      const todayExp = dailyExpenses.filter(e => e.date === todayKey).reduce((s, e) => s + e.amount, 0);
+      const usageTxt = document.getElementById("usageMeter")?.textContent || "API: 0";
+      const msg = `📊 ஜார்விஸ் v${APP_VERSION} சிஸ்டம் ரிப்போர்ட் சார்: பேட்டரி ${batTxt}, நெட் ${net}, வானிலை ${wTxt}, இன்றைய செலவு ₹${todayExp}, ${activeReminders.length} ரிமைண்டர், ${dailyNotes.length} குறிப்புகள். பயன்பாடு: ${usageTxt}. எல்லா சிஸ்டமும் நார்மலா இருக்கு சார்!`;
+      captionEl.textContent = msg;
+      speak(msg);
+    }
+
+    document.getElementById("btnDiag")?.addEventListener("click", runSystemDiagnostics);
+
+    async function handleLocalDiagnosticsCommand(text) {
+      const q = (text || "").trim().toLowerCase();
+      if (!/(சிஸ்டம் ஸ்டேட்டஸ்|system status|diagnostics|டயக்னாஸ்டிக்ஸ்|ரிப்போர்ட் சொல்லு)/i.test(q)) return false;
+      await runSystemDiagnostics();
+      return true;
+    }
 
     // Sync body height with Android visualViewport (prevents clipping behind nav bar & keyboard)
     function syncViewportHeight() {
