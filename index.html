@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#050816" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>My AI Robo v6.1 — Ultimate Jarvis HUD</title>
+  <title>My AI Robo v6.2 — Ultimate Jarvis HUD</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icon-192.png" />
   <style>
@@ -1001,7 +1001,7 @@
   <div class="action-bar" id="actionBar"></div>
 
   <!-- Live Caption -->
-  <div class="caption-box" id="caption">ஹாய் சார்! நான் உங்க ஜார்விஸ் v6.1. குட் மார்னிங், செலவு குறிப்பு, Mode Switch, Backup AI & Wake Word எல்லாம் ரெடியா இருக்கு!</div>
+  <div class="caption-box" id="caption">ஹாய் சார்! நான் உங்க ஜார்விஸ் v6.2. குட் மார்னிங், செலவு குறிப்பு, Mode Switch, Backup AI & Wake Word எல்லாம் ரெடியா இருக்கு!</div>
 
   <!-- Bottom Input Bar -->
   <div class="bottom-bar">
@@ -1315,7 +1315,7 @@
       query, orderBy, limit, serverTimestamp, onSnapshot
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const APP_VERSION = "6.1";
+    const APP_VERSION = "6.2";
 
     // Role / Mode Definitions
     const ROLE_MODES = [
@@ -2763,6 +2763,10 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
             autoRestartTimer = setTimeout(() => {
               if (autoListen && !manualStop && !isListening && !isThinking && !isSpeaking) startListening();
             }, 700);
+          } else if (!isThinking && !isSpeaking && /கேக்குறேன்|Listening/.test(captionEl.textContent)) {
+            captionEl.textContent = micLang === "ta-IN"
+              ? "சத்தமே கேக்கல சார், மறுபடியும் மைக் தட்டிப் பேசுங்க."
+              : "Didn't catch that Sir, tap mic and try again.";
           }
           return;
         }
@@ -2778,22 +2782,52 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
           autoRestartTimer = setTimeout(() => {
             if (autoListen && !manualStop && !isListening && !isThinking && !isSpeaking) startListening();
           }, 700);
+        } else if (!gotSpeechResult && !isThinking && !isSpeaking) {
+          if (/கேக்குறேன்|Listening/.test(captionEl.textContent)) {
+            captionEl.textContent = micLang === "ta-IN"
+              ? "சத்தமே கேக்கல சார், மறுபடியும் மைக் தட்டிப் பேசுங்க."
+              : "Didn't catch that Sir, tap mic and try again.";
+          }
+          if (wakeWordEnabled && !manualStop) {
+            if (wakeRestartTimer) clearTimeout(wakeRestartTimer);
+            wakeRestartTimer = setTimeout(startWakeListener, 900);
+          }
         }
       };
     }
 
+    let listenStartTimer = null;
     function startListening() {
       if (!recognition) {
         captionEl.textContent = "இந்த பிரவுசர்ல Voice input இல்ல சார்.";
         return;
       }
-      stopWakeListener();
+      const wasWakeActive = stopWakeListener();
       clearAutoRestart();
+      if (listenStartTimer) { clearTimeout(listenStartTimer); listenStartTimer = null; }
       stopSpeaking();
       manualStop = false;
       const cfg = getSettings();
       recognition.lang = cfg.lang === "auto" ? micLang : cfg.lang;
-      try { recognition.start(); } catch (e) {}
+      const launch = () => {
+        listenStartTimer = null;
+        if (isListening || isThinking || isSpeaking) return;
+        try {
+          recognition.start();
+        } catch (e) {
+          isListening = false;
+          btnMic.classList.remove("active");
+          setFaceState("");
+          captionEl.textContent = micLang === "ta-IN"
+            ? "மைக் பிஸியா இருக்கு சார், ஒரு நொடி கழிச்சு மறுபடியும் தட்டுங்க."
+            : "Mic busy Sir, please tap again in a second.";
+        }
+      };
+      if (wasWakeActive) {
+        listenStartTimer = setTimeout(launch, 350);
+      } else {
+        launch();
+      }
     }
 
     function toggleListening() {
@@ -3329,18 +3363,8 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
       const bars = 16;
       const accent = getComputedStyle(document.body).getPropertyValue("--accent").trim() || "#00f0ff";
 
-      if (mode === "mic" && navigator.mediaDevices?.getUserMedia) {
-        try {
-          const ctx = getAudioCtx();
-          if (ctx) {
-            waveMicStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-            const src = ctx.createMediaStreamSource(waveMicStream);
-            waveAnalyser = ctx.createAnalyser();
-            waveAnalyser.fftSize = 64;
-            src.connect(waveAnalyser);
-          }
-        } catch (e) { waveAnalyser = null; }
-      }
+      // Pure canvas waveform: avoids getUserMedia({audio:true}) conflict with Android Chrome SpeechRecognition
+      waveAnalyser = null;
 
       const dataArr = waveAnalyser ? new Uint8Array(waveAnalyser.frequencyBinCount) : null;
       let t = 0;
@@ -3374,10 +3398,12 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
     // 6. Hands-Free Wake Word ("ஜார்விஸ்" / "Jarvis")
     function stopWakeListener() {
       if (wakeRestartTimer) { clearTimeout(wakeRestartTimer); wakeRestartTimer = null; }
+      const wasActive = isWakeListening;
       isWakeListening = false;
       if (wakeRecognition) {
-        try { wakeRecognition.stop(); } catch (e) {}
+        try { wakeRecognition.abort(); } catch (e) {}
       }
+      return wasActive;
     }
 
     function startWakeListener() {
