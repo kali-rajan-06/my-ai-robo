@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#050816" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>My AI Robo v7.0.1 — Ultimate Jarvis HUD</title>
+  <title>My AI Robo v7.0.3 — Ultimate Jarvis HUD</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icon-192.png" />
   <style>
@@ -1040,7 +1040,9 @@
       background: rgba(34, 197, 94, 0.16);
       color: #bbf7d0;
     }
-    .top-dock { flex-wrap: wrap; justify-content: center; gap: 6px; }
+    .top-dock { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; gap: 6px; padding-bottom: 2px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .top-dock::-webkit-scrollbar { display: none; }
+    .top-dock .icon-btn { flex: 0 0 auto; }
 
     /* v7.0: Eye Tracking, Touch Expressions, Translator, Ambient Audio, Quiz, Diagnostics */
     .eyes {
@@ -1209,7 +1211,7 @@
   <div class="action-bar" id="actionBar"></div>
 
   <!-- Live Caption -->
-  <div class="caption-box" id="caption">ஹாய் சார்! நான் உங்க ஜார்விஸ் v7.0.1. Eye Tracking, Touch Emotions, Live Translator, Focus Sounds, Tamil Quiz & System Diagnostics எல்லாம் ரெடியா இருக்கு!</div>
+  <div class="caption-box" id="caption">ஹாய் சார்! நான் உங்க ஜார்விஸ் v7.0.3. Eye Tracking, Touch Emotions, Live Translator, Focus Sounds, Tamil Quiz & System Diagnostics எல்லாம் ரெடியா இருக்கு!</div>
 
   <!-- Bottom Input Bar -->
   <div class="bottom-bar">
@@ -1540,7 +1542,7 @@
       query, orderBy, limit, serverTimestamp, onSnapshot
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const APP_VERSION = "7.0.1";
+    const APP_VERSION = "7.0.3";
 
     // Role / Mode Definitions
     const ROLE_MODES = [
@@ -2764,9 +2766,26 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
         ]);
 
         isThinking = false;
-        playSciFi("ready");
-        captionEl.textContent = (activeImg ? "📷 " : webSources.length ? "🌐 " : "") + cleanReply;
-        speak(cleanReply);
+        const displayReply = (activeImg ? "📷 " : webSources.length ? "🌐 " : "") + cleanReply;
+        const revealCaption = () => {
+          captionEl.textContent = displayReply;
+        };
+        if (cfg.voiceEngine === "gemini" && cfg.apiKey) {
+          captionEl.textContent = "🔊 குரல் தயாராகுது சார்...";
+          let revealed = false;
+          const safeReveal = () => {
+            if (revealed) return;
+            revealed = true;
+            playSciFi("ready");
+            revealCaption();
+          };
+          setTimeout(safeReveal, 5200);
+          speak(cleanReply, { isTest: false, _onStart: safeReveal });
+        } else {
+          playSciFi("ready");
+          revealCaption();
+          speak(cleanReply);
+        }
         // Save chat to Firestore in background so it never delays voice!
         saveChat("user", logUserText).then(() => saveChat("robo", cleanReply)).catch(() => {});
       } catch (err) {
@@ -2873,9 +2892,17 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
       }, 300);
     }
 
+    function fireSpeakStart(cfg) {
+      if (cfg && typeof cfg._onStart === "function") {
+        const cb = cfg._onStart;
+        cfg._onStart = null;
+        cb();
+      }
+    }
+
     function speakWithDeviceTTS(text, cfg, mySession, isTest) {
       const chunks = splitIntoSpeechChunks(text);
-      if (!chunks.length) return;
+      if (!chunks.length) { fireSpeakStart(cfg); finishSpeaking(mySession, isTest); return; }
       let targetLang = cfg.lang;
       if (targetLang === "auto") targetLang = isTamilText(text) ? "ta-IN" : "en-GB";
       const savedVoice = targetLang.startsWith("ta") ? cfg.taVoice : cfg.enVoice;
@@ -2892,6 +2919,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
         if (voice) utter.voice = voice;
         utter.onstart = () => {
           if (mySession !== speechSessionId) return;
+          if (idx === 0) fireSpeakStart(cfg);
           isSpeaking = true;
           setFaceState("speaking");
         };
@@ -2902,6 +2930,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
         };
         utter.onerror = () => {
           if (mySession !== speechSessionId) return;
+          fireSpeakStart(cfg);
           idx++;
           if (idx < chunks.length) speakNext();
           else finishSpeaking(mySession, isTest);
@@ -2966,6 +2995,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
 
       audio.onplay = () => {
         if (mySession !== speechSessionId) return;
+        fireSpeakStart(cfg);
         isSpeaking = true;
         setFaceState("speaking");
       };
@@ -4371,8 +4401,16 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
           speak(errTxt);
           return true;
         }
-        captionEl.textContent = `🌐 ${out}`;
-        speak(out, { lang: fromTamil ? "en-GB" : "ta-IN", isTest: false });
+        if (cfg.voiceEngine === "gemini" && cfg.apiKey) {
+          captionEl.textContent = "🔊 மொழிபெயர்ப்பு தயாராகுது...";
+          let trRevealed = false;
+          const trShow = () => { if (!trRevealed) { trRevealed = true; captionEl.textContent = `🌐 ${out}`; } };
+          setTimeout(trShow, 5200);
+          speak(out, { lang: fromTamil ? "en-GB" : "ta-IN", isTest: false, _onStart: trShow });
+        } else {
+          captionEl.textContent = `🌐 ${out}`;
+          speak(out, { lang: fromTamil ? "en-GB" : "ta-IN", isTest: false });
+        }
         return true;
       } catch (e) {
         isThinking = false; setFaceState("");
