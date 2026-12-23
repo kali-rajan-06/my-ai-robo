@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#050816" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>My AI Robo v10.0 — Ultimate Jarvis HUD</title>
+  <title>My AI Robo v11.0 — Ultimate Jarvis HUD</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icon-192.png" />
   <style>
@@ -1116,6 +1116,99 @@
     .v7-pill.amb { border-color: rgba(52, 211, 153, 0.7); color: #a7f3d0; }
     .v7-pill.tr { border-color: rgba(251, 191, 36, 0.75); color: #fde68a; }
     .v7-pill.eye { border-color: rgba(34, 211, 238, 0.75); color: #a5f3fc; }
+  
+    /* v11.0: Clean Top Bar + Glassmorphism Apps Grid Drawer + New Tool Modals */
+    .top-dock { display: none !important; }
+        @media (max-width: 420px) {
+      .status-pill { padding: 4px 8px; font-size: 0.72rem; }
+      .lang-pill-btn, .mode-pill-btn { padding: 5px 8px; font-size: 0.72rem; }
+      .apps-pill-btn { padding: 5px 9px; font-size: 0.72rem; }
+      .top-actions { gap: 4px; }
+    }
+    .apps-pill-btn {
+      border: 1px solid rgba(0, 240, 255, 0.55);
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.2), rgba(0, 120, 255, 0.16));
+      color: var(--accent, #00f0ff);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.18);
+      white-space: nowrap;
+    }
+    .apps-pill-btn:active { transform: scale(0.95); }
+    .apps-section-title {
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent, #00f0ff);
+      opacity: 0.85;
+      margin: 12px 0 6px;
+      font-weight: 700;
+    }
+    .apps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .app-tile {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: 14px;
+      padding: 10px 6px;
+      text-align: center;
+      color: #eaf6ff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .app-tile:active { transform: scale(0.94); border-color: var(--accent, #00f0ff); }
+    .app-tile.active-tile {
+      border-color: var(--accent, #00f0ff);
+      background: rgba(0, 240, 255, 0.14);
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.2);
+    }
+    .app-tile .tile-ico { font-size: 1.45rem; line-height: 1.2; }
+    .app-tile .tile-lbl { font-size: 0.72rem; font-weight: 700; line-height: 1.2; }
+    .app-tile .tile-sub { font-size: 0.61rem; opacity: 0.68; line-height: 1.15; }
+    .todo-item {
+      display: flex; align-items: center; gap: 10px;
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 10px; padding: 9px 10px; margin-bottom: 7px;
+    }
+    .todo-item input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent, #00f0ff); cursor: pointer; }
+    .todo-item .todo-txt { flex: 1; font-size: 0.88rem; word-break: break-word; }
+    .todo-item.done .todo-txt { text-decoration: line-through; opacity: 0.5; }
+    .v11-card {
+      background: rgba(0, 240, 255, 0.06);
+      border: 1px solid rgba(0, 240, 255, 0.25);
+      border-radius: 12px;
+      padding: 10px;
+      margin: 8px 0;
+      font-size: 0.86rem;
+      line-height: 1.45;
+      white-space: pre-wrap;
+    }
+    .rem-repeat-badge {
+      display: inline-block;
+      font-size: 0.65rem;
+      padding: 2px 6px;
+      border-radius: 999px;
+      margin-left: 6px;
+      background: rgba(0, 240, 255, 0.14);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      color: var(--accent, #00f0ff);
+    }
+    .v11-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .v11-row > * { flex: 1; min-width: 110px; }
+
   </style>
 </head>
 <body data-theme="mark85-cyan">
@@ -1141,6 +1234,7 @@
         <button class="install-btn" id="btnInstall">📲</button>
         <button class="lang-pill-btn" id="btnQuickLang" title="Mic Language Switch">தமிழ்/EN</button>
         <button class="mode-pill-btn" id="btnModeQuick" title="Role Mode Switch">🦾 Jarvis</button>
+        <button class="apps-pill-btn" id="btnAppsMenu" title="All Features Menu">⚡ Apps</button>
         <button class="icon-btn" id="btnSettings" title="Settings">⚙️</button>
       </div>
     </div>
@@ -1213,7 +1307,7 @@
   <div class="action-bar" id="actionBar"></div>
 
   <!-- Live Caption -->
-  <div class="caption-box" id="caption">ஹாய் சார்! நான் உங்க ஜார்விஸ் v10.0. Eye Tracking, Touch Emotions, Live Translator, Focus Sounds, Tamil Quiz & System Diagnostics எல்லாம் ரெடியா இருக்கு!</div>
+  <div class="caption-box" id="caption">ஹாய் சார்! நான் உங்க ஜார்விஸ் v11.0. Eye Tracking, Touch Emotions, Live Translator, Focus Sounds, Tamil Quiz & System Diagnostics எல்லாம் ரெடியா இருக்கு!</div>
 
   <!-- Bottom Input Bar -->
   <div class="bottom-bar">
@@ -1521,6 +1615,13 @@
       <div class="field">
         <input type="datetime-local" id="remTime" />
       </div>
+      <div class="field">
+        <select id="remRepeat">
+          <option value="once">ஒரு முறை (Once)</option>
+          <option value="daily">🔁 தினமும் (Daily Repeat)</option>
+          <option value="weekly">🔁 வாரம் தோறும் (Weekly Repeat)</option>
+        </select>
+      </div>
       <button class="btn-primary" id="addRemBtn" style="margin-bottom:8px;">+ ரிமைண்டர் சேர்</button>
       <button class="btn-secondary" id="testNativeAlarmBtn" type="button" style="display:none;margin-bottom:12px;">🔔 Test Lock-Screen Alarm (5s)</button>
       <div id="remList"></div>
@@ -1538,6 +1639,180 @@
     </div>
   </div>
 
+
+  <!-- v11.0: Apps Grid Drawer (Clean Icon + Name Labels) -->
+  <div class="modal" id="appsModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>⚡ ஜார்விஸ் Apps & Tools</h3>
+        <button class="icon-btn" onclick="closeModal('appsModal')">✕</button>
+      </div>
+
+      <div class="apps-section-title">✨ v11.0 புது கருவிகள்</div>
+      <div class="apps-grid">
+        <button class="app-tile" onclick="openAppTool('billScanModal')">
+          <span class="tile-ico">🧾</span><span class="tile-lbl">பில் ஸ்கேன்</span><span class="tile-sub">Auto Expense</span>
+        </button>
+        <button class="app-tile" onclick="openAppTool('todoModal')">
+          <span class="tile-ico">📝</span><span class="tile-lbl">To-Do லிஸ்ட்</span><span class="tile-sub">வாய்ஸ் டிக்</span>
+        </button>
+        <button class="app-tile" onclick="openAppTool('msgWriterModal')">
+          <span class="tile-ico">✉️</span><span class="tile-lbl">மெசேஜ் AI</span><span class="tile-sub">1-வரி ரைட்டர்</span>
+        </button>
+        <button class="app-tile" onclick="openAppTool('calcModal')">
+          <span class="tile-ico">🔢</span><span class="tile-lbl">கணக்கு/அளவு</span><span class="tile-sub">Calc & Units</span>
+        </button>
+        <button class="app-tile" onclick="triggerDockBtn('btnReminders')">
+          <span class="tile-ico">🔁</span><span class="tile-lbl">ரிமைண்டர்</span><span class="tile-sub">Repeat அலாரம்</span>
+        </button>
+        <button class="app-tile" onclick="triggerDockBtn('btnNotes')">
+          <span class="tile-ico">📒</span><span class="tile-lbl">குறிப்பு/செலவு</span><span class="tile-sub">Briefing & CSV</span>
+        </button>
+      </div>
+
+      <div class="apps-section-title">🎙️ வாய்ஸ் & கேமரா</div>
+      <div class="apps-grid">
+        <button class="app-tile" id="tileWakeWord" onclick="triggerDockBtn('btnWakeWord', true)">
+          <span class="tile-ico">👂</span><span class="tile-lbl">Wake Word</span><span class="tile-sub">Hey Jarvis</span>
+        </button>
+        <button class="app-tile" id="tileAutoTalk" onclick="triggerDockBtn('btnAutoTalk', true)">
+          <span class="tile-ico">🔄</span><span class="tile-lbl">Auto Talk</span><span class="tile-sub">தொடர் பேச்சு</span>
+        </button>
+        <button class="app-tile" id="tileEyeTrack" onclick="triggerDockBtn('btnEyeTrack', true)">
+          <span class="tile-ico">👁️</span><span class="tile-lbl">கண் ட்ராக்</span><span class="tile-sub">Eye Tracking</span>
+        </button>
+        <button class="app-tile" onclick="triggerDockBtn('btnTranslator')">
+          <span class="tile-ico">🌐</span><span class="tile-lbl">மொழிமாற்றி</span><span class="tile-sub">TA ↔ EN</span>
+        </button>
+        <button class="app-tile" onclick="triggerDockBtn('btnDeskMode')">
+          <span class="tile-ico">🖥️</span><span class="tile-lbl">டெஸ்க் மோட்</span><span class="tile-sub">Always-On</span>
+        </button>
+        <button class="app-tile" onclick="triggerDockBtn('btnContacts')">
+          <span class="tile-ico">📞</span><span class="tile-lbl">காண்டாக்ட்</span><span class="tile-sub">Quick Call</span>
+        </button>
+      </div>
+
+      <div class="apps-section-title">⚙️ சிஸ்டம் & கூடுதல்</div>
+      <div class="apps-grid">
+        <button class="app-tile" onclick="triggerDockBtn('btnAmbient')">
+          <span class="tile-ico">🎧</span><span class="tile-lbl">Focus சவுண்ட்</span><span class="tile-sub">Rain / Space</span>
+        </button>
+        <button class="app-tile" onclick="triggerDockBtn('btnThemeQuick')">
+          <span class="tile-ico">🎨</span><span class="tile-lbl">தீம்</span><span class="tile-sub">6 Iron Man</span>
+        </button>
+        <button class="app-tile" onclick="triggerDockBtn('btnMemory')">
+          <span class="tile-ico">🧠</span><span class="tile-lbl">மெமரி</span><span class="tile-sub">நினைவகம்</span>
+        </button>
+        <button class="app-tile" onclick="triggerDockBtn('btnDiag')">
+          <span class="tile-ico">📊</span><span class="tile-lbl">சிஸ்டம்</span><span class="tile-sub">Diagnostics</span>
+        </button>
+        <button class="app-tile" onclick="triggerDockBtn('btnHistory')">
+          <span class="tile-ico">💬</span><span class="tile-lbl">வரலாறு</span><span class="tile-sub">Chat History</span>
+        </button>
+        <button class="app-tile" onclick="triggerDockBtn('btnSettings')">
+          <span class="tile-ico">⚙️</span><span class="tile-lbl">செட்டிங்ஸ்</span><span class="tile-sub">API & Voice</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- v11.0 #1: Auto Bill Scan -> Expenses Modal -->
+  <div class="modal" id="billScanModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>🧾 ஆட்டோ பில் ஸ்கேன் → Expenses</h3>
+        <button class="icon-btn" onclick="closeModal('billScanModal')">✕</button>
+      </div>
+      <small style="opacity:0.78;display:block;margin-bottom:8px;">கடை பில் / ரசீதை போட்டோ எடுங்க — தொகை, பொருள் & தேதி தானா எடுத்து Expenses-ல சேவ் பண்ணும்.</small>
+      <input type="file" id="billFileInput" accept="image/*" capture="environment" style="display:none;" />
+      <div class="v11-row">
+        <button class="btn-primary" id="btnPickBillCamera" type="button">📸 பில் போட்டோ எடு</button>
+        <button class="btn-secondary" id="btnPickBillGallery" type="button">🖼️ கேலரி தேர்வு</button>
+      </div>
+      <div id="billPreviewWrap" style="display:none;margin-top:10px;text-align:center;">
+        <img id="billPreviewImg" alt="Bill Preview" style="max-height:170px;max-width:100%;border-radius:10px;border:1px solid rgba(0,240,255,0.3);" />
+      </div>
+      <div id="billScanStatus" style="margin-top:8px;font-size:0.82rem;opacity:0.85;"></div>
+      <div id="billResultForm" style="display:none;margin-top:10px;">
+        <div class="field"><input type="text" id="billItemInput" placeholder="பொருள் / கடை விவரம்" /></div>
+        <div class="field"><input type="number" id="billAmountInput" placeholder="தொகை (₹)" step="any" /></div>
+        <div class="field"><input type="date" id="billDateInput" /></div>
+        <button class="btn-primary" id="btnSaveScannedBill" type="button">✅ Expenses-ல சேவ் பண்ணு</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- v11.0 #2: Smart Voice Note -> To-Do Checklist Modal -->
+  <div class="modal" id="todoModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>📝 ஸ்மார்ட் To-Do லிஸ்ட்</h3>
+        <button class="icon-btn" onclick="closeModal('todoModal')">✕</button>
+      </div>
+      <div class="field">
+        <input type="text" id="todoBulkInput" placeholder="உதா: பால் வாங்கணும், பேங்க் போகணும், பில் அனுப்பணும்" />
+      </div>
+      <div class="v11-row" style="margin-bottom:10px;">
+        <button class="btn-primary" id="btnAddTodos" type="button">➕ To-Do சேர்</button>
+        <button class="btn-secondary" id="btnShareTodos" type="button">💬 WhatsApp Share</button>
+      </div>
+      <div id="todoList"></div>
+      <button class="btn-secondary" id="btnClearDoneTodos" type="button" style="margin-top:8px;">🧹 முடிஞ்சதை நீக்கு</button>
+    </div>
+  </div>
+
+  <!-- v11.0 #3: 1-Line AI Message / Notice Writer Modal -->
+  <div class="modal" id="msgWriterModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>✉️ 1-வரி AI மெசேஜ் / நோட்டீஸ்</h3>
+        <button class="icon-btn" onclick="closeModal('msgWriterModal')">✕</button>
+      </div>
+      <div class="field">
+        <input type="text" id="msgPromptInput" placeholder="உதா: நாளைக்கு ஒரு நாள் லீவ் வேணும்" />
+      </div>
+      <div class="v11-row">
+        <select id="msgLangSelect">
+          <option value="Tamil">தமிழ்</option>
+          <option value="English">English</option>
+        </select>
+        <select id="msgToneSelect">
+          <option value="polite">மரியாதையான (Polite)</option>
+          <option value="official">அலுவலகம் / பள்ளி (Official)</option>
+          <option value="casual">நண்பர் / குடும்பம் (Casual)</option>
+        </select>
+      </div>
+      <button class="btn-primary" id="btnGenerateMsg" type="button" style="margin-top:8px;">✨ மெசேஜ் ரெடி பண்ணு</button>
+      <div id="msgOutputBox" class="v11-card" style="display:none;"></div>
+      <div id="msgOutputActions" class="v11-row" style="display:none;">
+        <button class="btn-secondary" id="btnCopyMsg" type="button">📋 Copy</button>
+        <button class="btn-secondary" id="btnSpeakMsg" type="button">🔊 வாசி</button>
+        <button class="btn-primary" id="btnWaMsg" type="button">💬 WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- v11.0 #4: Voice Calculator & Unit Converter Modal (100% Offline) -->
+  <div class="modal" id="calcModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>🔢 கணக்கு & அளவு மாற்றி (Offline)</h3>
+        <button class="icon-btn" onclick="closeModal('calcModal')">✕</button>
+      </div>
+      <div class="field">
+        <input type="text" id="calcInput" placeholder="உதா: 3 ஏக்கர் சென்ட் / 12 கிலோ 250 / 150*8" />
+      </div>
+      <button class="btn-primary" id="btnCalcRun" type="button">⚡ கணக்கு போடு</button>
+      <div id="calcOutput" class="v11-card" style="display:none;"></div>
+      <small style="opacity:0.7;display:block;margin-top:8px;line-height:1.5;">
+        உதாரணங்கள்:<br/>
+        • நிலம்: <b>2 ஏக்கர் சென்ட்</b> / <b>5 சென்ட் sqft</b> / <b>1000 sqft சென்ட்</b><br/>
+        • எடை/தூரம்: <b>2.5 kg g</b> / <b>5 km m</b> / <b>6 அடி cm</b><br/>
+        • விலை: <b>12 கிலோ 250</b> → ₹3,000 | <b>1250 + 18%</b>
+      </small>
+    </div>
+  </div>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
@@ -1545,7 +1820,7 @@
       query, orderBy, limit, serverTimestamp, onSnapshot
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const APP_VERSION = "10.0";
+    const APP_VERSION = "11.0";
     // One-time v7.1 Turbo Voice migration: switch to instant Device Voice for zero-delay replies (reversible in Settings)
     if (!localStorage.getItem("robo_v71_fast_voice")) {
       localStorage.setItem("robo_voice_engine", "device");
@@ -2358,7 +2633,21 @@
           new Notification("⏰ My AI Robo Reminder", { body: rem.text, icon: "./icon-192.png" });
         } catch (e) {}
       }
-      try { await deleteDoc(doc(db, "reminders", rem.id)); } catch (e) {}
+      try {
+        await deleteDoc(doc(db, "reminders", rem.id));
+        if (rem.repeat === "daily" || rem.repeat === "weekly") {
+          const prevMs = new Date(rem.time).getTime();
+          if (!Number.isNaN(prevMs)) {
+            const stepMs = rem.repeat === "daily" ? 86400000 : 7 * 86400000;
+            let nextMs = prevMs + stepMs;
+            while (nextMs <= Date.now() + 2000) nextMs += stepMs;
+            const d = new Date(nextMs);
+            const pad = (n) => String(n).padStart(2, "0");
+            const nextIso = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+            await saveReminder(rem.text, nextIso, rem.repeat);
+          }
+        }
+      } catch (e) {}
     }
 
     function scheduleReminderTimer(rem) {
@@ -2402,6 +2691,12 @@
         const parsedDate = new Date(r.time);
         timeEl.textContent = Number.isNaN(parsedDate.getTime()) ? r.time : parsedDate.toLocaleString();
         info.appendChild(titleEl);
+        if (r.repeat === "daily" || r.repeat === "weekly") {
+          const badge = document.createElement("span");
+          badge.className = "rem-repeat-badge";
+          badge.textContent = r.repeat === "daily" ? "🔁 தினமும்" : "🔁 வாரம் தோறும்";
+          info.appendChild(badge);
+        }
         info.appendChild(br);
         info.appendChild(timeEl);
         const delBtn = document.createElement("button");
@@ -2421,7 +2716,7 @@
         activeReminders = [];
         snap.forEach((d) => {
           const data = d.data();
-          const rem = { id: d.id, text: data.text || "", time: data.time || "" };
+          const rem = { id: d.id, text: data.text || "", time: data.time || "", repeat: data.repeat || "once" };
           activeReminders.push(rem);
           scheduleReminderTimer(rem);
         });
@@ -2537,12 +2832,13 @@
       } catch (e) { return false; }
     }
 
-    async function saveReminder(text, timeStr) {
+    async function saveReminder(text, timeStr, repeat = "once") {
       const cleanText = (text || "").trim();
       const parsed = new Date(timeStr);
       if (!cleanText || Number.isNaN(parsed.getTime())) return false;
+      const rep = (repeat === "daily" || repeat === "weekly") ? repeat : "once";
       try {
-        await addDoc(collection(db, "reminders"), { text: cleanText, time: timeStr, done: false, createdAt: serverTimestamp() });
+        await addDoc(collection(db, "reminders"), { text: cleanText, time: timeStr, repeat: rep, done: false, createdAt: serverTimestamp() });
         if ("Notification" in window && Notification.permission === "default") {
           Notification.requestPermission().catch(() => {});
         }
@@ -3648,10 +3944,12 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
     document.getElementById("addRemBtn").addEventListener("click", async () => {
       const text = document.getElementById("remText").value.trim();
       const time = document.getElementById("remTime").value;
+      const repeat = document.getElementById("remRepeat")?.value || "once";
       if (!text || !time) return alert("விவரம் மற்றும் நேரத்தைத் தேர்ந்தெடுக்கவும்.");
-      await saveReminder(text, time);
+      await saveReminder(text, time, repeat);
       document.getElementById("remText").value = "";
-      showToast("⏰ ரிமைண்டர் செட் ஆயிடுச்சு!");
+      if (document.getElementById("remRepeat")) document.getElementById("remRepeat").value = "once";
+      showToast(repeat === "daily" ? "🔁 தினசரி ரிமைண்டர் செட் ஆயிடுச்சு!" : repeat === "weekly" ? "🔁 வாராந்திர ரிமைண்டர் செட் ஆயிடுச்சு!" : "⏰ ரிமைண்டர் செட் ஆயிடுச்சு!");
     });
 
     // History Modal
@@ -4903,6 +5201,31 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
         speak(msg);
         return true;
       }
+      // 4.5. v11.0: Voice Note -> Smart To-Do Checklist command
+      const todoMatch = q.match(/^(?:to-?do|டூடூ|டூ-டூ|வேலை\s*பட்டியல்|லிஸ்ட்\s*சேர்)\s*(?:add|சேர்|போடு|:)?\s+(.+)$/i);
+      if (todoMatch && typeof splitBulkTodos === "function") {
+        const parts = splitBulkTodos(todoMatch[1]);
+        if (parts.length) {
+          for (const p of parts) {
+            try { await addDoc(collection(db, "todos"), { text: p, done: false, createdAt: serverTimestamp() }); } catch (e) {}
+          }
+          await refreshTodos();
+          const msg = `📝 ${parts.length} To-Do சேமிச்சிட்டேன் சார்: ${parts.join(", ")}`;
+          captionEl.textContent = msg;
+          speak(msg);
+          return true;
+        }
+      }
+
+      // 5. v11.0: Offline Unit Converter & Rate Math (Land/Weight/Length/Percent/Qty*Rate)
+      if (typeof tryCalcOrUnitConvert === "function") {
+        const res = tryCalcOrUnitConvert(q);
+        if (res) {
+          captionEl.textContent = "🔢 " + res.display;
+          speak(res.spoken);
+          return true;
+        }
+      }
       return false;
     }
 
@@ -4949,6 +5272,422 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
     }
     window.addEventListener("resize", syncViewportHeight);
     syncViewportHeight();
+  
+    // =========================================================================
+    // v11.0: Apps Grid Drawer + Auto Bill Scan + Smart To-Do + AI Message Writer
+    //        + Offline Voice Calculator & Unit Converter (No APK reinstall needed!)
+    // =========================================================================
+    window.openAppTool = (modalId) => {
+      closeModal("appsModal");
+      openModal(modalId);
+      if (modalId === "todoModal") renderTodosUI();
+      if (modalId === "billScanModal" && !document.getElementById("billDateInput").value) {
+        document.getElementById("billDateInput").value = getTodayKey();
+      }
+    };
+
+    window.triggerDockBtn = (btnId, keepStateSync = false) => {
+      closeModal("appsModal");
+      const el = document.getElementById(btnId);
+      if (el) el.click();
+      if (keepStateSync) setTimeout(syncAppsMenuActiveStates, 80);
+    };
+
+    function syncAppsMenuActiveStates() {
+      const pairs = [
+        ["tileWakeWord", "btnWakeWord"],
+        ["tileAutoTalk", "btnAutoTalk"],
+        ["tileEyeTrack", "btnEyeTrack"]
+      ];
+      pairs.forEach(([tileId, btnId]) => {
+        const t = document.getElementById(tileId);
+        const b = document.getElementById(btnId);
+        if (t && b) t.classList.toggle("active-tile", b.classList.contains("active"));
+      });
+    }
+
+    document.getElementById("btnAppsMenu")?.addEventListener("click", () => {
+      syncAppsMenuActiveStates();
+      openModal("appsModal");
+    });
+
+    // --- #1 Auto Bill Scan -> Expenses (Gemini Vision) ---
+    let scannedBillDataUrl = "";
+    const billFileInput = document.getElementById("billFileInput");
+    document.getElementById("btnPickBillCamera")?.addEventListener("click", () => {
+      billFileInput.setAttribute("capture", "environment");
+      billFileInput.click();
+    });
+    document.getElementById("btnPickBillGallery")?.addEventListener("click", () => {
+      billFileInput.removeAttribute("capture");
+      billFileInput.click();
+    });
+
+    billFileInput?.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const statusEl = document.getElementById("billScanStatus");
+      const formEl = document.getElementById("billResultForm");
+      formEl.style.display = "none";
+      statusEl.textContent = "⏳ பில்லைப் படிக்கிறேன் சார்...";
+
+      const compressBillImage = (f) => new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => resolve({ dataUrl: String(reader.result || ""), mime: f.type || "image/jpeg" });
+          img.onload = () => {
+            const maxDim = 1280;
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              const scale = maxDim / Math.max(w, h);
+              w = Math.round(w * scale);
+              h = Math.round(h * scale);
+            }
+            const c = document.createElement("canvas");
+            c.width = w; c.height = h;
+            c.getContext("2d").drawImage(img, 0, 0, w, h);
+            resolve({ dataUrl: c.toDataURL("image/jpeg", 0.82), mime: "image/jpeg" });
+          };
+          img.src = String(reader.result || "");
+        };
+        reader.readAsDataURL(f);
+      });
+
+      (async () => {
+        let compressed;
+        try { compressed = await compressBillImage(file); }
+        catch (err) { statusEl.textContent = "⚠️ போட்டோ படிக்க முடியல சார்."; return; }
+        scannedBillDataUrl = compressed.dataUrl;
+        document.getElementById("billPreviewImg").src = scannedBillDataUrl;
+        document.getElementById("billPreviewWrap").style.display = "block";
+        const cfg = getSettings();
+        if (!cfg.apiKey) {
+          statusEl.textContent = "⚠️ முதலில் Settings-ல உங்க Gemini API Key போடுங்க சார்.";
+          return;
+        }
+        try {
+          const base64 = scannedBillDataUrl.split(",")[1];
+          const mime = compressed.mime;
+          const model = cfg.model || "gemini-3.5-flash-lite";
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${cfg.apiKey}`;
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{
+                parts: [
+                  { text: "Extract bill/receipt details strictly as JSON with keys: item (short shop/item summary in Tamil or English), amount (number only, final grand total), date (YYYY-MM-DD or empty). Return JSON only, no markdown." },
+                  { inline_data: { mime_type: mime, data: base64 } }
+                ]
+              }]
+            })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data?.error?.message || "Scan failed");
+          const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+          const jsonMatch = raw.match(/\{[\s\S]*\}/);
+          if (!jsonMatch) throw new Error("JSON parse error");
+          const parsed = JSON.parse(jsonMatch[0]);
+          document.getElementById("billItemInput").value = parsed.item || "பில் செலவு";
+          document.getElementById("billAmountInput").value = Number(parsed.amount) || "";
+          document.getElementById("billDateInput").value = /^\d{4}-\d{2}-\d{2}$/.test(parsed.date || "") ? parsed.date : getTodayKey();
+          formEl.style.display = "block";
+          statusEl.textContent = "✅ பில் விவரம் எடுக்கப்பட்டுவிட்டது! சரிபார்த்து சேவ் பண்ணுங்க.";
+        } catch (err) {
+          statusEl.textContent = "⚠️ தானா படிக்க முடியல சார். கீழே கையால எழுதி சேவ் பண்ணலாம்.";
+          document.getElementById("billDateInput").value = getTodayKey();
+          formEl.style.display = "block";
+        }
+      })();
+      billFileInput.value = "";
+    });
+
+    document.getElementById("btnSaveScannedBill")?.addEventListener("click", async () => {
+      const item = document.getElementById("billItemInput").value.trim();
+      const amt = Number(document.getElementById("billAmountInput").value);
+      const dt = document.getElementById("billDateInput").value || getTodayKey();
+      if (!item || Number.isNaN(amt) || amt <= 0) {
+        return showToast("பொருள் மற்றும் சரியான தொகையை உள்ளிடுங்க சார்.");
+      }
+      try {
+        await addDoc(collection(db, "expenses"), {
+          amount: amt,
+          item,
+          date: dt,
+          createdAt: serverTimestamp()
+        });
+        await refreshExpenses();
+        showToast(`✅ ₹${amt} (${item}) Expenses-ல சேவ் ஆயிடுச்சு!`);
+        speak(`₹${amt} ${item} செலவில் சேமிச்சிட்டேன் சார்.`);
+        closeModal("billScanModal");
+        document.getElementById("billResultForm").style.display = "none";
+        document.getElementById("billPreviewWrap").style.display = "none";
+        document.getElementById("billScanStatus").textContent = "";
+      } catch (e) {
+        showToast("சேவ் செய்ய முடியல — நெட் செக் பண்ணுங்க.");
+      }
+    });
+
+    // --- #2 Smart Voice Note -> To-Do Checklist ---
+    let todoItems = [];
+    async function refreshTodos() {
+      try {
+        const snap = await getDocs(query(collection(db, "todos"), orderBy("createdAt", "desc"), limit(80)));
+        todoItems = [];
+        snap.forEach(d => {
+          const x = d.data();
+          todoItems.push({ id: d.id, text: x.text || "", done: Boolean(x.done) });
+        });
+      } catch (e) {}
+    }
+
+    function splitBulkTodos(raw) {
+      return (raw || "")
+        .split(/,|\n|;| மற்றும் |\band\b|\bஅப்புறம்\b/i)
+        .map(s => s.replace(/^[-•*\d.)\s]+/, "").trim())
+        .filter(s => s.length >= 2);
+    }
+
+    async function renderTodosUI() {
+      const box = document.getElementById("todoList");
+      if (!box) return;
+      box.textContent = "ஏற்றுகிறது...";
+      await refreshTodos();
+      box.textContent = "";
+      if (!todoItems.length) {
+        const s = document.createElement("small");
+        s.textContent = "இன்னும் To-Do இல்லை சார். மேல டைப் பண்ணுங்க!";
+        box.appendChild(s);
+        return;
+      }
+      todoItems.forEach(it => {
+        const row = document.createElement("div");
+        row.className = "todo-item" + (it.done ? " done" : "");
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = it.done;
+        cb.onchange = async () => {
+          try {
+            await deleteDoc(doc(db, "todos", it.id));
+            await addDoc(collection(db, "todos"), { text: it.text, done: cb.checked, createdAt: serverTimestamp() });
+            renderTodosUI();
+          } catch (e) {}
+        };
+        const txt = document.createElement("span");
+        txt.className = "todo-txt";
+        txt.textContent = it.text;
+        const del = document.createElement("button");
+        del.className = "del-btn";
+        del.textContent = "✕";
+        del.onclick = async () => { await deleteDoc(doc(db, "todos", it.id)); renderTodosUI(); };
+        row.appendChild(cb);
+        row.appendChild(txt);
+        row.appendChild(del);
+        box.appendChild(row);
+      });
+    }
+
+    document.getElementById("btnAddTodos")?.addEventListener("click", async () => {
+      const inp = document.getElementById("todoBulkInput");
+      const parts = splitBulkTodos(inp.value);
+      if (!parts.length) return;
+      for (const p of parts) {
+        try { await addDoc(collection(db, "todos"), { text: p, done: false, createdAt: serverTimestamp() }); } catch (e) {}
+      }
+      inp.value = "";
+      showToast(`✅ ${parts.length} To-Do சேர்த்தாச்சு!`);
+      renderTodosUI();
+    });
+
+    document.getElementById("btnClearDoneTodos")?.addEventListener("click", async () => {
+      const doneOnes = todoItems.filter(t => t.done);
+      for (const d of doneOnes) {
+        try { await deleteDoc(doc(db, "todos", d.id)); } catch (e) {}
+      }
+      showToast(`🧹 ${doneOnes.length} முடிஞ்ச To-Do நீக்கப்பட்டது!`);
+      renderTodosUI();
+    });
+
+    document.getElementById("btnShareTodos")?.addEventListener("click", () => {
+      if (!todoItems.length) return showToast("ஷேர் பண்ண To-Do இல்லை சார்.");
+      const text = "📝 My To-Do List:\n" + todoItems.map(t => `${t.done ? "✅" : "⬜"} ${t.text}`).join("\n");
+      const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
+      if (window.AndroidRobo?.openExternalUrl) window.AndroidRobo.openExternalUrl(url);
+      else window.open(url, "_blank", "noopener,noreferrer");
+    });
+
+    // --- #3 1-Line AI Message / Notice Writer ---
+    let lastGeneratedMsg = "";
+    document.getElementById("btnGenerateMsg")?.addEventListener("click", async () => {
+      const prompt = document.getElementById("msgPromptInput").value.trim();
+      const lang = document.getElementById("msgLangSelect").value;
+      const tone = document.getElementById("msgToneSelect").value;
+      const out = document.getElementById("msgOutputBox");
+      const acts = document.getElementById("msgOutputActions");
+      if (!prompt) return showToast("ஒரு வரி விஷயத்தை எழுதுங்க சார்.");
+      const cfg = getSettings();
+      if (!cfg.apiKey) return showToast("Settings-ல Gemini API Key போடுங்க சார்.");
+      out.style.display = "block";
+      out.textContent = "✨ எழுதுகிறேன் சார்...";
+      acts.style.display = "none";
+      try {
+        const model = cfg.model || "gemini-3.5-flash-lite";
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${cfg.apiKey}`;
+        const instr = `Write ONE concise, ready-to-send ${tone} message/notice in ${lang} based on this short cue: "${prompt}". No extra commentary, no multiple options, just the message.`;
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contents: [{ parts: [{ text: instr }] }] })
+        });
+        const data = await res.json();
+        const txt = (data?.candidates?.[0]?.content?.parts?.[0]?.text || "").trim();
+        if (!txt) throw new Error("Empty reply");
+        lastGeneratedMsg = txt;
+        out.textContent = txt;
+        acts.style.display = "flex";
+      } catch (e) {
+        out.textContent = "⚠️ உருவாக்க முடியல — நெட் / API Key சரிபாருங்க.";
+      }
+    });
+
+    document.getElementById("btnCopyMsg")?.addEventListener("click", async () => {
+      if (!lastGeneratedMsg) return;
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(lastGeneratedMsg);
+        } else {
+          throw new Error("no clipboard");
+        }
+        showToast("📋 Copy ஆயிடுச்சு!");
+      } catch (e) {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = lastGeneratedMsg;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          showToast("📋 Copy ஆயிடுச்சு!");
+        } catch (err) {
+          showToast("Copy ஆகல — டெக்ஸ்டை அழுத்தி காப்பி பண்ணுங்க.");
+        }
+      }
+    });
+    document.getElementById("btnSpeakMsg")?.addEventListener("click", () => {
+      if (lastGeneratedMsg) speak(lastGeneratedMsg);
+    });
+    document.getElementById("btnWaMsg")?.addEventListener("click", () => {
+      if (!lastGeneratedMsg) return;
+      const url = `https://wa.me/?text=${encodeURIComponent(lastGeneratedMsg)}`;
+      if (window.AndroidRobo?.openExternalUrl) window.AndroidRobo.openExternalUrl(url);
+      else window.open(url, "_blank", "noopener,noreferrer");
+    });
+
+    // --- #4 Offline Voice Calculator & Unit Converter (Land, Weight, Length, %, Qty*Rate) ---
+    function tryCalcOrUnitConvert(raw) {
+      const q = (raw || "").trim();
+      if (!q) return null;
+      const low = q.toLowerCase();
+
+      // A. Tamil Land Conversions: acre <-> cent <-> sqft
+      let m = low.match(/(\d+(?:\.\d+)?)\s*(?:acre|acres|ஏக்கர்)\s*(?:to|எத்தனை|=|இன்)?\s*(cent|cents|சென்ட்|sqft|sq\.?ft|சதுர\s*அடி)/i);
+      if (m) {
+        const val = parseFloat(m[1]);
+        const toSqft = /sqft|sq\.?ft|சதுர/.test(m[2]);
+        const ans = toSqft ? +(val * 43560).toFixed(2) : +(val * 100).toFixed(2);
+        const unitTa = toSqft ? "சதுர அடி" : "சென்ட்";
+        return { display: `${val} ஏக்கர் = ${ans} ${unitTa}`, spoken: `${val} ஏக்கர் என்பது ${ans} ${unitTa} சார்.` };
+      }
+      m = low.match(/(\d+(?:\.\d+)?)\s*(?:cent|cents|சென்ட்)\s*(?:to|எத்தனை|=|இன்)?\s*(sqft|sq\.?ft|சதுர\s*அடி|acre|ஏக்கர்)/i);
+      if (m) {
+        const val = parseFloat(m[1]);
+        const toAcre = /acre|ஏக்கர்/.test(m[2]);
+        const ans = toAcre ? +(val / 100).toFixed(4) : +(val * 435.6).toFixed(2);
+        const unitTa = toAcre ? "ஏக்கர்" : "சதுர அடி";
+        return { display: `${val} சென்ட் = ${ans} ${unitTa}`, spoken: `${val} சென்ட் என்பது ${ans} ${unitTa} சார்.` };
+      }
+      m = low.match(/(\d+(?:\.\d+)?)\s*(?:sqft|sq\.?ft|சதுர\s*அடி)\s*(?:to|எத்தனை|=|இன்)?\s*(cent|cents|சென்ட்)/i);
+      if (m) {
+        const val = parseFloat(m[1]);
+        const ans = +(val / 435.6).toFixed(3);
+        return { display: `${val} sqft = ${ans} சென்ட்`, spoken: `${val} சதுர அடி என்பது ${ans} சென்ட் சார்.` };
+      }
+
+      // B. Weight / Length
+      m = low.match(/(\d+(?:\.\d+)?)\s*(?:kg|கிலோ)\s*(?:to|எத்தனை|=)?\s*(g|gm|gram|கிராம்)/i);
+      if (m) {
+        const val = parseFloat(m[1]), ans = +(val * 1000).toFixed(2);
+        return { display: `${val} kg = ${ans} g`, spoken: `${val} கிலோ என்பது ${ans} கிராம் சார்.` };
+      }
+      m = low.match(/(\d+(?:\.\d+)?)\s*(?:km|கிமீ|கிலோமீட்டர்)\s*(?:to|எத்தனை|=)?\s*(m|meter|மீட்டர்)/i);
+      if (m) {
+        const val = parseFloat(m[1]), ans = +(val * 1000).toFixed(2);
+        return { display: `${val} km = ${ans} m`, spoken: `${val} கிலோமீட்டர் என்பது ${ans} மீட்டர் சார்.` };
+      }
+      m = low.match(/(\d+(?:\.\d+)?)\s*(?:ft|feet|அடி)\s*(?:to|எத்தனை|=)?\s*(cm|செமீ|inch|இஞ்ச்)/i);
+      if (m) {
+        const val = parseFloat(m[1]);
+        const toInch = /inch|இஞ்ச்/.test(m[2]);
+        const ans = toInch ? +(val * 12).toFixed(2) : +(val * 30.48).toFixed(2);
+        const unitTa = toInch ? "இஞ்ச்" : "சென்டிமீட்டர்";
+        return { display: `${val} அடி = ${ans} ${unitTa}`, spoken: `${val} அடி என்பது ${ans} ${unitTa} சார்.` };
+      }
+
+      // C. Qty × Rate (e.g., "12 கிலோ 250" or "5 piece 40")
+      m = low.match(/(\d+(?:\.\d+)?)\s*(?:கிலோ|kg|லிட்டர்|l|பீஸ்|piece|pack|பாக்கெட்)\s*(?:x|\*|×|each|வீதம்)?\s*(?:₹|rs\.?|ரூபாய்)?\s*(\d+(?:\.\d+)?)(?!\d|\s*(?:கிராம்|g|gm|ml|மி\.?லி|மணி|நிமிடம்))/i);
+      if (m) {
+        const qty = parseFloat(m[1]), rate = parseFloat(m[2]);
+        const total = +(qty * rate).toFixed(2);
+        return { display: `${qty} × ₹${rate} = ₹${total}`, spoken: `மொத்தம் ₹${total} சார்.` };
+      }
+
+      // D. Amount + / - percentage (e.g., "1250 + 18%")
+      m = low.match(/(\d+(?:\.\d+)?)\s*([+\-])\s*(\d+(?:\.\d+)?)\s*%/);
+      if (m) {
+        const baseVal = parseFloat(m[1]), op = m[2], pct = parseFloat(m[3]);
+        const delta = +(baseVal * pct / 100).toFixed(2);
+        const ans = op === "+" ? +(baseVal + delta).toFixed(2) : +(baseVal - delta).toFixed(2);
+        return { display: `${baseVal} ${op} ${pct}% (${delta}) = ${ans}`, spoken: `பதில் ${ans} சார்.` };
+      }
+
+      // E. Safe Arithmetic Expression (digits & + - * / ( ) only)
+      const cleanedExpr = low
+        .replace(/×/g, "*").replace(/÷/g, "/")
+        .replace(/plus|கூட்டல்/g, "+").replace(/minus|கழித்தல்/g, "-")
+        .replace(/multiply|into|பெருக்கல்/g, "*").replace(/divide|வகுத்தல்/g, "/")
+        .replace(/\s+/g, "");
+      if (/^[\d.+\-*/()]{3,40}$/.test(cleanedExpr) && /[+\-*/]/.test(cleanedExpr)) {
+        try {
+          const val = Function('"use strict";return (' + cleanedExpr + ')')();
+          if (typeof val === "number" && Number.isFinite(val)) {
+            const ans = +val.toFixed(4);
+            return { display: `${cleanedExpr} = ${ans}`, spoken: `பதில் ${ans} சார்.` };
+          }
+        } catch (e) {}
+      }
+      return null;
+    }
+
+    document.getElementById("btnCalcRun")?.addEventListener("click", () => {
+      const inp = document.getElementById("calcInput").value.trim();
+      const out = document.getElementById("calcOutput");
+      const res = tryCalcOrUnitConvert(inp);
+      out.style.display = "block";
+      if (res) {
+        out.textContent = "✅ " + res.display;
+        speak(res.spoken);
+      } else {
+        out.textContent = "⚠️ புரியல சார். உதாரணம்: 3 ஏக்கர் சென்ட் / 12 கிலோ 250 / 1250 + 18%";
+      }
+    });
+    document.getElementById("calcInput")?.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") document.getElementById("btnCalcRun")?.click();
+    });
+
   </script>
 </body>
 </html>
