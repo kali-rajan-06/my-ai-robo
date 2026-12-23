@@ -1,12 +1,14 @@
 <!DOCTYPE html>
 <html lang="ta">
 <head>
+  <link rel="preconnect" href="https://generativelanguage.googleapis.com" crossorigin />
+  <link rel="preconnect" href="https://api.open-meteo.com" crossorigin />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#050816" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>My AI Robo v7.0.3 — Ultimate Jarvis HUD</title>
+  <title>My AI Robo v7.1.1 — Ultimate Jarvis HUD</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icon-192.png" />
   <style>
@@ -1211,7 +1213,7 @@
   <div class="action-bar" id="actionBar"></div>
 
   <!-- Live Caption -->
-  <div class="caption-box" id="caption">ஹாய் சார்! நான் உங்க ஜார்விஸ் v7.0.3. Eye Tracking, Touch Emotions, Live Translator, Focus Sounds, Tamil Quiz & System Diagnostics எல்லாம் ரெடியா இருக்கு!</div>
+  <div class="caption-box" id="caption">ஹாய் சார்! நான் உங்க ஜார்விஸ் v7.1.1. Eye Tracking, Touch Emotions, Live Translator, Focus Sounds, Tamil Quiz & System Diagnostics எல்லாம் ரெடியா இருக்கு!</div>
 
   <!-- Bottom Input Bar -->
   <div class="bottom-bar">
@@ -1542,7 +1544,12 @@
       query, orderBy, limit, serverTimestamp, onSnapshot
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const APP_VERSION = "7.0.3";
+    const APP_VERSION = "7.1.1";
+    // One-time v7.1 Turbo Voice migration: switch to instant Device Voice for zero-delay replies (reversible in Settings)
+    if (!localStorage.getItem("robo_v71_fast_voice")) {
+      localStorage.setItem("robo_voice_engine", "device");
+      localStorage.setItem("robo_v71_fast_voice", "1");
+    }
 
     // Role / Mode Definitions
     const ROLE_MODES = [
@@ -1901,7 +1908,7 @@
       sfxEnabled: localStorage.getItem("robo_sfx") !== "false",
       liveSearch: localStorage.getItem("robo_live_search") === "true",
       autoLaunch: localStorage.getItem("robo_auto_launch") !== "false",
-      voiceEngine: localStorage.getItem("robo_voice_engine") || "gemini",
+      voiceEngine: localStorage.getItem("robo_voice_engine") || "device",
       geminiVoice: localStorage.getItem("robo_gemini_voice") || "Charon",
       voiceStyle: localStorage.getItem("robo_voice_style") || "jarvis",
       ttsModel: localStorage.getItem("robo_tts_model") || "gemini-2.5-flash-preview-tts",
@@ -2601,9 +2608,19 @@
     }
 
     // Call Gemini API (Multimodal Vision + Live Google Search + Voice App Launcher + Spoken Tamil)
+    let activeRequestController = null;
+    function abortActiveRequest() {
+      if (activeRequestController) {
+        try { activeRequestController.abort(); } catch (e) {}
+        activeRequestController = null;
+      }
+    }
+
     async function askGemini(userText, imageInput = null) {
+      abortActiveRequest();
       // Zero-API local intercepts (Timer & Live Weather)
       if (!imageInput && !pendingImage) {
+        if (await handleInstantOfflineCommand(userText)) return;
         if (await handleLocalTimerCommand(userText)) return;
         if (await handleLocalDiagnosticsCommand(userText)) return;
         if (await handleLocalWeatherCommand(userText)) return;
@@ -2628,7 +2645,7 @@
         ? "🔍 ஸ்கேன் பண்றேன் சார்..."
         : (cfg.liveSearch ? "🌐 செக் பண்றேன் சார்..." : "யோசிக்கிறேன் சார்...");
 
-      const baseHistory = sanitizeChatHistory(chatMemory);
+      const baseHistory = sanitizeChatHistory(chatMemory).slice(-8);
       const userParts = [{ text: userText }];
       if (activeImg?.data) {
         userParts.push({ inlineData: { mimeType: activeImg.mimeType, data: activeImg.data } });
@@ -2691,7 +2708,8 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
 
         const basePayload = {
           system_instruction: { parts: [{ text: systemInstruction }] },
-          contents: requestContents
+          contents: requestContents,
+          generationConfig: { maxOutputTokens: 260, temperature: 0.7 }
         };
 
         // Enable Live Search only for text queries (not raw image scans)
@@ -2700,37 +2718,99 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
           ? { ...basePayload, tools: [{ google_search: {} }] }
           : basePayload;
 
-        let res = await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
-        let data = await res.json();
-
-        if (data.error && useSearch) {
-          showToast("⚡ Search Quota இல்லை — Normal mode-ல பதில் தர்றேன்", 2200);
-          res = await fetch(url, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(basePayload)
-          });
-          data = await res.json();
-        }
-
         let rawReply = "";
         let candidate = null;
-        if (data.error) {
-          if (cfg.backupKey && !activeImg) {
-            showToast("🛡️ Backup AI Brain பதிலளிக்குது...", 2200);
-            rawReply = await askBackupBrain(cfg, systemInstruction, requestContents);
-            trackUsage("backup");
-          } else {
-            throw new Error(data.error.message);
+        let data = null;
+
+        activeRequestController = new AbortController();
+        const reqSignal = activeRequestController.signal;
+
+        // Ultra-Fast SSE Streaming for standard text queries (first words in ~350ms!)
+        const canStream = !useSearch && !activeImg && typeof ReadableStream !== "undefined";
+        if (canStream) {
+          try {
+            const streamUrl = `https://generativelanguage.googleapis.com/v1beta/models/${cfg.model}:streamGenerateContent?alt=sse&key=${cfg.apiKey}`;
+            const sRes = await fetch(streamUrl, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              signal: reqSignal,
+              body: JSON.stringify(basePayload)
+            });
+            if (sRes.ok && sRes.body) {
+              const reader = sRes.body.getReader();
+              const decoder = new TextDecoder("utf-8");
+              let sseBuf = "";
+              while (true) {
+                const { value, done } = await reader.read();
+                if (done) break;
+                sseBuf += decoder.decode(value, { stream: true });
+                const lines = sseBuf.split("\n");
+                sseBuf = lines.pop() || "";
+                for (const line of lines) {
+                  const trimmed = line.trim();
+                  if (!trimmed.startsWith("data:")) continue;
+                  const jsonStr = trimmed.slice(5).trim();
+                  if (!jsonStr || jsonStr === "[DONE]") continue;
+                  try {
+                    const chunk = JSON.parse(jsonStr);
+                    const c0 = chunk.candidates?.[0];
+                    if (c0) candidate = c0;
+                    const txt = c0?.content?.parts?.map(p => p.text || "").join("") || "";
+                    if (txt) {
+                      rawReply += txt;
+                      const preview = rawReply.replace(/\[\[[\s\S]*?(?:\]\]|$)/g, "").replace(/\[$/, "").trim();
+                      if (preview && cfg.voiceEngine !== "gemini") {
+                        captionEl.textContent = preview;
+                      }
+                    }
+                  } catch (e) {}
+                }
+              }
+              if (rawReply) trackUsage("chat");
+            } else {
+              const errJson = await sRes.json().catch(() => ({ error: { message: "Stream failed" } }));
+              data = Array.isArray(errJson) ? (errJson[0] || { error: { message: "Stream failed" } }) : errJson;
+            }
+          } catch (e) {
+            if (e && e.name === "AbortError") { isThinking = false; setFaceState(""); return; }
+            data = null;
           }
-        } else {
-          trackUsage(activeImg ? "vision" : "chat");
-          candidate = data.candidates?.[0];
-          rawReply = candidate?.content?.parts?.map(p => p.text || "").join("") || "சாரி சார், இப்போ பதில் வரல. இன்னொரு தடவை கேளுங்க.";
+        }
+
+        if (!rawReply) {
+          if (!data) {
+            let res = await fetch(url, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              signal: reqSignal,
+              body: JSON.stringify(payload)
+            });
+            data = await res.json();
+
+            if (data.error && useSearch) {
+              showToast("⚡ Search Quota இல்லை — Normal mode-ல பதில் தர்றேன்", 2200);
+              res = await fetch(url, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(basePayload)
+              });
+              data = await res.json();
+            }
+          }
+
+          if (data.error) {
+            if (cfg.backupKey && !activeImg) {
+              showToast("🛡️ Backup AI Brain பதிலளிக்குது...", 2200);
+              rawReply = await askBackupBrain(cfg, systemInstruction, requestContents);
+              trackUsage("backup");
+            } else {
+              throw new Error(data.error.message);
+            }
+          } else {
+            trackUsage(activeImg ? "vision" : "chat");
+            candidate = data.candidates?.[0];
+            rawReply = candidate?.content?.parts?.map(p => p.text || "").join("") || "சாரி சார், இப்போ பதில் வரல. இன்னொரு தடவை கேளுங்க.";
+          }
         }
         const { finalReply, launchActions } = await extractAndRunActions(rawReply, userText);
         const cleanReply = finalReply || "சரி சார், பண்ணிட்டேன்!";
@@ -2791,6 +2871,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
       } catch (err) {
         isThinking = false;
         setFaceState("");
+        if (err && err.name === "AbortError") return;
         const msg = String(err.message || "");
         if (/quota|rate limit|429|billing|exceeded/i.test(msg)) {
           captionEl.textContent = "⚠️ API Quota முடிஞ்சுது சார்! Settings-ல Live Search OFF பண்ணுங்க அல்லது வேற model / API key போடுங்க.";
@@ -2825,6 +2906,16 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
       const outBytes = new Uint8Array(buffer, 44);
       for (let i = 0; i < pcmLen; i++) outBytes[i] = binary.charCodeAt(i);
       return new Blob([buffer], { type: "audio/wav" });
+    }
+
+    function cleanTextForSpeech(text) {
+      let s = String(text || "");
+      // Convert ₹ amounts to spoken words
+      s = s.replace(/₹\s*([\d,]+(?:\.\d+)?)/g, (_, n) => isTamilText(s) ? `${n} ரூபாய்` : `${n} rupees`);
+      // Strip markdown & emojis so Android TTS sounds crisp and natural
+      s = s.replace(/[*_`~#>]+/g, " ");
+      s = s.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, " ");
+      return s.replace(/\s+/g, " ").trim();
     }
 
     function splitIntoSpeechChunks(text, maxLen = 150) {
@@ -2889,7 +2980,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
         } else if (wakeWordEnabled && !isTest && !manualStop) {
           startWakeListener();
         }
-      }, 300);
+      }, 160);
     }
 
     function fireSpeakStart(cfg) {
@@ -2901,7 +2992,8 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
     }
 
     function speakWithDeviceTTS(text, cfg, mySession, isTest) {
-      const chunks = splitIntoSpeechChunks(text);
+      const spokenText = cleanTextForSpeech(text);
+      const chunks = splitIntoSpeechChunks(spokenText);
       if (!chunks.length) { fireSpeakStart(cfg); finishSpeaking(mySession, isTest); return; }
       let targetLang = cfg.lang;
       if (targetLang === "auto") targetLang = isTamilText(text) ? "ta-IN" : "en-GB";
@@ -3035,11 +3127,14 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
     if (SpeechRecognition) {
       recognition = new SpeechRecognition();
       recognition.continuous = false;
-      recognition.interimResults = false;
+      recognition.interimResults = true;
+      recognition.maxAlternatives = 1;
+      let lastInterimText = "";
 
       recognition.onstart = () => {
         isListening = true;
         gotSpeechResult = false;
+        lastInterimText = "";
         btnMic.classList.add("active");
         setFaceState("listening");
         playSciFi("mic-on");
@@ -3047,11 +3142,26 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
       };
 
       recognition.onresult = (e) => {
-        gotSpeechResult = true;
-        followUpActive = true;
-        const transcript = e.results[0][0].transcript;
-        captionEl.textContent = "நீங்கள்: " + transcript;
-        askGemini(transcript);
+        if (gotSpeechResult) return;
+        let finalText = "";
+        let interimText = "";
+        for (let i = 0; i < e.results.length; i++) {
+          const t = (e.results[i][0]?.transcript || "").trim();
+          if (e.results[i].isFinal) finalText += (finalText ? " " : "") + t;
+          else interimText += (interimText ? " " : "") + t;
+        }
+        if (interimText) {
+          lastInterimText = interimText;
+          captionEl.textContent = "🎙️ " + interimText;
+        }
+        if (finalText) {
+          gotSpeechResult = true;
+          followUpActive = true;
+          lastInterimText = "";
+          try { recognition.stop(); } catch (err) {}
+          captionEl.textContent = "நீங்கள்: " + finalText;
+          askGemini(finalText);
+        }
       };
 
       recognition.onerror = (e) => {
@@ -3072,7 +3182,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
             }, 600);
           } else {
             followUpActive = false;
-            if (!isThinking && !isSpeaking && /கேக்குறேன்|Listening|தொடர்ந்து/.test(captionEl.textContent)) {
+            if (!isThinking && !isSpeaking && /கேக்குறேன்|Listening|தொடர்ந்து|🎙️/.test(captionEl.textContent)) {
               captionEl.textContent = wakeWordEnabled
                 ? "👂 'ஜார்விஸ்'னு கூப்பிடுங்க அல்லது மைக் தட்டுங்க சார்."
                 : (micLang === "ta-IN"
@@ -3088,6 +3198,17 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
       recognition.onend = () => {
         isListening = false;
         btnMic.classList.remove("active");
+        if (!gotSpeechResult && lastInterimText && !manualStop && !isThinking && !isSpeaking) {
+          const recovered = lastInterimText.trim();
+          lastInterimText = "";
+          if (recovered.length > 1) {
+            gotSpeechResult = true;
+            followUpActive = true;
+            captionEl.textContent = "நீங்கள்: " + recovered;
+            askGemini(recovered);
+            return;
+          }
+        }
         if (!isThinking && !isSpeaking) setFaceState("");
         if (autoListen && !manualStop && !gotSpeechResult && !isThinking && !isSpeaking) {
           clearAutoRestart();
@@ -3096,7 +3217,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
           }, 600);
         } else if (!gotSpeechResult && !isThinking && !isSpeaking) {
           followUpActive = false;
-          if (/கேக்குறேன்|Listening|தொடர்ந்து/.test(captionEl.textContent)) {
+          if (/கேக்குறேன்|Listening|தொடர்ந்து|🎙️/.test(captionEl.textContent)) {
             captionEl.textContent = wakeWordEnabled
               ? "👂 'ஜார்விஸ்'னு கூப்பிடுங்க அல்லது மைக் தட்டுங்க சார்."
               : (micLang === "ta-IN"
@@ -3145,7 +3266,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
         }
       };
       if (wasWakeActive) {
-        listenStartTimer = setTimeout(launch, 350);
+        listenStartTimer = setTimeout(launch, 260);
       } else {
         launch();
       }
@@ -3819,6 +3940,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
     const btnStopSpeak = document.getElementById("btnStopSpeak");
     if (btnStopSpeak) {
       btnStopSpeak.addEventListener("click", () => {
+        abortActiveRequest();
         stopSpeaking();
         isThinking = false;
         followUpActive = false;
@@ -4583,6 +4705,77 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
       await runSystemDiagnostics();
       return true;
     }
+
+
+    // =========================================================================
+    // v7.1: Zero-API Instant Offline Commands (Time, Date, Battery, Math)
+    //       + Android SpeechSynthesis Keep-Alive Warmup
+    // =========================================================================
+    async function handleInstantOfflineCommand(text) {
+      const q = (text || "").trim();
+      const low = q.toLowerCase();
+
+      // 1. Current Time
+      if (/(இப்போ\s*மணி\s*என்ன|மணி\s*என்ன|டைம்\s*என்ன|what\s+time|current\s+time)/i.test(q) && q.length < 40) {
+        const now = new Date();
+        const tStr = now.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", hour12: true });
+        const msg = micLang === "ta-IN" ? `இப்போ மணி ${tStr} சார்.` : `It's ${tStr} Sir.`;
+        captionEl.textContent = "🕒 " + msg;
+        speak(msg);
+        return true;
+      }
+
+      // 2. Today's Date & Day
+      if (/(இன்னைக்கு\s*தேதி|தேதி\s*என்ன|என்ன\s*கிழமை|today'?s?\s*date|what\s+day\s+is)/i.test(q) && q.length < 40) {
+        const now = new Date();
+        const dStr = now.toLocaleDateString(micLang === "ta-IN" ? "ta-IN" : "en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+        const msg = micLang === "ta-IN" ? `இன்னைக்கு ${dStr} சார்.` : `Today is ${dStr} Sir.`;
+        captionEl.textContent = "📅 " + msg;
+        speak(msg);
+        return true;
+      }
+
+      // 3. Battery Level
+      if (/(பேட்டரி\s*எவ்வளவு|சார்ஜ்\s*எவ்வளவு|battery\s*level|battery\s*percentage)/i.test(q) && q.length < 40) {
+        if (navigator.getBattery) {
+          try {
+            const b = await navigator.getBattery();
+            const pct = Math.round(b.level * 100);
+            const msg = micLang === "ta-IN"
+              ? `பேட்டரி ${pct} சதவீதம் இருக்கு சார்${b.charging ? ", சார்ஜ் ஏறிட்டு இருக்கு" : ""}.`
+              : `Battery is at ${pct}% Sir${b.charging ? " and charging" : ""}.`;
+            captionEl.textContent = "🔋 " + msg;
+            speak(msg);
+            return true;
+          } catch (e) {}
+        }
+      }
+
+      // 4. Safe Instant Math (digits & + - * / only)
+      const normMath = low
+        .replace(/plus|கூட்டல்/g, "+")
+        .replace(/minus|கழித்தல்/g, "-")
+        .replace(/times|multiply|into|x|×|பெருக்கல்/g, "*")
+        .replace(/divided by|divide|÷|வகுத்தல்/g, "/");
+      const m = normMath.match(/^(\d+(?:\.\d+)?)\s*([+\-*/])\s*(\d+(?:\.\d+)?)$/);
+      if (m) {
+        const a = parseFloat(m[1]), op = m[2], b = parseFloat(m[3]);
+        if (op === "/" && b === 0) return false;
+        const ans = op === "+" ? a + b : op === "-" ? a - b : op === "*" ? a * b : +(a / b).toFixed(3);
+        const msg = micLang === "ta-IN" ? `பதில் ${ans} சார்.` : `The answer is ${ans} Sir.`;
+        captionEl.textContent = `🧮 ${a} ${op} ${b} = ${ans}`;
+        speak(msg);
+        return true;
+      }
+      return false;
+    }
+
+    // Android Chrome SpeechSynthesis Keep-Alive (prevents stalled utterances)
+    setInterval(() => {
+      if (isSpeaking && window.speechSynthesis && window.speechSynthesis.paused) {
+        try { window.speechSynthesis.resume(); } catch (e) {}
+      }
+    }, 3000);
 
     // Sync body height with Android visualViewport (prevents clipping behind nav bar & keyboard)
     function syncViewportHeight() {

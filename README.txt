@@ -26,3 +26,10 @@ v7.0 Updates:
 - Tamil Quiz & Riddles Game Mode with Score Tracker
 - Iron Man System Diagnostics Report
 - Optional Local-Only Custom Avatar (privacy-safe localStorage)
+
+
+v7.1 Ultra-Fast Voice Edition:
+- Default Instant Device Voice + cleanTextForSpeech() (strips emojis/markdown, speaks INR naturally) + Android TTS keep-alive
+- Gemini SSE Streaming (streamGenerateContent?alt=sse) + DNS preconnect + trimmed 8-turn context
+- Live Interim STT (real-time voice preview + Android Chrome no-final text recovery + 160ms follow-up handoff)
+- Zero-API Instant Offline Commands (Time, Date, Battery, Math)
