@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#050816" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>My AI Robo v8.0 — Ultimate Jarvis HUD</title>
+  <title>My AI Robo v9.0 — Ultimate Jarvis HUD</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icon-192.png" />
   <style>
@@ -1213,7 +1213,7 @@
   <div class="action-bar" id="actionBar"></div>
 
   <!-- Live Caption -->
-  <div class="caption-box" id="caption">ஹாய் சார்! நான் உங்க ஜார்விஸ் v8.0. Eye Tracking, Touch Emotions, Live Translator, Focus Sounds, Tamil Quiz & System Diagnostics எல்லாம் ரெடியா இருக்கு!</div>
+  <div class="caption-box" id="caption">ஹாய் சார்! நான் உங்க ஜார்விஸ் v9.0. Eye Tracking, Touch Emotions, Live Translator, Focus Sounds, Tamil Quiz & System Diagnostics எல்லாம் ரெடியா இருக்கு!</div>
 
   <!-- Bottom Input Bar -->
   <div class="bottom-bar">
@@ -1545,7 +1545,7 @@
       query, orderBy, limit, serverTimestamp, onSnapshot
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const APP_VERSION = "8.0";
+    const APP_VERSION = "9.0";
     // One-time v7.1 Turbo Voice migration: switch to instant Device Voice for zero-delay replies (reversible in Settings)
     if (!localStorage.getItem("robo_v71_fast_voice")) {
       localStorage.setItem("robo_voice_engine", "device");
@@ -1968,7 +1968,7 @@
     });
 
     function populateDeviceVoices() {
-      allVoices = window.speechSynthesis.getVoices();
+      allVoices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
       const cfg = getSettings();
 
       function fillSelect(selectEl, prefix, savedVal, defaultLabel) {
@@ -1991,7 +1991,7 @@
       fillSelect(taVoiceSelect, "ta", cfg.taVoice, "Auto Tamil Device Voice");
       fillSelect(enVoiceSelect, "en", cfg.enVoice, "Auto UK Male Device Voice");
     }
-    window.speechSynthesis.onvoiceschanged = populateDeviceVoices;
+    if (window.speechSynthesis) window.speechSynthesis.onvoiceschanged = populateDeviceVoices;
     setTimeout(populateDeviceVoices, 400);
 
     pitchInput.addEventListener("input", () => {
@@ -2006,7 +2006,7 @@
     }
 
     function pickBestVoiceForLang(targetLang, savedVoiceName) {
-      if (!allVoices.length) allVoices = window.speechSynthesis.getVoices();
+      if (!allVoices.length && window.speechSynthesis) allVoices = window.speechSynthesis.getVoices();
       if (savedVoiceName) {
         const found = allVoices.find(v => v.name === savedVoiceName);
         if (found) return found;
@@ -2841,7 +2841,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
             try {
               playSciFi("launch");
               if (first.directNav) window.location.href = first.url;
-              else window.open(first.url, "_blank", "noopener,noreferrer");
+              else if (window.AndroidRobo?.openExternalUrl) window.AndroidRobo.openExternalUrl(first.url); else window.open(first.url, "_blank", "noopener,noreferrer");
             } catch (e) {}
           }, 450);
         }
@@ -2954,7 +2954,8 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
       speechSessionId++;
       isSpeaking = false;
       pendingAfterSpeak = null;
-      window.speechSynthesis.cancel();
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+      if (window.AndroidRobo?.stopSpeech) { try { window.AndroidRobo.stopSpeech(); } catch (e) {} }
       if (currentAudio) {
         try {
           currentAudio.pause();
@@ -2999,12 +3000,45 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
       }
     }
 
+    let activeNativeTtsSession = 0;
+    let activeNativeTtsCfg = null;
+    let activeNativeTtsIsTest = false;
+
+    window.__onNativeTtsStart = () => {
+      if (activeNativeTtsSession !== speechSessionId) return;
+      fireSpeakStart(activeNativeTtsCfg);
+      isSpeaking = true;
+      setFaceState("speaking");
+    };
+
+    window.__onNativeTtsDone = () => {
+      if (activeNativeTtsSession !== speechSessionId) return;
+      fireSpeakStart(activeNativeTtsCfg);
+      finishSpeaking(activeNativeTtsSession, activeNativeTtsIsTest);
+    };
+
     function speakWithDeviceTTS(text, cfg, mySession, isTest) {
       const spokenText = cleanTextForSpeech(text);
       const chunks = splitIntoSpeechChunks(spokenText);
       if (!chunks.length) { fireSpeakStart(cfg); finishSpeaking(mySession, isTest); return; }
       let targetLang = cfg.lang;
       if (targetLang === "auto") targetLang = isTamilText(text) ? "ta-IN" : "en-GB";
+
+      // Use Native Android TTS inside APK (Android WebView has no window.speechSynthesis)
+      if (window.AndroidRobo?.speakText) {
+        activeNativeTtsSession = mySession;
+        activeNativeTtsCfg = cfg;
+        activeNativeTtsIsTest = isTest;
+        try {
+          window.AndroidRobo.speakText(spokenText, targetLang, Number(cfg.rate || 1.05), Number(cfg.pitch || 1.0));
+          return;
+        } catch (e) {}
+      }
+      if (!window.speechSynthesis || typeof SpeechSynthesisUtterance === "undefined") {
+        fireSpeakStart(cfg);
+        finishSpeaking(mySession, isTest);
+        return;
+      }
       const savedVoice = targetLang.startsWith("ta") ? cfg.taVoice : cfg.enVoice;
       const voice = pickBestVoiceForLang(targetLang, savedVoice);
 
@@ -3035,7 +3069,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
           if (idx < chunks.length) speakNext();
           else finishSpeaking(mySession, isTest);
         };
-        window.speechSynthesis.speak(utter);
+        window.speechSynthesis?.speak(utter);
       }
       speakNext();
     }
@@ -3243,9 +3277,12 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
     let listenStartTimer = null;
     const hasNativeVoice = () => Boolean(window.AndroidRobo?.startVoiceInput);
 
+    let nativeInterimText = "";
+
     window.__onNativeSpeechStart = () => {
       isListening = true;
       gotSpeechResult = false;
+      nativeInterimText = "";
       btnMic.classList.add("active");
       setFaceState("listening");
       playSciFi("mic-on");
@@ -3254,25 +3291,46 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
 
     window.__onNativeSpeechResult = (text, isFinal) => {
       const clean = (text || "").trim();
-      if (!clean) return;
       if (!isFinal) {
-        captionEl.textContent = "🎙️ " + clean;
+        if (clean) {
+          nativeInterimText = clean;
+          captionEl.textContent = "🎙️ " + clean;
+        }
         return;
       }
       if (gotSpeechResult) return;
-      gotSpeechResult = true;
+      const finalClean = clean || nativeInterimText;
+      nativeInterimText = "";
       isListening = false;
-      followUpActive = true;
       btnMic.classList.remove("active");
       setFaceState("");
-      captionEl.textContent = "நீங்கள்: " + clean;
-      askGemini(clean);
+      if (!finalClean) {
+        followUpActive = false;
+        captionEl.textContent = micLang === "ta-IN"
+          ? "சத்தமே கேக்கல சார், மறுபடியும் மைக் தட்டிப் பேசுங்க."
+          : "Didn't catch that Sir, tap mic and try again.";
+        return;
+      }
+      gotSpeechResult = true;
+      followUpActive = true;
+      captionEl.textContent = "நீங்கள்: " + finalClean;
+      askGemini(finalClean);
     };
 
     window.__onNativeSpeechError = (code) => {
+      const recovered = !gotSpeechResult && !manualStop ? nativeInterimText.trim() : "";
+      nativeInterimText = "";
       isListening = false;
       btnMic.classList.remove("active");
       setFaceState("");
+      if (manualStop) return;
+      if (recovered && code === "no-speech") {
+        gotSpeechResult = true;
+        followUpActive = true;
+        captionEl.textContent = "நீங்கள்: " + recovered;
+        askGemini(recovered);
+        return;
+      }
       if (code === "no-speech") {
         if (autoListen && !manualStop && !isThinking && !isSpeaking) {
           clearAutoRestart();
@@ -4316,7 +4374,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
 
     function shareToWhatsApp(text) {
       const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
-      window.open(url, "_blank", "noopener,noreferrer");
+      if (window.AndroidRobo?.openExternalUrl) window.AndroidRobo.openExternalUrl(url); else window.open(url, "_blank", "noopener,noreferrer");
     }
 
     document.getElementById("exportNotesCsvBtn")?.addEventListener("click", async () => {
@@ -4843,7 +4901,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
     // Android Chrome SpeechSynthesis Keep-Alive (prevents stalled utterances)
     setInterval(() => {
       if (isSpeaking && window.speechSynthesis && window.speechSynthesis.paused) {
-        try { window.speechSynthesis.resume(); } catch (e) {}
+        try { window.speechSynthesis?.resume(); } catch (e) {}
       }
     }, 3000);
 

@@ -14,6 +14,9 @@ import android.provider.Settings
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
+import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
+import java.util.Locale
 import android.webkit.GeolocationPermissions
 import android.webkit.JavascriptInterface
 import android.webkit.PermissionRequest
@@ -34,6 +37,8 @@ class MainActivity : AppCompatActivity() {
     private val appUrl = "https://kali-rajan-06.github.io/my-ai-robo/"
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
     private var speechRecognizer: SpeechRecognizer? = null
+    private var nativeTts: TextToSpeech? = null
+    private var nativeTtsReady = false
 
     private val fileChooserLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -147,6 +152,46 @@ class MainActivity : AppCompatActivity() {
         fun stopVoiceInput() {
             stopNativeRecognition()
         }
+
+        @JavascriptInterface
+        fun speakText(text: String, lang: String, rate: Float, pitch: Float) {
+            runOnUiThread {
+                if (!nativeTtsReady || nativeTts == null || text.isBlank()) {
+                    evalJs("window.__onNativeTtsDone && window.__onNativeTtsDone()")
+                    return@runOnUiThread
+                }
+                try {
+                    val locale = if (lang.startsWith("ta")) Locale("ta", "IN") else Locale("en", "IN")
+                    nativeTts?.language = locale
+                    nativeTts?.setSpeechRate(rate.coerceIn(0.6f, 1.6f))
+                    nativeTts?.setPitch(pitch.coerceIn(0.6f, 1.6f))
+                    val safeText = if (text.length > 3800) text.substring(0, 3800) else text
+                    val res = nativeTts?.speak(safeText, TextToSpeech.QUEUE_FLUSH, null, "robo_tts_${System.currentTimeMillis()}")
+                    if (res != TextToSpeech.SUCCESS) {
+                        evalJs("window.__onNativeTtsDone && window.__onNativeTtsDone()")
+                    }
+                } catch (_: Exception) {
+                    evalJs("window.__onNativeTtsDone && window.__onNativeTtsDone()")
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun stopSpeech() {
+            runOnUiThread {
+                try { nativeTts?.stop() } catch (_: Exception) {}
+            }
+        }
+
+        @JavascriptInterface
+        fun openExternalUrl(url: String) {
+            runOnUiThread {
+                try {
+                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                    startActivity(intent)
+                } catch (_: Exception) {}
+            }
+        }
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -154,6 +199,26 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
 
         requestRuntimePermissions()
+        nativeTts = TextToSpeech(this) { status ->
+            nativeTtsReady = (status == TextToSpeech.SUCCESS)
+            if (nativeTtsReady) {
+                nativeTts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                    override fun onStart(utteranceId: String?) {
+                        evalJs("window.__onNativeTtsStart && window.__onNativeTtsStart()")
+                    }
+                    override fun onDone(utteranceId: String?) {
+                        evalJs("window.__onNativeTtsDone && window.__onNativeTtsDone()")
+                    }
+                    @Deprecated("Deprecated in Java")
+                    override fun onError(utteranceId: String?) {
+                        evalJs("window.__onNativeTtsDone && window.__onNativeTtsDone()")
+                    }
+                    override fun onError(utteranceId: String?, errorCode: Int) {
+                        evalJs("window.__onNativeTtsDone && window.__onNativeTtsDone()")
+                    }
+                })
+            }
+        }
 
         webView = WebView(this)
         setContentView(webView)
@@ -244,6 +309,7 @@ class MainActivity : AppCompatActivity() {
         }
         if (missing.isNotEmpty()) {
             ActivityCompat.requestPermissions(this, missing.toTypedArray(), 101)
+            return
         }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -260,6 +326,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         try { speechRecognizer?.destroy() } catch (_: Exception) {}
+        try { nativeTts?.stop(); nativeTts?.shutdown() } catch (_: Exception) {}
         super.onDestroy()
     }
 
