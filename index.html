@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#050816" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>My AI Robo v7.1.1 — Ultimate Jarvis HUD</title>
+  <title>My AI Robo v8.0 — Ultimate Jarvis HUD</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icon-192.png" />
   <style>
@@ -1213,7 +1213,7 @@
   <div class="action-bar" id="actionBar"></div>
 
   <!-- Live Caption -->
-  <div class="caption-box" id="caption">ஹாய் சார்! நான் உங்க ஜார்விஸ் v7.1.1. Eye Tracking, Touch Emotions, Live Translator, Focus Sounds, Tamil Quiz & System Diagnostics எல்லாம் ரெடியா இருக்கு!</div>
+  <div class="caption-box" id="caption">ஹாய் சார்! நான் உங்க ஜார்விஸ் v8.0. Eye Tracking, Touch Emotions, Live Translator, Focus Sounds, Tamil Quiz & System Diagnostics எல்லாம் ரெடியா இருக்கு!</div>
 
   <!-- Bottom Input Bar -->
   <div class="bottom-bar">
@@ -1521,7 +1521,8 @@
       <div class="field">
         <input type="datetime-local" id="remTime" />
       </div>
-      <button class="btn-primary" id="addRemBtn" style="margin-bottom:14px;">+ ரிமைண்டர் சேர்</button>
+      <button class="btn-primary" id="addRemBtn" style="margin-bottom:8px;">+ ரிமைண்டர் சேர்</button>
+      <button class="btn-secondary" id="testNativeAlarmBtn" type="button" style="display:none;margin-bottom:12px;">🔔 Test Lock-Screen Alarm (5s)</button>
       <div id="remList"></div>
     </div>
   </div>
@@ -1544,7 +1545,7 @@
       query, orderBy, limit, serverTimestamp, onSnapshot
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const APP_VERSION = "7.1.1";
+    const APP_VERSION = "8.0";
     // One-time v7.1 Turbo Voice migration: switch to instant Device Voice for zero-delay replies (reversible in Settings)
     if (!localStorage.getItem("robo_v71_fast_voice")) {
       localStorage.setItem("robo_voice_engine", "device");
@@ -2347,7 +2348,10 @@
       playSciFi("alert");
       const msg = "சார், ஒரு சின்ன ரிமைண்டர்: " + rem.text;
       captionEl.textContent = "⏰ " + msg;
-      speak(msg);
+      // If Native APK is running, AlarmActivity speaks via Native TTS to avoid double voice
+      if (!window.AndroidRobo?.isNativeApp?.()) {
+        speak(msg);
+      }
 
       if ("Notification" in window && Notification.permission === "granted") {
         try {
@@ -2364,6 +2368,10 @@
       if (delay <= 0) {
         triggerReminder(rem);
         return;
+      }
+      // Sync to Native Android AlarmManager for Lock-Screen Wake-Up Voice Alarm
+      if (window.AndroidRobo?.scheduleReminder) {
+        try { window.AndroidRobo.scheduleReminder(String(rem.id), Number(targetMs), String(rem.text || ""), String(micLang || "ta-IN")); } catch (e) {}
       }
       const MAX_DELAY = 2147483000;
       const timerId = setTimeout(() => {
@@ -2399,7 +2407,7 @@
         const delBtn = document.createElement("button");
         delBtn.className = "del-btn";
         delBtn.textContent = "நீக்கு";
-        delBtn.onclick = async () => { await deleteDoc(doc(db, "reminders", r.id)); };
+        delBtn.onclick = async () => { try { window.AndroidRobo?.cancelReminder?.(String(r.id)); } catch (e) {} await deleteDoc(doc(db, "reminders", r.id)); };
         div.appendChild(info);
         div.appendChild(delBtn);
         list.appendChild(div);
@@ -2498,7 +2506,7 @@
         startRealtimeReminders();
 
         dbDot.classList.remove("offline");
-        statusText.textContent = "Cloud DB • v" + APP_VERSION;
+        statusText.textContent = "Cloud DB • v" + APP_VERSION + (window.AndroidRobo?.isNativeApp?.() ? " 📱" : "");
       } catch (e) {
         dbDot.classList.add("offline");
         statusText.textContent = "DB பிழை";
@@ -3233,7 +3241,68 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
     }
 
     let listenStartTimer = null;
+    const hasNativeVoice = () => Boolean(window.AndroidRobo?.startVoiceInput);
+
+    window.__onNativeSpeechStart = () => {
+      isListening = true;
+      gotSpeechResult = false;
+      btnMic.classList.add("active");
+      setFaceState("listening");
+      playSciFi("mic-on");
+      captionEl.textContent = micLang === "ta-IN" ? "கேக்குறேன் சார்... சொல்லுங்க" : "Listening Sir...";
+    };
+
+    window.__onNativeSpeechResult = (text, isFinal) => {
+      const clean = (text || "").trim();
+      if (!clean) return;
+      if (!isFinal) {
+        captionEl.textContent = "🎙️ " + clean;
+        return;
+      }
+      if (gotSpeechResult) return;
+      gotSpeechResult = true;
+      isListening = false;
+      followUpActive = true;
+      btnMic.classList.remove("active");
+      setFaceState("");
+      captionEl.textContent = "நீங்கள்: " + clean;
+      askGemini(clean);
+    };
+
+    window.__onNativeSpeechError = (code) => {
+      isListening = false;
+      btnMic.classList.remove("active");
+      setFaceState("");
+      if (code === "no-speech") {
+        if (autoListen && !manualStop && !isThinking && !isSpeaking) {
+          clearAutoRestart();
+          autoRestartTimer = setTimeout(() => {
+            if (autoListen && !manualStop && !isListening && !isThinking && !isSpeaking) startListening(true);
+          }, 600);
+        } else {
+          followUpActive = false;
+          if (/கேக்குறேன்|Listening|தொடர்ந்து|🎙️/.test(captionEl.textContent)) {
+            captionEl.textContent = micLang === "ta-IN"
+              ? "சத்தமே கேக்கல சார், மறுபடியும் மைக் தட்டிப் பேசுங்க."
+              : "Didn't catch that Sir, tap mic and try again.";
+          }
+        }
+        return;
+      }
+      captionEl.textContent = "மைக் பிழை: " + code;
+    };
+
     function startListening(isFollowUp = false) {
+      if (hasNativeVoice()) {
+        unlockAudio();
+        clearAutoRestart();
+        stopSpeaking();
+        manualStop = false;
+        const cfg = getSettings();
+        const useLang = cfg.lang === "auto" ? micLang : cfg.lang;
+        try { window.AndroidRobo.startVoiceInput(useLang); } catch (e) {}
+        return;
+      }
       if (!recognition) {
         captionEl.textContent = "இந்த பிரவுசர்ல Voice input இல்ல சார்.";
         return;
@@ -3273,7 +3342,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
     }
 
     function toggleListening() {
-      if (!recognition) {
+      if (!recognition && !hasNativeVoice()) {
         captionEl.textContent = "இந்த பிரவுசர்ல Voice input இல்ல சார்.";
         return;
       }
@@ -3281,7 +3350,8 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
         manualStop = true;
         followUpActive = false;
         clearAutoRestart();
-        try { recognition.stop(); } catch (e) {}
+        if (hasNativeVoice()) { try { window.AndroidRobo.stopVoiceInput(); } catch (e) {} }
+        else { try { recognition.stop(); } catch (e) {} }
         isListening = false;
         btnMic.classList.remove("active");
         setFaceState("");
@@ -4776,6 +4846,24 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
         try { window.speechSynthesis.resume(); } catch (e) {}
       }
     }, 3000);
+
+
+    // =========================================================================
+    // v8.0: Native Android APK Bridge Initialization
+    // =========================================================================
+    const testNativeAlarmBtn = document.getElementById("testNativeAlarmBtn");
+    if (testNativeAlarmBtn && window.AndroidRobo?.isNativeApp?.()) {
+      testNativeAlarmBtn.style.display = "block";
+      testNativeAlarmBtn.addEventListener("click", () => {
+        const target = Date.now() + 5000;
+        try {
+          window.AndroidRobo.scheduleReminder("test_alarm_5s", target, "ஜார்விஸ் டெஸ்ட் ரிமைண்டர் வெற்றி சார்!", micLang || "ta-IN");
+          showToast("🔔 5 வினாடியில் Lock-Screen Alarm அடிக்கும்! இப்போ Screen Lock பண்ணிப் பாருங்க!", 4000);
+        } catch (e) {
+          showToast("Alarm test error", 2000);
+        }
+      });
+    }
 
     // Sync body height with Android visualViewport (prevents clipping behind nav bar & keyboard)
     function syncViewportHeight() {
