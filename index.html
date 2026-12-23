@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#050816" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>My AI Robo v9.0 — Ultimate Jarvis HUD</title>
+  <title>My AI Robo v10.0 — Ultimate Jarvis HUD</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icon-192.png" />
   <style>
@@ -1213,7 +1213,7 @@
   <div class="action-bar" id="actionBar"></div>
 
   <!-- Live Caption -->
-  <div class="caption-box" id="caption">ஹாய் சார்! நான் உங்க ஜார்விஸ் v9.0. Eye Tracking, Touch Emotions, Live Translator, Focus Sounds, Tamil Quiz & System Diagnostics எல்லாம் ரெடியா இருக்கு!</div>
+  <div class="caption-box" id="caption">ஹாய் சார்! நான் உங்க ஜார்விஸ் v10.0. Eye Tracking, Touch Emotions, Live Translator, Focus Sounds, Tamil Quiz & System Diagnostics எல்லாம் ரெடியா இருக்கு!</div>
 
   <!-- Bottom Input Bar -->
   <div class="bottom-bar">
@@ -1545,7 +1545,7 @@
       query, orderBy, limit, serverTimestamp, onSnapshot
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const APP_VERSION = "9.0";
+    const APP_VERSION = "10.0";
     // One-time v7.1 Turbo Voice migration: switch to instant Device Voice for zero-delay replies (reversible in Settings)
     if (!localStorage.getItem("robo_v71_fast_voice")) {
       localStorage.setItem("robo_voice_engine", "device");
@@ -3347,7 +3347,15 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
         }
         return;
       }
-      captionEl.textContent = "மைக் பிழை: " + code;
+      const micErrMap = {
+        "not-allowed": "மைக் அனுமதி (Permission) குடுங்க சார்.",
+        "network": "இன்டர்நெட் செக் பண்ணுங்க சார்.",
+        "busy": "மைக் பிஸியா இருக்கு சார், ஒரு நொடி கழிச்சு தட்டுங்க.",
+        "server-disconnected": "வாய்ஸ் சர்வர் கட் ஆகிடுச்சு சார், மறுபடியும் தட்டுங்க.",
+        "audio-capture": "மைக் ஆடியோ கிடைக்கல சார்.",
+        "unavailable": "இந்த போன்ல Google Voice Service ஆஃப்ல இருக்கு சார்."
+      };
+      captionEl.textContent = micErrMap[code] || ("மைக் பிழை: " + code);
     };
 
     function startListening(isFollowUp = false) {

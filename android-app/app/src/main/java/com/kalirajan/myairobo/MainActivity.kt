@@ -39,6 +39,8 @@ class MainActivity : AppCompatActivity() {
     private var speechRecognizer: SpeechRecognizer? = null
     private var nativeTts: TextToSpeech? = null
     private var nativeTtsReady = false
+    private var activeVoiceLang: String = "ta-IN"
+    private var fallbackTriedForTurn: Boolean = false
 
     private val fileChooserLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -58,6 +60,39 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private val speechActivityLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK && result.data != null) {
+            val matches = result.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
+            val text = matches?.firstOrNull()?.trim() ?: ""
+            if (text.isNotEmpty()) {
+                evalJs("window.__onNativeSpeechResult && window.__onNativeSpeechResult(${JSONObject.quote(text)}, true)")
+            } else {
+                evalJs("window.__onNativeSpeechError && window.__onNativeSpeechError('no-speech')")
+            }
+        } else {
+            evalJs("window.__onNativeSpeechError && window.__onNativeSpeechError('no-speech')")
+        }
+    }
+
+    private fun launchSystemVoicePopup(lang: String) {
+        runOnUiThread {
+            try {
+                val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                    putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                    putExtra(RecognizerIntent.EXTRA_LANGUAGE, if (lang.isNotBlank()) lang else "ta-IN")
+                    putExtra(RecognizerIntent.EXTRA_PROMPT, if (lang.startsWith("ta")) "பேசுங்க சார்..." else "Speak now Sir...")
+                    putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
+                    putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, packageName)
+                }
+                speechActivityLauncher.launch(intent)
+            } catch (_: Exception) {
+                evalJs("window.__onNativeSpeechError && window.__onNativeSpeechError('unavailable')")
+            }
+        }
+    }
+
     private fun evalJs(call: String) {
         runOnUiThread {
             if (this::webView.isInitialized) {
@@ -68,8 +103,17 @@ class MainActivity : AppCompatActivity() {
 
     private fun startNativeRecognition(lang: String) {
         runOnUiThread {
+            activeVoiceLang = if (lang.isNotBlank()) lang else "ta-IN"
+            fallbackTriedForTurn = false
+
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.RECORD_AUDIO), 101)
+                evalJs("window.__onNativeSpeechError && window.__onNativeSpeechError('not-allowed')")
+                return@runOnUiThread
+            }
+
             if (!SpeechRecognizer.isRecognitionAvailable(this)) {
-                evalJs("window.__onNativeSpeechError && window.__onNativeSpeechError('unavailable')")
+                launchSystemVoicePopup(activeVoiceLang)
                 return@runOnUiThread
             }
             try {
@@ -84,10 +128,27 @@ class MainActivity : AppCompatActivity() {
                         override fun onBufferReceived(buffer: ByteArray?) {}
                         override fun onEndOfSpeech() {}
                         override fun onError(error: Int) {
+                            // error 11 = ERROR_SERVER_DISCONNECTED (common on Android 12+ background SpeechRecognizer)
+                            val shouldFallback = !fallbackTriedForTurn && error in listOf(
+                                11, // ERROR_SERVER_DISCONNECTED
+                                SpeechRecognizer.ERROR_SERVER,
+                                SpeechRecognizer.ERROR_RECOGNIZER_BUSY,
+                                SpeechRecognizer.ERROR_CLIENT
+                            )
+                            if (shouldFallback) {
+                                fallbackTriedForTurn = true
+                                try { speechRecognizer?.destroy() } catch (_: Exception) {}
+                                speechRecognizer = null
+                                launchSystemVoicePopup(activeVoiceLang)
+                                return
+                            }
                             val code = when (error) {
                                 SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> "no-speech"
                                 SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> "not-allowed"
                                 SpeechRecognizer.ERROR_AUDIO -> "audio-capture"
+                                SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> "network"
+                                SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> "busy"
+                                11 -> "server-disconnected"
                                 else -> "error-$error"
                             }
                             evalJs("window.__onNativeSpeechError && window.__onNativeSpeechError(${JSONObject.quote(code)})")
@@ -109,13 +170,16 @@ class MainActivity : AppCompatActivity() {
                 }
                 val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
                     putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                    putExtra(RecognizerIntent.EXTRA_LANGUAGE, if (lang.isNotBlank()) lang else "ta-IN")
+                    putExtra(RecognizerIntent.EXTRA_LANGUAGE, activeVoiceLang)
+                    putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, activeVoiceLang)
+                    putExtra(RecognizerIntent.EXTRA_ONLY_RETURN_LANGUAGE_PREFERENCE, false)
                     putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
                     putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
+                    putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, packageName)
                 }
                 speechRecognizer?.startListening(intent)
-            } catch (e: Exception) {
-                evalJs("window.__onNativeSpeechError && window.__onNativeSpeechError('start-failed')")
+            } catch (_: Exception) {
+                launchSystemVoicePopup(activeVoiceLang)
             }
         }
     }
