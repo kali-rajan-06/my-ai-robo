@@ -22,6 +22,11 @@
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />
         </intent>
+        <intent>
+            <action android:name="android.media.action.MEDIA_PLAY_FROM_SEARCH" />
+        </intent>
+        <package android:name="com.google.android.youtube" />
+        <package android:name="com.google.android.apps.youtube.music" />
     </queries>
 
     <application
@@ -61,5 +66,15 @@
                 <action android:name="com.kalirajan.myairobo.ACTION_VOICE_REMINDER" />
             </intent-filter>
         </receiver>
+
+        <service
+            android:name=".RoboNotificationService"
+            android:exported="true"
+            android:label="My AI Robo Notification Reader"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
     </application>
 </manifest>

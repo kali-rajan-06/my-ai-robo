@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#050816" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>My AI Robo v11.0 — Ultimate Jarvis HUD</title>
+  <title>My AI Robo v14.0 — Ultimate Jarvis HUD</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icon-192.png" />
   <style>
@@ -1209,9 +1209,224 @@
     .v11-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
     .v11-row > * { flex: 1; min-width: 110px; }
 
+  
+    /* v12.0: Smooth Eye Tracking + Full-Screen Big Robot Mode (Portrait & Landscape) */
+    .eyes { transition: transform 0.14s ease-out; will-change: transform; }
+    .fs-controls {
+      position: fixed;
+      top: max(12px, env(safe-area-inset-top, 12px));
+      right: 14px;
+      z-index: 95;
+      display: none;
+      gap: 8px;
+      align-items: center;
+    }
+    body.robot-fullscreen .fs-controls { display: flex; }
+    .fs-chip {
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      background: rgba(5, 11, 20, 0.62);
+      color: var(--accent, #00f0ff);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+    }
+    .fs-chip:active { transform: scale(0.93); }
+    .fs-chip.active { background: rgba(0, 240, 255, 0.25); border-color: var(--accent, #00f0ff); }
+
+    body.robot-fullscreen .top-bar,
+    body.robot-fullscreen .bottom-bar,
+    body.robot-fullscreen #usageMeter,
+    body.robot-fullscreen .status-label,
+    body.robot-fullscreen .hud-label {
+      display: none !important;
+    }
+    body.robot-fullscreen .face-container {
+      flex: 1 1 auto;
+      width: 100vw;
+      height: 100vh;
+      justify-content: center;
+      align-items: center;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+    body.robot-fullscreen .hud-rings {
+      width: min(86vw, 430px) !important;
+      height: min(86vw, 430px) !important;
+    }
+    body.robot-fullscreen .hud-core {
+      width: 82% !important;
+      height: 82% !important;
+    }
+    body.robot-fullscreen .eyes {
+      gap: 44px !important;
+    }
+    body.robot-fullscreen .eye {
+      width: 82px !important;
+      height: 104px !important;
+      border-radius: 44% 44% 48% 48% !important;
+      box-shadow: 0 0 38px var(--accent, #00f0ff), inset 0 0 18px rgba(255,255,255,0.45) !important;
+    }
+    body.robot-fullscreen .mouth {
+      margin-top: 34px !important;
+      transform: scale(1.45);
+    }
+    body.robot-fullscreen .desk-hud-strip {
+      position: fixed;
+      top: max(12px, env(safe-area-inset-top, 12px));
+      left: 14px;
+      margin: 0 !important;
+      opacity: 0.72;
+      z-index: 90;
+    }
+    body.robot-fullscreen .caption-box {
+      position: fixed;
+      bottom: max(18px, env(safe-area-inset-bottom, 18px));
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(92vw, 620px);
+      background: rgba(5, 11, 20, 0.58);
+      border-color: rgba(0, 240, 255, 0.25);
+      backdrop-filter: blur(8px);
+      z-index: 90;
+      max-height: 22vh;
+      overflow-y: auto;
+    }
+
+    /* Landscape Full-Screen: Giant Tabletop Robot Eyes (Vector / Emo style) */
+    @media (orientation: landscape) {
+      body.robot-fullscreen .hud-rings {
+        width: 96vw !important;
+        height: 88vh !important;
+      }
+      body.robot-fullscreen .hud-ring {
+        display: none !important;
+      }
+      body.robot-fullscreen .hud-core {
+        width: 100% !important;
+        height: 100% !important;
+        border: none !important;
+        background: radial-gradient(circle at center, rgba(0, 240, 255, 0.08), transparent 72%) !important;
+        box-shadow: none !important;
+      }
+      body.robot-fullscreen .eyes {
+        gap: min(16vw, 170px) !important;
+      }
+      body.robot-fullscreen .eye {
+        width: min(24vw, 220px) !important;
+        height: min(44vh, 210px) !important;
+        border-radius: 36% 36% 42% 42% !important;
+        box-shadow: 0 0 55px var(--accent, #00f0ff), inset 0 0 28px rgba(255,255,255,0.5) !important;
+      }
+      body.robot-fullscreen .mouth {
+        margin-top: min(7vh, 42px) !important;
+        transform: scale(2.0);
+      }
+      body.robot-fullscreen .caption-box {
+        bottom: 10px;
+        padding: 8px 14px;
+        font-size: 0.9rem;
+        max-height: 20vh;
+      }
+    }
+
+  
+    /* v14.0: 2-Phone Intercom Banner, Remote Control Grid & AI Art */
+    .amma-reply-banner {
+      position: fixed;
+      left: 50%;
+      bottom: max(92px, env(safe-area-inset-bottom, 92px));
+      transform: translateX(-50%);
+      width: min(92vw, 440px);
+      background: linear-gradient(135deg, rgba(0, 42, 66, 0.96), rgba(5, 18, 34, 0.96));
+      border: 2px solid var(--accent, #00f0ff);
+      border-radius: 18px;
+      padding: 14px;
+      z-index: 120;
+      box-shadow: 0 0 28px rgba(0, 240, 255, 0.35);
+      display: none;
+      text-align: center;
+    }
+    .amma-reply-banner.show { display: block; }
+    .amma-reply-msg { font-size: 0.98rem; font-weight: 700; color: #fff; margin-bottom: 10px; line-height: 1.4; }
+    .amma-big-btn {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: none;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(16, 185, 129, 0.4);
+    }
+    .amma-big-btn.recording {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      animation: pulseRec 1s infinite;
+    }
+    @keyframes pulseRec {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+    .remote-status-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      background: rgba(0, 240, 255, 0.08);
+      border: 1px solid rgba(0, 240, 255, 0.28);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      margin-bottom: 10px;
+    }
+    .remote-btn-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+      margin-top: 8px;
+    }
+    .remote-mini-btn {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.14);
+      color: #eaf6ff;
+      border-radius: 10px;
+      padding: 9px 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .remote-mini-btn:active { transform: scale(0.94); border-color: var(--accent, #00f0ff); }
+    @media (orientation: landscape) {
+      .amma-reply-banner { bottom: 12px; padding: 10px 14px; width: min(82vw, 440px); }
+      .amma-big-btn { padding: 10px 14px; font-size: 0.96rem; }
+    }
+    .ai-art-img {
+      width: 100%;
+      max-height: 290px;
+      object-fit: contain;
+      border-radius: 12px;
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      margin-top: 10px;
+      background: rgba(0,0,0,0.3);
+    }
+
   </style>
 </head>
 <body data-theme="mark85-cyan">
+  <div class="fs-controls" id="fsControls">
+    <button class="fs-chip" id="fsEyeBtn" type="button" title="Eye Tracking">👁️</button>
+    <button class="fs-chip" id="fsMicBtn" type="button" title="Talk">🎤</button>
+    <button class="fs-chip" id="fsExitBtn" type="button" title="Exit Full Screen">✕ Exit</button>
+  </div>
+  <div class="amma-reply-banner" id="ammaReplyBanner">
+    <div class="amma-reply-msg" id="ammaReplyMsg">📡 புதிய குரல் மெசேஜ்!</div>
+    <div style="display:flex;gap:8px;margin-bottom:8px;">
+      <button class="btn-secondary" id="btnReplayIncoming" type="button" style="flex:1;padding:8px;">🔊 மறுபடி கேள்</button>
+      <button class="btn-secondary" id="btnCloseAmmaBanner" type="button" style="padding:8px 14px;">✕</button>
+    </div>
+    <button class="amma-big-btn" id="btnAmmaVoiceReply" type="button">🎙️ பதில் சொல்ல தட்டுங்க</button>
+  </div>
 
   <!-- Iron Man HUD Corner Frame -->
   <div class="hud-corners">
@@ -1307,7 +1522,7 @@
   <div class="action-bar" id="actionBar"></div>
 
   <!-- Live Caption -->
-  <div class="caption-box" id="caption">ஹாய் சார்! நான் உங்க ஜார்விஸ் v11.0. Eye Tracking, Touch Emotions, Live Translator, Focus Sounds, Tamil Quiz & System Diagnostics எல்லாம் ரெடியா இருக்கு!</div>
+  <div class="caption-box" id="caption">ஹாய் சார்! நான் உங்க ஜார்விஸ் v14.0. Eye Tracking, Touch Emotions, Live Translator, Focus Sounds, Tamil Quiz & System Diagnostics எல்லாம் ரெடியா இருக்கு!</div>
 
   <!-- Bottom Input Bar -->
   <div class="bottom-bar">
@@ -1456,6 +1671,28 @@
           <option value="ta-IN">பேச்சுத் தமிழ் மட்டும் (Spoken Tamil Only)</option>
           <option value="en-GB">English (UK - Jarvis Style)</option>
         </select>
+      </div>
+      <div class="field">
+        <label>மைக் காத்திருப்பு நேரம் (Mic Pause Time)</label>
+        <select id="micPauseSelect">
+          <option value="1200">⚡ வேகம் (Fast — 1.2s)</option>
+          <option value="2200" selected>👍 சாதாரணம் (Normal — 2.2s, பரிந்துரை)</option>
+          <option value="3500">🐢 நீண்ட வாக்கியம் (Long — 3.5s)</option>
+        </select>
+      </div>
+      <div class="section-box">
+        <div class="section-title">📡 2-PHONE REMOTE &amp; INTERCOM</div>
+        <div class="field">
+          <label>இந்த போன் வகை (Device Role)</label>
+          <select id="deviceRoleSelect">
+            <option value="main">📱 Main Phone (Controller — உங்க போன்)</option>
+            <option value="desk">🤖 Home Desk Robot (வீட்டு 5G போன்)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Family Secret PIN (ரெண்டு போன்லயும் ஒரே PIN)</label>
+          <input type="text" id="remotePinInput" maxlength="6" placeholder="1234" value="1234" />
+        </div>
       </div>
 
       <!-- Backup AI Brain (Groq / OpenRouter Fallback) -->
@@ -1684,11 +1921,37 @@
         <button class="app-tile" onclick="triggerDockBtn('btnTranslator')">
           <span class="tile-ico">🌐</span><span class="tile-lbl">மொழிமாற்றி</span><span class="tile-sub">TA ↔ EN</span>
         </button>
-        <button class="app-tile" onclick="triggerDockBtn('btnDeskMode')">
-          <span class="tile-ico">🖥️</span><span class="tile-lbl">டெஸ்க் மோட்</span><span class="tile-sub">Always-On</span>
+        <button class="app-tile" id="tileFullRobot" onclick="toggleRobotFullscreenFromMenu()">
+          <span class="tile-ico">🤖</span><span class="tile-lbl">Full Robot</span><span class="tile-sub">Big Eyes P/L</span>
         </button>
         <button class="app-tile" onclick="triggerDockBtn('btnContacts')">
           <span class="tile-ico">📞</span><span class="tile-lbl">காண்டாக்ட்</span><span class="tile-sub">Quick Call</span>
+        </button>
+      </div>
+
+      <div class="apps-section-title">📡 v14.0 Intercom, Mood &amp; AI Art</div>
+      <div class="apps-grid">
+        <button class="app-tile" onclick="openAppTool('remoteModal')">
+          <span class="tile-ico">📡</span><span class="tile-lbl">Remote/அம்மா</span><span class="tile-sub">2-Phone Speak</span>
+        </button>
+        <button class="app-tile" id="tileAutoMood" onclick="toggleAutoMoodFromMenu()">
+          <span class="tile-ico">🤖</span><span class="tile-lbl">Robot Mood</span><span class="tile-sub">உயிரோட்டம்</span>
+        </button>
+        <button class="app-tile" onclick="openAppTool('aiArtModal')">
+          <span class="tile-ico">🎨</span><span class="tile-lbl">AI ஓவியம்</span><span class="tile-sub">படம் வரை</span>
+        </button>
+      </div>
+
+      <div class="apps-section-title">🤖 v13.0 Android Robot கண்ட்ரோல்</div>
+      <div class="apps-grid">
+        <button class="app-tile" id="tileGestureWake" onclick="toggleGestureWakeFromMenu()">
+          <span class="tile-ico">👋</span><span class="tile-lbl">Wave / Shake</span><span class="tile-sub">கை அசை மைக்</span>
+        </button>
+        <button class="app-tile" id="tileNotifRead" onclick="toggleNotifReaderFromMenu()">
+          <span class="tile-ico">🔔</span><span class="tile-lbl">Notif Reader</span><span class="tile-sub">WA / SMS வாசி</span>
+        </button>
+        <button class="app-tile" id="tileTorchQuick" onclick="toggleTorchQuickFromMenu()">
+          <span class="tile-ico">🔦</span><span class="tile-lbl">Torch லைட்</span><span class="tile-sub">ON / OFF</span>
         </button>
       </div>
 
@@ -1813,14 +2076,93 @@
     </div>
   </div>
 
+
+  <!-- v14.0: 2-Phone Full Remote Control & Amma Walkie-Talkie Intercom Modal -->
+  <div class="modal" id="remoteModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>📡 2-Phone Remote &amp; அம்மா Intercom</h3>
+        <button class="icon-btn" onclick="closeModal('remoteModal')">✕</button>
+      </div>
+
+      <div class="remote-status-bar">
+        <span id="myRoleBadge">Role: 📱 Main</span>
+        <span id="deskLiveStatus">⚪ வீட்டு Robot செக்...</span>
+      </div>
+
+      <div class="v11-row" style="margin-top:0;margin-bottom:8px;">
+        <select id="quickRoleSwitch">
+          <option value="main">📱 Main Phone (Controller)</option>
+          <option value="desk">🤖 Home Desk Robot</option>
+        </select>
+        <input type="text" id="quickPinInput" maxlength="6" placeholder="PIN: 1234" style="max-width:95px;text-align:center;" />
+      </div>
+
+      <div class="apps-section-title" style="margin-top:6px;">🎙️ சொந்தக் குரல் Walkie-Talkie (அம்மா கிட்ட பேச)</div>
+      <button class="amma-big-btn" id="btnWalkieRecord" type="button">🎙️ தட்டிப் பேசு (சொந்தக் குரல் அனுப்பு)</button>
+      <small id="walkieStatus" style="display:block;opacity:0.75;margin:5px 0 8px;text-align:center;">15 நொடி வரை ரெக்கார்ட் பண்ணி வீட்டு போன்ல சத்தமா ப்ளே பண்ணலாம்.</small>
+
+      <div class="field" style="display:flex;gap:6px;">
+        <input type="text" id="remoteSpeakText" placeholder="உதா: அம்மா நான் 7 மணிக்கு வர்றேன்" style="flex:1;" />
+        <button class="btn-primary" id="btnRemoteSpeak" type="button" style="width:auto;padding:0 14px;">🔊 பேசு</button>
+      </div>
+
+      <div id="mainControllerDeck">
+        <div class="apps-section-title">🎵 வீட்டு போன்ல பாட்டு போடு (Remote YouTube)</div>
+        <div class="field" style="display:flex;gap:6px;">
+          <input type="text" id="remoteSongInput" placeholder="உதா: சுப்ரபாதம் / இளையராஜா" style="flex:1;" />
+          <button class="btn-primary" id="btnRemotePlaySong" type="button" style="width:auto;padding:0 14px;">▶️ Play</button>
+        </div>
+
+        <div class="apps-section-title">🎛️ Full Remote Control (வீட்டு 5G போன்)</div>
+        <div class="remote-btn-grid">
+          <button class="remote-mini-btn" onclick="sendRemoteCmd('media','pause')">⏸️ Pause</button>
+          <button class="remote-mini-btn" onclick="sendRemoteCmd('media','play')">▶️ Resume</button>
+          <button class="remote-mini-btn" onclick="sendRemoteCmd('media','next')">⏭️ Next</button>
+          <button class="remote-mini-btn" onclick="sendRemoteCmd('volume','up')">🔊 Vol +</button>
+          <button class="remote-mini-btn" onclick="sendRemoteCmd('volume','down')">🔉 Vol -</button>
+          <button class="remote-mini-btn" onclick="sendRemoteCmd('volume','mute')">🔇 Mute</button>
+          <button class="remote-mini-btn" onclick="sendRemoteCmd('torch','on')">🔦 Torch ON</button>
+          <button class="remote-mini-btn" onclick="sendRemoteCmd('torch','off')">🔦 Torch OFF</button>
+          <button class="remote-mini-btn" onclick="sendRemoteCmd('chime','ring')">🔔 Call Bell</button>
+          <button class="remote-mini-btn" onclick="sendRemoteCmd('fullscreen','on')">🤖 Full ON</button>
+          <button class="remote-mini-btn" onclick="sendRemoteCmd('fullscreen','off')">📱 Full OFF</button>
+          <button class="remote-mini-btn" onclick="sendRemoteCmd('eye_track','toggle')">👁️ Eye Track</button>
+          <button class="remote-mini-btn" onclick="sendRemoteCmd('brightness','0.2')">🌙 Dim</button>
+          <button class="remote-mini-btn" onclick="sendRemoteCmd('brightness','0.9')">☀️ Bright</button>
+          <button class="remote-mini-btn" onclick="sendRemoteCmd('emotion','love')">😍 Mood</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- v14.0: Voice AI Art / Sketch Generator Modal -->
+  <div class="modal" id="aiArtModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>🎨 குரல் வழி AI ஓவியம்</h3>
+        <button class="icon-btn" onclick="closeModal('aiArtModal')">✕</button>
+      </div>
+      <div class="field">
+        <input type="text" id="aiArtPromptInput" placeholder="உதா: சூரிய உதயம் கடற்கரை கோவில் ஓவியம்" />
+      </div>
+      <button class="btn-primary" id="btnGenAiArt" type="button">✨ படம் உருவாக்கு</button>
+      <div id="aiArtStatus" style="margin-top:8px;font-size:0.82rem;opacity:0.85;"></div>
+      <img id="aiArtImg" class="ai-art-img" alt="AI Generated Art" style="display:none;" />
+      <div id="aiArtActions" class="v11-row" style="display:none;">
+        <button class="btn-primary" id="btnDownloadAiArt" type="button">⬇️ படம் டவுன்லோட்</button>
+      </div>
+    </div>
+  </div>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
-      getFirestore, collection, addDoc, getDocs, deleteDoc, doc,
+      getFirestore, collection, addDoc, getDocs, deleteDoc, doc, setDoc,
       query, orderBy, limit, serverTimestamp, onSnapshot
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const APP_VERSION = "11.0";
+    const APP_VERSION = "14.0";
     // One-time v7.1 Turbo Voice migration: switch to instant Device Voice for zero-delay replies (reversible in Settings)
     if (!localStorage.getItem("robo_v71_fast_voice")) {
       localStorage.setItem("robo_voice_engine", "device");
@@ -2227,19 +2569,26 @@
     }
     voiceEngineSelect.addEventListener("change", syncVoiceEngineUI);
 
+    if (!localStorage.getItem("robo_v12_bilingual_init")) {
+      micLang = "auto";
+      localStorage.setItem("robo_mic_lang", "auto");
+      localStorage.setItem("robo_v12_bilingual_init", "1");
+    }
     function updateQuickLangUI() {
-      btnQuickLang.textContent = micLang === "ta-IN" ? "🎤 தமிழ்" : "🎤 EN";
+      btnQuickLang.textContent = micLang === "auto" ? "🌐 Auto" : micLang === "ta-IN" ? "🎤 தமிழ்" : "🎤 EN";
     }
     updateQuickLangUI();
 
     btnQuickLang.addEventListener("click", () => {
-      micLang = micLang === "ta-IN" ? "en-GB" : "ta-IN";
+      micLang = micLang === "auto" ? "ta-IN" : micLang === "ta-IN" ? "en-GB" : "auto";
       localStorage.setItem("robo_mic_lang", micLang);
       updateQuickLangUI();
       playSciFi("theme");
-      captionEl.textContent = micLang === "ta-IN"
-        ? "மைக் மொழி: தமிழ் (இங்கிலீஷ்ல கேட்டாலும் தானா பதில் சொல்லுவேன்!)"
-        : "Mic Language: English (UK Jarvis Mode)";
+      captionEl.textContent = micLang === "auto"
+        ? "🌐 Auto Bilingual: தமிழ் + English ரெண்டுலயும் பேசுங்க — தானா புரிஞ்சு பதில் சொல்லுவேன்!"
+        : micLang === "ta-IN"
+          ? "🎤 மைக் மொழி: தமிழ் மட்டும்"
+          : "🎤 Mic Language: English (UK Jarvis Mode)";
     });
 
     function populateDeviceVoices() {
@@ -2450,7 +2799,7 @@
         askGemini(promptText, { data: base64, mimeType });
       } else {
         setPendingImage(base64, mimeType);
-        const defaultPrompt = micLang === "ta-IN"
+        const defaultPrompt = micLang !== "en-GB"
           ? "இந்த போட்டோவுல என்ன இருக்குனு சுருக்கமா பேச்சு வழக்கு தமிழ்ல சொல்லுங்க."
           : "Briefly describe what you see in this image.";
         askGemini(defaultPrompt, { data: base64, mimeType });
@@ -2660,7 +3009,7 @@
       }
       // Sync to Native Android AlarmManager for Lock-Screen Wake-Up Voice Alarm
       if (window.AndroidRobo?.scheduleReminder) {
-        try { window.AndroidRobo.scheduleReminder(String(rem.id), Number(targetMs), String(rem.text || ""), String(micLang || "ta-IN")); } catch (e) {}
+        try { window.AndroidRobo.scheduleReminder(String(rem.id), Number(targetMs), String(rem.text || ""), String(micLang === "auto" ? "ta-IN" : ((micLang === "auto" ? "ta-IN" : (micLang || "ta-IN"))))); } catch (e) {}
       }
       const MAX_DELAY = 2147483000;
       const timerId = setTimeout(() => {
@@ -2973,7 +3322,7 @@
 
         let langRule = "";
         if (cfg.lang === "auto") {
-          langRule = `If the user speaks or writes in Tamil or Tanglish, reply in natural colloquial spoken Tamil script (பேச்சு வழக்கு தமிழ்) and address them as "சார்". ${spokenTamilRule} If the user speaks or writes in English, reply in crisp, stylish, witty British-style English like Iron Man's J.A.R.V.I.S. and address them as "Sir".`;
+          langRule = `Bilingual Auto Rule: If the user speaks or writes in English (even if speech-to-text wrote English words phonetically in Tamil script like "ஹவ் ஆர் யூ" or "வாட் இஸ் தி வெதர்"), reply in crisp natural English; if they speak or write in Tamil or Tanglish, reply in natural colloquial spoken Tamil script (பேச்சு வழக்கு தமிழ்) and address them as "சார்". ${spokenTamilRule} If the user speaks or writes in English, reply in crisp, stylish, witty British-style English like Iron Man's J.A.R.V.I.S. and address them as "Sir".`;
         } else if (cfg.lang === "ta-IN") {
           langRule = `Always reply in natural colloquial spoken Tamil script (பேச்சு வழக்கு தமிழ்) and address the user as "சார்". ${spokenTamilRule}`;
         } else {
@@ -3476,7 +3825,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
         btnMic.classList.add("active");
         setFaceState("listening");
         playSciFi("mic-on");
-        captionEl.textContent = micLang === "ta-IN" ? "கேக்குறேன் சார்... சொல்லுங்க" : "Listening Sir...";
+        captionEl.textContent = micLang !== "en-GB" ? "கேக்குறேன் சார்... சொல்லுங்க" : "Listening Sir...";
       };
 
       recognition.onresult = (e) => {
@@ -3523,7 +3872,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
             if (!isThinking && !isSpeaking && /கேக்குறேன்|Listening|தொடர்ந்து|🎙️/.test(captionEl.textContent)) {
               captionEl.textContent = wakeWordEnabled
                 ? "👂 'ஜார்விஸ்'னு கூப்பிடுங்க அல்லது மைக் தட்டுங்க சார்."
-                : (micLang === "ta-IN"
+                : (micLang !== "en-GB"
                   ? "சத்தமே கேக்கல சார், மறுபடியும் மைக் தட்டிப் பேசுங்க."
                   : "Didn't catch that Sir, tap mic and try again.");
             }
@@ -3558,7 +3907,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
           if (/கேக்குறேன்|Listening|தொடர்ந்து|🎙️/.test(captionEl.textContent)) {
             captionEl.textContent = wakeWordEnabled
               ? "👂 'ஜார்விஸ்'னு கூப்பிடுங்க அல்லது மைக் தட்டுங்க சார்."
-              : (micLang === "ta-IN"
+              : (micLang !== "en-GB"
                 ? "சத்தமே கேக்கல சார், மறுபடியும் மைக் தட்டிப் பேசுங்க."
                 : "Didn't catch that Sir, tap mic and try again.");
           }
@@ -3582,7 +3931,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
       btnMic.classList.add("active");
       setFaceState("listening");
       playSciFi("mic-on");
-      captionEl.textContent = micLang === "ta-IN" ? "கேக்குறேன் சார்... சொல்லுங்க" : "Listening Sir...";
+      captionEl.textContent = micLang !== "en-GB" ? "கேக்குறேன் சார்... சொல்லுங்க" : "Listening Sir...";
     };
 
     window.__onNativeSpeechResult = (text, isFinal) => {
@@ -3602,7 +3951,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
       setFaceState("");
       if (!finalClean) {
         followUpActive = false;
-        captionEl.textContent = micLang === "ta-IN"
+        captionEl.textContent = micLang !== "en-GB"
           ? "சத்தமே கேக்கல சார், மறுபடியும் மைக் தட்டிப் பேசுங்க."
           : "Didn't catch that Sir, tap mic and try again.";
         return;
@@ -3636,7 +3985,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
         } else {
           followUpActive = false;
           if (/கேக்குறேன்|Listening|தொடர்ந்து|🎙️/.test(captionEl.textContent)) {
-            captionEl.textContent = micLang === "ta-IN"
+            captionEl.textContent = micLang !== "en-GB"
               ? "சத்தமே கேக்கல சார், மறுபடியும் மைக் தட்டிப் பேசுங்க."
               : "Didn't catch that Sir, tap mic and try again.";
           }
@@ -3661,8 +4010,16 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
         stopSpeaking();
         manualStop = false;
         const cfg = getSettings();
-        const useLang = cfg.lang === "auto" ? micLang : cfg.lang;
-        try { window.AndroidRobo.startVoiceInput(useLang); } catch (e) {}
+        const rawLang = cfg.lang === "auto" ? micLang : cfg.lang;
+        const useLang = rawLang === "auto" ? "ta-IN" : rawLang;
+        const pauseMs = Number(localStorage.getItem("robo_mic_pause_ms") || 2200);
+        try {
+          if (window.AndroidRobo.startVoiceInputWithPause) {
+            window.AndroidRobo.startVoiceInputWithPause(useLang, pauseMs);
+          } else {
+            window.AndroidRobo.startVoiceInput(useLang);
+          }
+        } catch (e) {}
         return;
       }
       if (!recognition) {
@@ -3676,14 +4033,15 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
       stopSpeaking();
       manualStop = false;
       const cfg = getSettings();
-      recognition.lang = cfg.lang === "auto" ? micLang : cfg.lang;
+      const webLang = cfg.lang === "auto" ? micLang : cfg.lang;
+      recognition.lang = webLang === "auto" ? "ta-IN" : webLang;
       const launch = () => {
         listenStartTimer = null;
         if (isListening || isThinking || isSpeaking) return;
         try {
           recognition.start();
           if (isFollowUp) {
-            captionEl.textContent = micLang === "ta-IN"
+            captionEl.textContent = micLang !== "en-GB"
               ? "கேக்குறேன் சார்... தொடர்ந்து சொல்லுங்க"
               : "Listening for follow-up Sir...";
           }
@@ -3691,7 +4049,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
           isListening = false;
           btnMic.classList.remove("active");
           setFaceState("");
-          captionEl.textContent = micLang === "ta-IN"
+          captionEl.textContent = micLang !== "en-GB"
             ? "மைக் பிஸியா இருக்கு சார், ஒரு நொடி கழிச்சு மறுபடியும் தட்டுங்க."
             : "Mic busy Sir, please tap again in a second.";
         }
@@ -3800,6 +4158,9 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
       document.getElementById("apiKeyInput").value = cfg.apiKey;
       document.getElementById("modelInput").value = cfg.model;
       document.getElementById("langSelect").value = cfg.lang;
+      if (document.getElementById("micPauseSelect")) document.getElementById("micPauseSelect").value = localStorage.getItem("robo_mic_pause_ms") || "2200";
+      if (document.getElementById("deviceRoleSelect")) document.getElementById("deviceRoleSelect").value = localStorage.getItem("robo_device_role") || "main";
+      if (document.getElementById("remotePinInput")) document.getElementById("remotePinInput").value = localStorage.getItem("robo_remote_pin") || "1234";
       themeSelect.value = cfg.theme;
       sfxToggle.checked = cfg.sfxEnabled;
       backupProviderSelect.value = cfg.backupProvider;
@@ -3866,6 +4227,13 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
       localStorage.setItem("robo_api_key", document.getElementById("apiKeyInput").value.trim());
       localStorage.setItem("robo_model", document.getElementById("modelInput").value.trim() || "gemini-3.5-flash-lite");
       localStorage.setItem("robo_lang", document.getElementById("langSelect").value);
+      const mp = document.getElementById("micPauseSelect")?.value || "2200";
+      localStorage.setItem("robo_mic_pause_ms", mp);
+      const dRole = document.getElementById("deviceRoleSelect")?.value || "main";
+      const rPin = (document.getElementById("remotePinInput")?.value || "1234").trim() || "1234";
+      localStorage.setItem("robo_device_role", dRole);
+      localStorage.setItem("robo_remote_pin", rPin);
+      if (typeof refreshRemoteRoleUI === "function") refreshRemoteRoleUI();
       applyTheme(themeSelect.value);
       localStorage.setItem("robo_sfx", sfxToggle.checked);
       localStorage.setItem("robo_backup_provider", backupProviderSelect.value);
@@ -4234,7 +4602,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
     });
     document.getElementById("morningBriefBtn").addEventListener("click", () => {
       closeModal("notesModal");
-      const prompt = micLang === "ta-IN"
+      const prompt = micLang !== "en-GB"
         ? "குட் மார்னிங் ஜார்விஸ்! இன்றைய தேதி, என் ரிமைண்டர்கள், முக்கிய notes, மற்றும் இன்றைய செலவு கணக்கைச் சுருக்கமா சொல்லு."
         : "Good morning Jarvis! Give me a quick briefing with today's date, reminders, top notes, and today's expenses.";
       askGemini(prompt);
@@ -4340,7 +4708,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
           }
         };
       }
-      wakeRecognition.lang = micLang;
+      wakeRecognition.lang = micLang === "auto" ? "ta-IN" : micLang;
       try {
         isWakeListening = true;
         wakeRecognition.start();
@@ -4380,7 +4748,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
         followUpActive = false;
         setFaceState("");
         playSciFi("mic-off");
-        captionEl.textContent = micLang === "ta-IN" ? "நிறுத்திட்டேன் சார்." : "Stopped Sir.";
+        captionEl.textContent = micLang !== "en-GB" ? "நிறுத்திட்டேன் சார்." : "Stopped Sir.";
         if (wakeWordEnabled) {
           if (wakeRestartTimer) clearTimeout(wakeRestartTimer);
           wakeRestartTimer = setTimeout(startWakeListener, 700);
@@ -4548,12 +4916,12 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
       captionEl.textContent = "🌤️ வானிலை செக் பண்றேன் சார்...";
       const w = (await fetchLiveWeather(true)) || JSON.parse(localStorage.getItem(WEATHER_CACHE_KEY) || "null");
       if (!w) {
-        const offMsg = micLang === "ta-IN" ? "இப்போது வானிலை தகவல் எடுக்க முடியல சார்." : "Couldn't fetch weather right now Sir.";
+        const offMsg = micLang !== "en-GB" ? "இப்போது வானிலை தகவல் எடுக்க முடியல சார்." : "Couldn't fetch weather right now Sir.";
         captionEl.textContent = offMsg;
         speak(offMsg);
         return true;
       }
-      const msg = micLang === "ta-IN"
+      const msg = micLang !== "en-GB"
         ? `${w.icon} ${w.city}ல இப்போ ${Math.round(w.temp)} டிகிரி செல்சியஸ் இருக்கு சார். ${w.ta}, ஈரப்பதம் ${w.humidity} சதவீதம்.`
         : `${w.icon} Currently ${Math.round(w.temp)}°C, ${w.en}, humidity ${w.humidity}%, wind ${Math.round(w.wind)} km/h.`;
       captionEl.textContent = msg;
@@ -4616,7 +4984,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
           playTimerAlarmBeeps();
           const doneMsg = label
             ? `⏰ ${label} டைமர் முடிஞ்சுது சார்!`
-            : (micLang === "ta-IN" ? "⏰ டைமர் முடிஞ்சுது சார்!" : "⏰ Timer finished Sir!");
+            : (micLang !== "en-GB" ? "⏰ டைமர் முடிஞ்சுது சார்!" : "⏰ Timer finished Sir!");
           captionEl.textContent = doneMsg;
           speak(doneMsg);
         }
@@ -4632,7 +5000,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
       const q = (text || "").trim();
       if (/(டைமர் நிறுத்து|cancel timer|stop timer|டைமர் கேன்சல்)/i.test(q)) {
         cancelOfflineTimer(true);
-        const msg = micLang === "ta-IN" ? "டைமர் நிறுத்திட்டேன் சார்." : "Timer cancelled Sir.";
+        const msg = micLang !== "en-GB" ? "டைமர் நிறுத்திட்டேன் சார்." : "Timer cancelled Sir.";
         captionEl.textContent = msg;
         speak(msg);
         return true;
@@ -4653,8 +5021,8 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
       if (secMatch) { partsTa.push(`${secMatch[1]} செகண்ட்`); partsEn.push(`${secMatch[1]} sec`); }
       const labelTa = partsTa.join(" ");
       const labelEn = partsEn.join(" ");
-      startOfflineTimer(total, micLang === "ta-IN" ? labelTa : labelEn);
-      const msg = micLang === "ta-IN"
+      startOfflineTimer(total, micLang !== "en-GB" ? labelTa : labelEn);
+      const msg = micLang !== "en-GB"
         ? `⏱️ சரி சார்! ${labelTa} டைமர் ஸ்டார்ட் பண்ணிட்டேன்.`
         : `⏱️ Timer set for ${labelEn} Sir.`;
       captionEl.textContent = msg;
@@ -4825,62 +5193,82 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
       eyeTrackOn = false;
       if (eyeLoopId) { cancelAnimationFrame(eyeLoopId); eyeLoopId = null; }
       if (eyeStream) { eyeStream.getTracks().forEach(t => t.stop()); eyeStream = null; }
+      if (eyeVideo && eyeVideo.parentNode) { eyeVideo.parentNode.removeChild(eyeVideo); }
+      eyeVideo = null;
       prevEyeFrame = null;
+      eyePosX = 0; eyePosY = 0;
       const eyesEl = document.querySelector(".eyes");
       if (eyesEl) eyesEl.style.transform = "translate(0px, 0px)";
       btnEyeTrack?.classList.remove("active-toggle");
+      document.getElementById("fsEyeBtn")?.classList.remove("active");
       pillEye?.classList.remove("show");
     }
 
     async function startEyeTracking() {
       if (!navigator.mediaDevices?.getUserMedia) return showToast("Camera support இல்லை", 2000);
       try {
-        eyeStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: 160, height: 120 }, audio: false });
+        eyeStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "user", width: { ideal: 160 }, height: { ideal: 120 } },
+          audio: false
+        });
         eyeVideo = document.createElement("video");
         eyeVideo.srcObject = eyeStream;
         eyeVideo.muted = true;
         eyeVideo.playsInline = true;
+        eyeVideo.setAttribute("playsinline", "");
+        // Attach to DOM with tiny opacity so Android WebView actively decodes video frames
+        eyeVideo.style.cssText = "position:fixed;top:0;left:0;width:48px;height:36px;opacity:0.01;pointer-events:none;z-index:-1;";
+        document.body.appendChild(eyeVideo);
         await eyeVideo.play();
+
         const cv = document.createElement("canvas");
         const W = 48, H = 36;
         cv.width = W; cv.height = H;
         const cx = cv.getContext("2d", { willReadFrequently: true });
         eyeTrackOn = true;
         btnEyeTrack?.classList.add("active-toggle");
+        document.getElementById("fsEyeBtn")?.classList.add("active");
         pillEye?.classList.add("show");
-        showToast("👁️ Eye Tracking ON (On-device)", 2000);
+        showToast("👁️ Eye Tracking ON — முகம் அசைச்சுப் பாருங்க!", 2200);
 
         const eyesEl = document.querySelector(".eyes");
         let lastTick = 0;
+        let lastMotionTs = 0;
         const step = (ts) => {
           if (!eyeTrackOn) return;
           eyeLoopId = requestAnimationFrame(step);
-          if (ts - lastTick < 90) return;
+          if (ts - lastTick < 75) return;
           lastTick = ts;
+          if (!eyeVideo || eyeVideo.readyState < 2) return;
           try {
             cx.drawImage(eyeVideo, 0, 0, W, H);
             const data = cx.getImageData(0, 0, W, H).data;
             if (prevEyeFrame) {
               let sumX = 0, sumY = 0, weight = 0;
-              for (let y = 0; y < H; y += 2) {
-                for (let x = 0; x < W; x += 2) {
+              for (let y = 0; y < H; y++) {
+                for (let x = 0; x < W; x++) {
                   const i = (y * W + x) * 4;
                   const diff = Math.abs(data[i] - prevEyeFrame[i]) + Math.abs(data[i + 1] - prevEyeFrame[i + 1]);
-                  if (diff > 48) {
-                    sumX += (W - x) * diff; // Mirror for front cam
+                  if (diff > 24) {
+                    sumX += (W - x) * diff;
                     sumY += y * diff;
                     weight += diff;
                   }
                 }
               }
-              if (weight > 4000) {
-                const tx = ((sumX / weight) / W - 0.5) * 26;
-                const ty = ((sumY / weight) / H - 0.5) * 14;
-                eyePosX += (tx - eyePosX) * 0.28;
-                eyePosY += (ty - eyePosY) * 0.28;
-              } else {
-                eyePosX *= 0.92;
-                eyePosY *= 0.92;
+              const isFS = document.body.classList.contains("robot-fullscreen");
+              const rangeX = isFS ? 110 : 58;
+              const rangeY = isFS ? 60 : 32;
+              if (weight > 450) {
+                lastMotionTs = ts;
+                const tx = ((sumX / weight) / W - 0.5) * rangeX;
+                const ty = ((sumY / weight) / H - 0.5) * rangeY;
+                eyePosX += (tx - eyePosX) * 0.36;
+                eyePosY += (ty - eyePosY) * 0.36;
+              } else if (ts - lastMotionTs > 1800) {
+                // Hold gaze for 1.8s, then smoothly drift back to center
+                eyePosX *= 0.90;
+                eyePosY *= 0.90;
               }
               if (eyesEl) eyesEl.style.transform = `translate(${eyePosX.toFixed(1)}px, ${eyePosY.toFixed(1)}px)`;
             }
@@ -5153,7 +5541,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
       if (/(இப்போ\s*மணி\s*என்ன|மணி\s*என்ன|டைம்\s*என்ன|what\s+time|current\s+time)/i.test(q) && q.length < 40) {
         const now = new Date();
         const tStr = now.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", hour12: true });
-        const msg = micLang === "ta-IN" ? `இப்போ மணி ${tStr} சார்.` : `It's ${tStr} Sir.`;
+        const msg = micLang !== "en-GB" ? `இப்போ மணி ${tStr} சார்.` : `It's ${tStr} Sir.`;
         captionEl.textContent = "🕒 " + msg;
         speak(msg);
         return true;
@@ -5162,8 +5550,8 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
       // 2. Today's Date & Day
       if (/(இன்னைக்கு\s*தேதி|தேதி\s*என்ன|என்ன\s*கிழமை|today'?s?\s*date|what\s+day\s+is)/i.test(q) && q.length < 40) {
         const now = new Date();
-        const dStr = now.toLocaleDateString(micLang === "ta-IN" ? "ta-IN" : "en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-        const msg = micLang === "ta-IN" ? `இன்னைக்கு ${dStr} சார்.` : `Today is ${dStr} Sir.`;
+        const dStr = now.toLocaleDateString(micLang !== "en-GB" ? "ta-IN" : "en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+        const msg = micLang !== "en-GB" ? `இன்னைக்கு ${dStr} சார்.` : `Today is ${dStr} Sir.`;
         captionEl.textContent = "📅 " + msg;
         speak(msg);
         return true;
@@ -5175,7 +5563,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
           try {
             const b = await navigator.getBattery();
             const pct = Math.round(b.level * 100);
-            const msg = micLang === "ta-IN"
+            const msg = micLang !== "en-GB"
               ? `பேட்டரி ${pct} சதவீதம் இருக்கு சார்${b.charging ? ", சார்ஜ் ஏறிட்டு இருக்கு" : ""}.`
               : `Battery is at ${pct}% Sir${b.charging ? " and charging" : ""}.`;
             captionEl.textContent = "🔋 " + msg;
@@ -5196,11 +5584,17 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
         const a = parseFloat(m[1]), op = m[2], b = parseFloat(m[3]);
         if (op === "/" && b === 0) return false;
         const ans = op === "+" ? a + b : op === "-" ? a - b : op === "*" ? a * b : +(a / b).toFixed(3);
-        const msg = micLang === "ta-IN" ? `பதில் ${ans} சார்.` : `The answer is ${ans} Sir.`;
+        const msg = micLang !== "en-GB" ? `பதில் ${ans} சார்.` : `The answer is ${ans} Sir.`;
         captionEl.textContent = `🧮 ${a} ${op} ${b} = ${ans}`;
         speak(msg);
         return true;
       }
+      // 0. v13.0: Native Android Voice Commands (Music Auto-Play, Media Control, Torch, Volume, Brightness)
+      if (typeof tryV13NativeCommand === "function") {
+        const handled = tryV13NativeCommand(q) || (typeof tryV14Command === "function" && tryV14Command(q));
+        if (handled) return true;
+      }
+
       // 4.5. v11.0: Voice Note -> Smart To-Do Checklist command
       const todoMatch = q.match(/^(?:to-?do|டூடூ|டூ-டூ|வேலை\s*பட்டியல்|லிஸ்ட்\s*சேர்)\s*(?:add|சேர்|போடு|:)?\s+(.+)$/i);
       if (todoMatch && typeof splitBulkTodos === "function") {
@@ -5246,7 +5640,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
       testNativeAlarmBtn.addEventListener("click", () => {
         const target = Date.now() + 5000;
         try {
-          window.AndroidRobo.scheduleReminder("test_alarm_5s", target, "ஜார்விஸ் டெஸ்ட் ரிமைண்டர் வெற்றி சார்!", micLang || "ta-IN");
+          window.AndroidRobo.scheduleReminder("test_alarm_5s", target, "ஜார்விஸ் டெஸ்ட் ரிமைண்டர் வெற்றி சார்!", (micLang === "auto" ? "ta-IN" : (micLang || "ta-IN")));
           showToast("🔔 5 வினாடியில் Lock-Screen Alarm அடிக்கும்! இப்போ Screen Lock பண்ணிப் பாருங்க!", 4000);
         } catch (e) {
           showToast("Alarm test error", 2000);
@@ -5302,7 +5696,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
       pairs.forEach(([tileId, btnId]) => {
         const t = document.getElementById(tileId);
         const b = document.getElementById(btnId);
-        if (t && b) t.classList.toggle("active-tile", b.classList.contains("active"));
+        if (t && b) t.classList.toggle("active-tile", b.classList.contains("active") || b.classList.contains("active-toggle"));
       });
     }
 
@@ -5687,6 +6081,655 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
     document.getElementById("calcInput")?.addEventListener("keydown", (e) => {
       if (e.key === "Enter") document.getElementById("btnCalcRun")?.click();
     });
+
+  
+    // =========================================================================
+    // v12.0: Full-Screen Big Robot Mode (Portrait + Landscape) & Burn-in Shift
+    // =========================================================================
+    let robotFullscreenOn = false;
+    let burnInTimer = null;
+    let burnInStep = 0;
+
+    function applyRobotFullscreen(on) {
+      robotFullscreenOn = Boolean(on);
+      document.body.classList.toggle("robot-fullscreen", robotFullscreenOn);
+      document.getElementById("tileFullRobot")?.classList.toggle("active-tile", robotFullscreenOn);
+      if (window.AndroidRobo?.setFullscreen) {
+        try { window.AndroidRobo.setFullscreen(robotFullscreenOn); } catch (e) {}
+      }
+      if (robotFullscreenOn) {
+        if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        }
+        deskModeOn = true;
+        requestDeskWakeLock();
+        if (burnInTimer) clearInterval(burnInTimer);
+        const shifts = [[0,0],[5,3],[-5,4],[4,-4],[-4,-3]];
+        burnInTimer = setInterval(() => {
+          burnInStep = (burnInStep + 1) % shifts.length;
+          const core = document.getElementById("hudCore");
+          if (core) core.style.transform = `translate(${shifts[burnInStep][0]}px, ${shifts[burnInStep][1]}px)`;
+        }, 300000);
+        showToast("🤖 Full-Screen Robot Mode ON (Portrait / Landscape)", 2200);
+      } else {
+        if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+        if (burnInTimer) { clearInterval(burnInTimer); burnInTimer = null; }
+        const core = document.getElementById("hudCore");
+        if (core) core.style.transform = "";
+      }
+      setTimeout(syncViewportHeight, 150);
+    }
+
+    window.applyRobotFullscreen = applyRobotFullscreen;
+    window.toggleRobotFullscreenFromMenu = () => {
+      closeModal("appsModal");
+      applyRobotFullscreen(!robotFullscreenOn);
+    };
+
+    document.getElementById("fsExitBtn")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      applyRobotFullscreen(false);
+    });
+    document.getElementById("fsEyeBtn")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      btnEyeTrack?.click();
+    });
+    document.getElementById("fsMicBtn")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggleListening();
+    });
+
+  
+    // =========================================================================
+    // v13.0: YouTube/Music Auto-Play + Media Control + Torch/Volume/Brightness
+    //        + Wave/Shake Wake + WhatsApp/SMS Notification Reader
+    // =========================================================================
+    let torchOnState = false;
+    let gestureWakeOn = localStorage.getItem("robo_gesture_wake") === "true";
+    let notifReaderOn = localStorage.getItem("robo_notif_reader") === "true";
+
+    function syncV13Tiles() {
+      document.getElementById("tileGestureWake")?.classList.toggle("active-tile", gestureWakeOn);
+      document.getElementById("tileNotifRead")?.classList.toggle("active-tile", notifReaderOn);
+      document.getElementById("tileTorchQuick")?.classList.toggle("active-tile", torchOnState);
+    }
+
+    // Restore saved gesture & notif reader flags to Native bridge on startup
+    if (window.AndroidRobo?.setGestureWake) {
+      try { window.AndroidRobo.setGestureWake(gestureWakeOn); } catch (e) {}
+    }
+    if (window.AndroidRobo?.setNotifReader) {
+      try { window.AndroidRobo.setNotifReader(notifReaderOn); } catch (e) {}
+    }
+    document.getElementById("btnAppsMenu")?.addEventListener("click", syncV13Tiles);
+
+    window.toggleGestureWakeFromMenu = () => {
+      closeModal("appsModal");
+      if (!window.AndroidRobo?.setGestureWake) {
+        return showToast("இந்த வசதி Android APK-ல மட்டும் வேலை செய்யும் சார்.", 2400);
+      }
+      gestureWakeOn = !gestureWakeOn;
+      localStorage.setItem("robo_gesture_wake", gestureWakeOn);
+      try { window.AndroidRobo.setGestureWake(gestureWakeOn); } catch (e) {}
+      syncV13Tiles();
+      showToast(gestureWakeOn ? "👋 Wave / Shake to Talk ON!" : "Wave / Shake OFF", 2200);
+    };
+
+    window.toggleNotifReaderFromMenu = () => {
+      closeModal("appsModal");
+      if (!window.AndroidRobo?.setNotifReader) {
+        return showToast("இந்த வசதி Android APK-ல மட்டும் வேலை செய்யும் சார்.", 2400);
+      }
+      if (!notifReaderOn && window.AndroidRobo.isNotifAccessGranted && !window.AndroidRobo.isNotifAccessGranted()) {
+        showToast("🔔 Settings-ல 'My AI Robo' Notification Access ஆன் பண்ணிட்டு திரும்ப வாங்க!", 3800);
+        try { window.AndroidRobo.openNotifAccessSettings(); } catch (e) {}
+        return;
+      }
+      notifReaderOn = !notifReaderOn;
+      localStorage.setItem("robo_notif_reader", notifReaderOn);
+      try { window.AndroidRobo.setNotifReader(notifReaderOn); } catch (e) {}
+      syncV13Tiles();
+      showToast(notifReaderOn ? "🔔 WhatsApp / SMS Notification Reader ON!" : "Notification Reader OFF", 2200);
+    };
+
+    window.toggleTorchQuickFromMenu = () => {
+      closeModal("appsModal");
+      if (!window.AndroidRobo?.setTorch) {
+        return showToast("Torch வசதி Android APK-ல மட்டும் வேலை செய்யும் சார்.", 2200);
+      }
+      torchOnState = !torchOnState;
+      const ok = window.AndroidRobo.setTorch(torchOnState);
+      if (!ok) torchOnState = !torchOnState;
+      syncV13Tiles();
+      showToast(torchOnState ? "🔦 Torch ON" : "🔦 Torch OFF", 1600);
+    };
+
+    // #4 Native Wave / Shake Callback
+    window.__onNativeGestureWake = (kind) => {
+      if (isListening || isSpeaking || isThinking) return;
+      playSciFi("mic-on");
+      captionEl.textContent = kind === "wave" ? "👋 கையசைப்பு — சொல்லுங்க சார்!" : "📱 Shake — சொல்லுங்க சார்!";
+      startListening();
+    };
+
+    // #5 Native WhatsApp / SMS Notification Reader Callback
+    window.__onNativeNotification = (app, sender, text) => {
+      if (!notifReaderOn || isListening) return;
+      const msg = `🔔 சார், ${sender} கிட்ட இருந்து ${app} மெசேஜ்: ${text}`;
+      captionEl.textContent = msg;
+      speak(msg);
+    };
+
+    function tryV13NativeCommand(raw) {
+      const q = (raw || "").trim();
+      const low = q.toLowerCase();
+
+      // #3a Torch / Flashlight
+      if (/(torch|flashlight|டார்ச்|பிளாஷ்\s*லைட்|ஃபிளாஷ்\s*லைட்)/i.test(q)) {
+        const turnOff = /(off|ஆஃப்|ஆப்|நிறுத்து|அணை|stop|close)/i.test(q);
+        const turnOn = /(on|ஆன்|போடு|திற|start|open)/i.test(q);
+        if (turnOff || turnOn) {
+          const next = turnOn && !turnOff;
+          if (window.AndroidRobo?.setTorch) {
+            torchOnState = next;
+            window.AndroidRobo.setTorch(next);
+            const msg = next ? "🔦 டார்ச் ஆன் பண்ணிட்டேன் சார்." : "🔦 டார்ச் ஆஃப் பண்ணிட்டேன் சார்.";
+            captionEl.textContent = msg;
+            speak(msg);
+            return true;
+          }
+        }
+      }
+
+      // #3b Volume Control
+      if (/(volume|வால்யூம்|சத்தம்|சவுண்ட்)/i.test(q) && q.length < 48) {
+        let dir = "";
+        if (/(mute|மியூட்|நிறுத்து|ஜீரோ|zero)/i.test(q)) dir = "mute";
+        else if (/(full|max|முழு|ஃபுல்)/i.test(q)) dir = "max";
+        else if (/(up|increase|raise|high|கூட்டு|அதிகம்|ஏத்து)/i.test(q)) dir = "up";
+        else if (/(down|decrease|lower|low|குறை|கம்மி)/i.test(q)) dir = "down";
+        if (dir && window.AndroidRobo?.adjustVolume) {
+          window.AndroidRobo.adjustVolume(dir);
+          const labels = { up: "🔊 சத்தம் கூட்டிட்டேன் சார்.", down: "🔉 சத்தம் குறைச்சிட்டேன் சார்.", mute: "🔇 சத்தம் மியூட் பண்ணிட்டேன் சார்.", max: "🔊 முழு சத்தம் வச்சிட்டேன் சார்." };
+          captionEl.textContent = labels[dir];
+          if (dir !== "mute") speak(labels[dir]);
+          return true;
+        }
+      }
+
+      // #3c Screen Brightness Control
+      if (/(brightness|பிரைட்னஸ்|வெளிச்சம்)/i.test(q) && q.length < 48) {
+        let lvl = -1;
+        if (/(low|dim|dark|குறை|கம்மி|இருட்டு)/i.test(q)) lvl = 0.2;
+        else if (/(high|full|max|கூட்டு|அதிகம்|ஃபுல்)/i.test(q)) lvl = 0.92;
+        else if (/(normal|medium|நார்மல்|பாதி)/i.test(q)) lvl = 0.5;
+        if (lvl > 0 && window.AndroidRobo?.setBrightness) {
+          window.AndroidRobo.setBrightness(lvl);
+          const msg = lvl < 0.35 ? "🌙 வெளிச்சம் குறைச்சிட்டேன் சார்." : lvl > 0.7 ? "☀️ வெளிச்சம் கூட்டிட்டேன் சார்." : "💡 வெளிச்சம் நார்மலா வச்சிட்டேன் சார்.";
+          captionEl.textContent = msg;
+          speak(msg);
+          return true;
+        }
+      }
+
+      // #2 Media Playback Control (Pause / Resume / Next / Previous)
+      if (q.length < 40) {
+        let act = "";
+        if (/^(pause|பாஸ்|பாட்டு\s*நிறுத்து|மியூசிக்\s*நிறுத்து|pause\s*(?:song|music|video|பண்ணு))$/i.test(q)) act = "pause";
+        else if (/^(resume|பாட்டு\s*ஓட்டு|continue\s*(?:song|music)|resume\s*(?:song|music|பண்ணு))$/i.test(q)) act = "play";
+        else if (/^(next\s*(?:song|track|video)|அடுத்த\s*பாட்டு|நெக்ஸ்ட்\s*சாங்)$/i.test(q)) act = "next";
+        else if (/^(previous\s*(?:song|track|video)|prev\s*song|முந்தைய\s*பாட்டு)$/i.test(q)) act = "prev";
+        if (act && window.AndroidRobo?.mediaControl) {
+          window.AndroidRobo.mediaControl(act);
+          const msg = act === "pause" ? "⏸️ பாஸ் பண்ணிட்டேன் சார்." : act === "play" ? "▶️ மறுபடியும் ப்ளே பண்றேன் சார்." : act === "next" ? "⏭️ அடுத்த பாட்டு மாத்திட்டேன் சார்." : "⏮️ முந்தைய பாட்டு மாத்திட்டேன் சார்.";
+          captionEl.textContent = msg;
+          speak(msg);
+          return true;
+        }
+      }
+
+      // #1 YouTube / Music Auto-Play ("play <song>", "<song> பாட்டு போடு", "youtube <song> play")
+      let songQuery = "";
+      let m = q.match(/^(?:play|ப்ளே\s*பண்ணு)\s+(.+?)(?:\s+(?:on\s+youtube|in\s+youtube|song|music))?$/i);
+      if (m) songQuery = m[1].trim();
+      if (!songQuery) {
+        m = q.match(/^(?:youtube\s*(?:ல|la|in|on)?\s*)?(.+?)\s+(?:பாட்டு|பாடல்|song|music)\s*(?:போடு|ப்ளே|play|podu|போடுங்க|ப்ளே\s*பண்ணு)$/i);
+        if (m) songQuery = m[1].trim();
+      }
+      if (songQuery && songQuery.length >= 2 && !/\b(quiz|riddle|riddles|game|விடுகதை|குவிஸ்)\b/i.test(songQuery)) {
+        const msg = `🎵 "${songQuery}" ப்ளே பண்றேன் சார்!`;
+        captionEl.textContent = msg;
+        if (window.AndroidRobo?.playMusic) {
+          window.AndroidRobo.playMusic(songQuery);
+        } else {
+          const url = "https://www.youtube.com/results?search_query=" + encodeURIComponent(songQuery);
+          window.open(url, "_blank", "noopener,noreferrer");
+        }
+        return true;
+      }
+
+      return false;
+    }
+
+  
+    // =========================================================================
+    // v14.0: 2-Phone Full Remote Control + Amma 2-Way Voice Walkie-Talkie
+    //        + Alive Robot Personality (Auto-Moods) + Voice AI Art Generator
+    // =========================================================================
+    const v14BootMs = Date.now();
+    const handledRemoteIds = new Set();
+    let lastIncomingAudioUrl = "";
+    let lastIncomingText = "";
+    let activeRecorder = null;
+    let activeRecStream = null;
+    let activeRecChunks = [];
+    let activeRecTimer = null;
+    let activeRecTargetBtn = null;
+
+    function getDeviceRole() { return localStorage.getItem("robo_device_role") || "main"; }
+    function getRemotePin() { return localStorage.getItem("robo_remote_pin") || "1234"; }
+
+    function refreshRemoteRoleUI() {
+      const role = getDeviceRole();
+      const pin = getRemotePin();
+      const badge = document.getElementById("myRoleBadge");
+      const deck = document.getElementById("mainControllerDeck");
+      const qRole = document.getElementById("quickRoleSwitch");
+      const qPin = document.getElementById("quickPinInput");
+      if (badge) badge.textContent = role === "desk" ? "Role: 🤖 Home Desk Robot" : "Role: 📱 Main Phone";
+      if (deck) deck.style.display = role === "main" ? "block" : "none";
+      if (qRole) qRole.value = role;
+      if (qPin) qPin.value = pin;
+      if (statusText && statusText.textContent.includes("Cloud DB")) {
+        statusText.textContent = "Cloud DB • v" + APP_VERSION + (role === "desk" ? " 🤖" : (window.AndroidRobo?.isNativeApp?.() ? " 📱" : ""));
+      }
+    }
+
+    document.getElementById("quickRoleSwitch")?.addEventListener("change", (e) => {
+      localStorage.setItem("robo_device_role", e.target.value);
+      refreshRemoteRoleUI();
+      showToast(e.target.value === "desk" ? "🤖 இந்த போன் Home Desk Robot ஆக செட் ஆயிடுச்சு!" : "📱 இந்த போன் Main Controller ஆக செட் ஆயிடுச்சு!", 2400);
+      if (e.target.value === "desk") publishDeskHeartbeat();
+    });
+    document.getElementById("quickPinInput")?.addEventListener("change", (e) => {
+      const p = e.target.value.trim() || "1234";
+      localStorage.setItem("robo_remote_pin", p);
+      showToast("🔐 Family PIN சேவ் ஆயிடுச்சு: " + p, 1800);
+    });
+
+    window.sendRemoteCmd = async (type, value = "", extraAudio = "") => {
+      const myRole = getDeviceRole();
+      const targetRole = myRole === "main" ? "desk" : "main";
+      try {
+        await addDoc(collection(db, "remote_commands"), {
+          type,
+          value: String(value || ""),
+          audio: extraAudio || "",
+          fromRole: myRole,
+          toRole: targetRole,
+          pin: getRemotePin(),
+          createdMs: Date.now(),
+          createdAt: serverTimestamp()
+        });
+        const label = targetRole === "desk" ? "வீட்டு Desk Robot-க்கு" : "Main Phone-க்கு";
+        showToast(`📡 ${label} அனுப்பியாச்சு!`, 1800);
+        return true;
+      } catch (e) {
+        showToast("⚠️ அனுப்ப முடியல — நெட் செக் பண்ணுங்க.", 2200);
+        return false;
+      }
+    };
+
+    document.getElementById("btnRemoteSpeak")?.addEventListener("click", async () => {
+      const inp = document.getElementById("remoteSpeakText");
+      const txt = inp.value.trim();
+      if (!txt) return;
+      const ok = await window.sendRemoteCmd("speak", txt);
+      if (ok) inp.value = "";
+    });
+
+    document.getElementById("btnRemotePlaySong")?.addEventListener("click", async () => {
+      const inp = document.getElementById("remoteSongInput");
+      const song = inp.value.trim();
+      if (!song) return;
+      const ok = await window.sendRemoteCmd("play_music", song);
+      if (ok) inp.value = "";
+    });
+
+    // --- Real Voice Walkie-Talkie Recorder (Works for both Main Phone & Amma Reply!) ---
+    async function toggleWalkieRecord(btnEl, statusLabelEl, defaultBtnText) {
+      if (activeRecorder && activeRecorder.state === "recording") {
+        try { activeRecorder.stop(); } catch (e) {}
+        return;
+      }
+      if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+        showToast("⚠️ இந்த பிரவுசர்ல குரல் ரெக்கார்டிங் சப்போர்ட் இல்லை — கீழே டெக்ஸ்ட் அனுப்புங்க.", 2800);
+        return;
+      }
+      try {
+        stopSpeaking();
+        activeRecStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const mime = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
+          ? "audio/webm;codecs=opus"
+          : (MediaRecorder.isTypeSupported("audio/mp4") ? "audio/mp4" : "");
+        activeRecorder = mime
+          ? new MediaRecorder(activeRecStream, { mimeType: mime, audioBitsPerSecond: 24000 })
+          : new MediaRecorder(activeRecStream);
+        activeRecChunks = [];
+        activeRecTargetBtn = btnEl;
+
+        activeRecorder.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) activeRecChunks.push(ev.data); };
+        activeRecorder.onstop = async () => {
+          if (activeRecTimer) { clearTimeout(activeRecTimer); activeRecTimer = null; }
+          if (activeRecStream) { activeRecStream.getTracks().forEach(t => t.stop()); activeRecStream = null; }
+          btnEl.classList.remove("recording");
+          btnEl.textContent = defaultBtnText;
+          if (statusLabelEl) statusLabelEl.textContent = "⏳ குரல் அனுப்புகிறேன்...";
+          const blob = new Blob(activeRecChunks, { type: activeRecorder?.mimeType || "audio/webm" });
+          activeRecorder = null;
+          if (blob.size < 400) {
+            if (statusLabelEl) statusLabelEl.textContent = "ரெக்கார்டிங் ரொம்ப சின்னது — மறுபடியும் பேசுங்க.";
+            return;
+          }
+          const reader = new FileReader();
+          reader.onloadend = async () => {
+            const dataUrl = String(reader.result || "");
+            if (dataUrl.length > 850000) {
+              showToast("குரல் ஃபைல் பெரிசா இருக்கு — 10 நொடிக்குள்ள பேசுங்க.", 2500);
+              return;
+            }
+            const ok = await window.sendRemoteCmd("voice_note", getDeviceRole() === "desk" ? "அம்மா பதில்" : "வீட்டுக்கு குரல் மெசேஜ்", dataUrl);
+            if (statusLabelEl) statusLabelEl.textContent = ok ? "✅ குரல் மெசேஜ் அனுப்பியாச்சு!" : "⚠️ அனுப்ப முடியல.";
+            if (ok && btnEl.id === "btnAmmaVoiceReply") {
+              document.getElementById("ammaReplyBanner")?.classList.remove("show");
+            }
+          };
+          reader.readAsDataURL(blob);
+        };
+
+        activeRecorder.onerror = () => {
+          if (activeRecTimer) { clearTimeout(activeRecTimer); activeRecTimer = null; }
+          if (activeRecStream) { activeRecStream.getTracks().forEach(t => t.stop()); activeRecStream = null; }
+          activeRecorder = null;
+          btnEl.classList.remove("recording");
+          btnEl.textContent = defaultBtnText;
+          if (statusLabelEl) statusLabelEl.textContent = "⚠️ ரெக்கார்டிங் பிழை — மறுபடியும் முயற்சி பண்ணுங்க.";
+        };
+        activeRecorder.start();
+        btnEl.classList.add("recording");
+        btnEl.textContent = "⏹ பேசி முடிச்சதும் தட்டுங்க (Recording...)";
+        if (statusLabelEl) statusLabelEl.textContent = "🔴 ரெக்கார்ட் ஆகுது... (15 நொடி வரை)";
+        activeRecTimer = setTimeout(() => {
+          if (activeRecorder && activeRecorder.state === "recording") activeRecorder.stop();
+        }, 15000);
+      } catch (e) {
+        showToast("மைக் அனுமதி தேவை சார்.", 2200);
+      }
+    }
+
+    document.getElementById("btnWalkieRecord")?.addEventListener("click", function() {
+      toggleWalkieRecord(this, document.getElementById("walkieStatus"), "🎙️ தட்டிப் பேசு (சொந்தக் குரல் அனுப்பு)");
+    });
+    document.getElementById("btnAmmaVoiceReply")?.addEventListener("click", function() {
+      toggleWalkieRecord(this, null, "🎙️ பதில் சொல்ல தட்டுங்க");
+    });
+    document.getElementById("btnCloseAmmaBanner")?.addEventListener("click", () => {
+      document.getElementById("ammaReplyBanner")?.classList.remove("show");
+    });
+    document.getElementById("btnReplayIncoming")?.addEventListener("click", () => {
+      if (lastIncomingAudioUrl) {
+        try { new Audio(lastIncomingAudioUrl).play().catch(() => {}); } catch (e) {}
+      } else if (lastIncomingText) {
+        speak(lastIncomingText);
+      }
+    });
+
+    function showIncomingIntercomBanner(title, audioUrl, spokenText) {
+      lastIncomingAudioUrl = audioUrl || "";
+      lastIncomingText = spokenText || "";
+      const b = document.getElementById("ammaReplyBanner");
+      const m = document.getElementById("ammaReplyMsg");
+      if (m) m.textContent = title;
+      if (b) b.classList.add("show");
+    }
+
+    // --- Real-Time Remote Command Executor ---
+    function executeRemoteCommand(cmd) {
+      const t = cmd.type, v = cmd.value || "";
+      if (t === "voice_note" && cmd.audio) {
+        stopSpeaking();
+        playSciFi("alert");
+        const who = cmd.fromRole === "desk" ? "🏠 வீட்டுல இருந்து பதில் குரல்!" : "📱 மெயின் போன்ல இருந்து குரல் மெசேஜ்!";
+        captionEl.textContent = "📡 " + who;
+        showIncomingIntercomBanner("📡 " + who, cmd.audio, "");
+        setTimeout(() => {
+          try {
+            const a = new Audio(cmd.audio);
+            a.play().catch(() => showToast("🔊 'மறுபடி கேள்' தட்டி கேளுங்க!", 3000));
+          } catch (e) {}
+        }, 350);
+        return;
+      }
+      if (t === "speak" && v) {
+        playSciFi("alert");
+        captionEl.textContent = "📡 " + v;
+        showIncomingIntercomBanner("📡 " + v, "", v);
+        speak(v);
+        return;
+      }
+      if (t === "play_music" && v) {
+        captionEl.textContent = `🎵 Remote Play: ${v}`;
+        if (window.AndroidRobo?.playMusic) window.AndroidRobo.playMusic(v);
+        else window.open("https://www.youtube.com/results?search_query=" + encodeURIComponent(v), "_blank", "noopener,noreferrer");
+        return;
+      }
+      if (t === "media" && window.AndroidRobo?.mediaControl) { window.AndroidRobo.mediaControl(v); return; }
+      if (t === "volume" && window.AndroidRobo?.adjustVolume) { window.AndroidRobo.adjustVolume(v); return; }
+      if (t === "torch" && window.AndroidRobo?.setTorch) {
+        torchOnState = (v === "on");
+        window.AndroidRobo.setTorch(torchOnState);
+        return;
+      }
+      if (t === "brightness" && window.AndroidRobo?.setBrightness) {
+        window.AndroidRobo.setBrightness(parseFloat(v) || 0.5);
+        return;
+      }
+      if (t === "fullscreen") { applyRobotFullscreen(v === "on"); return; }
+      if (t === "eye_track") { btnEyeTrack?.click(); return; }
+      if (t === "emotion") { triggerRandomEmotion(); return; }
+      if (t === "chime") {
+        playSciFi("alert");
+        speak("சார், மெயின் போன்ல இருந்து அழைப்பு வருது!");
+      }
+    }
+
+    function startRemoteControlListener() {
+      try {
+        const q = query(collection(db, "remote_commands"), orderBy("createdMs", "desc"), limit(8));
+        onSnapshot(q, (snap) => {
+          const myRole = getDeviceRole();
+          const myPin = getRemotePin();
+          snap.forEach((d) => {
+            if (handledRemoteIds.has(d.id)) return;
+            const c = d.data();
+            if (!c || c.toRole !== myRole) return;
+            if ((c.pin || "1234") !== myPin) return;
+            if ((c.createdMs || 0) < v14BootMs - 60000) return;
+            handledRemoteIds.add(d.id);
+            executeRemoteCommand(c);
+            deleteDoc(doc(db, "remote_commands", d.id)).catch(() => {});
+          });
+        }, () => {});
+      } catch (e) {}
+
+      // Live Desk Robot Heartbeat Status Listener (for Main Phone) + 30s freshness check
+      let lastDeskStatusData = null;
+      const renderDeskStatusBadge = () => {
+        const el = document.getElementById("deskLiveStatus");
+        if (!el) return;
+        if (!lastDeskStatusData) { el.textContent = "⚪ வீட்டு Robot இன்னும் கனெக்ட் ஆகல"; return; }
+        const st = lastDeskStatusData;
+        const isOnline = (Date.now() - (st.onlineAt || 0)) < 150000;
+        const bat = typeof st.battery === "number" ? ` • 🔋 ${st.battery}%${st.charging ? "⚡" : ""}` : "";
+        el.textContent = isOnline ? `🟢 வீட்டு Robot Online${bat}` : `⚪ Offline${bat}`;
+      };
+      setInterval(renderDeskStatusBadge, 30000);
+      try {
+        onSnapshot(doc(db, "device_status", "desk_robot"), (d) => {
+          lastDeskStatusData = d.exists() ? d.data() : null;
+          renderDeskStatusBadge();
+        }, () => {});
+      } catch (e) {}
+    }
+
+    async function publishDeskHeartbeat() {
+      if (getDeviceRole() !== "desk") return;
+      let bat = null, charging = false;
+      if (navigator.getBattery) {
+        try { const b = await navigator.getBattery(); bat = Math.round(b.level * 100); charging = b.charging; } catch (e) {}
+      }
+      try {
+        await setDoc(doc(db, "device_status", "desk_robot"), {
+          onlineAt: Date.now(),
+          battery: bat,
+          charging,
+          fullscreen: robotFullscreenOn,
+          version: APP_VERSION
+        });
+      } catch (e) {}
+    }
+    setInterval(publishDeskHeartbeat, 60000);
+    setTimeout(() => { refreshRemoteRoleUI(); startRemoteControlListener(); publishDeskHeartbeat(); }, 1800);
+
+    // --- #1 Alive Robot Personality (Vector / Emo Auto-Moods + Charger/Battery Reactions) ---
+    let autoMoodOn = localStorage.getItem("robo_auto_mood") !== "false";
+    function syncAutoMoodTile() {
+      document.getElementById("tileAutoMood")?.classList.toggle("active-tile", autoMoodOn);
+    }
+    document.getElementById("btnAppsMenu")?.addEventListener("click", syncAutoMoodTile);
+    window.toggleAutoMoodFromMenu = () => {
+      closeModal("appsModal");
+      autoMoodOn = !autoMoodOn;
+      localStorage.setItem("robo_auto_mood", autoMoodOn);
+      syncAutoMoodTile();
+      showToast(autoMoodOn ? "🤖 உயிரோட்டமான Robot Personality ON!" : "Auto-Mood OFF", 2000);
+    };
+
+    setInterval(() => {
+      if (!autoMoodOn || isListening || isSpeaking || isThinking || eyeTrackOn) return;
+      const eyesEl = document.querySelector(".eyes");
+      if (!eyesEl) return;
+      const hr = new Date().getHours();
+      if (hr >= 22 || hr < 6) {
+        // Sleepy gentle look at night
+        eyesEl.style.transform = "translate(0px, 8px)";
+        setTimeout(() => { if (!eyeTrackOn) eyesEl.style.transform = "translate(0px, 0px)"; }, 2200);
+      } else {
+        const poses = [[-16, -4], [16, -4], [0, -10], [-12, 5], [12, 5], [0, 0]];
+        const pick = poses[Math.floor(Math.random() * poses.length)];
+        eyesEl.style.transform = `translate(${pick[0]}px, ${pick[1]}px)`;
+        setTimeout(() => { if (!eyeTrackOn) eyesEl.style.transform = "translate(0px, 0px)"; }, 1800);
+      }
+    }, 18000);
+
+    if (navigator.getBattery) {
+      let lastLowBatWarn = 0;
+      navigator.getBattery().then((bat) => {
+        bat.addEventListener("chargingchange", () => {
+          if (!autoMoodOn) return;
+          if (bat.charging) {
+            setFaceState("happy");
+            captionEl.textContent = "⚡ ஆஹா! பவர் ஏறுது சார்!";
+            if (!isListening && !isSpeaking) speak("ஆஹா! பவர் ஏறுது சார்!");
+          }
+        });
+        bat.addEventListener("levelchange", () => {
+          if (!autoMoodOn || bat.charging) return;
+          const pct = Math.round(bat.level * 100);
+          if (pct <= 18 && Date.now() - lastLowBatWarn > 1800000) {
+            lastLowBatWarn = Date.now();
+            captionEl.textContent = `🔋 பேட்டரி ${pct}% தான் இருக்கு சார், சார்ஜர் போடுங்க!`;
+            if (!isListening && !isSpeaking) speak(`பேட்டரி ${pct} சதவீதம் தான் இருக்கு சார், சார்ஜர் போடுங்க!`);
+          }
+        });
+      }).catch(() => {});
+    }
+
+    // --- #5 Voice AI Art / Sketch Generator ---
+    let lastAiArtUrl = "";
+    async function generateAiArt(rawPrompt) {
+      const prompt = (rawPrompt || "").trim();
+      if (!prompt) return;
+      const statusEl = document.getElementById("aiArtStatus");
+      const imgEl = document.getElementById("aiArtImg");
+      const actEl = document.getElementById("aiArtActions");
+      openModal("aiArtModal");
+      document.getElementById("aiArtPromptInput").value = prompt;
+      statusEl.textContent = "🎨 AI ஓவியம் வரைகிறேன் சார் (5–10 நொடி)...";
+      imgEl.style.display = "none";
+      actEl.style.display = "none";
+
+      let enPrompt = prompt;
+      const cfg = getSettings();
+      if (cfg.apiKey && /[\u0B80-\u0BFF]/.test(prompt)) {
+        try {
+          const model = cfg.model || "gemini-3.5-flash-lite";
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${cfg.apiKey}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ contents: [{ parts: [{ text: `Translate this image description to a vivid 12-word English image prompt only (no quotes): ${prompt}` }] }] })
+          });
+          const d = await res.json();
+          const t = (d?.candidates?.[0]?.content?.parts?.[0]?.text || "").trim();
+          if (t) enPrompt = t;
+        } catch (e) {}
+      }
+
+      const seed = Math.floor(Math.random() * 999999);
+      const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(enPrompt)}?width=768&height=768&seed=${seed}&nologo=true`;
+      lastAiArtUrl = url;
+      imgEl.onload = () => {
+        statusEl.textContent = "✅ ஓவியம் ரெடி சார்!";
+        imgEl.style.display = "block";
+        actEl.style.display = "flex";
+        speak("ஓவியம் வரைஞ்சிட்டேன் சார்!");
+      };
+      imgEl.onerror = () => {
+        statusEl.textContent = "⚠️ படம் ஏற்ற முடியல — நெட் செக் பண்ணி மறுபடியும் முயற்சி பண்ணுங்க.";
+      };
+      imgEl.src = url;
+    }
+
+    document.getElementById("btnGenAiArt")?.addEventListener("click", () => {
+      generateAiArt(document.getElementById("aiArtPromptInput").value);
+    });
+    document.getElementById("btnDownloadAiArt")?.addEventListener("click", () => {
+      if (!lastAiArtUrl) return;
+      if (window.AndroidRobo?.openExternalUrl) window.AndroidRobo.openExternalUrl(lastAiArtUrl);
+      else window.open(lastAiArtUrl, "_blank", "noopener,noreferrer");
+    });
+
+    // --- Voice Commands for v14.0 (AI Art + Remote Speak to Home/Amma) ---
+    function tryV14Command(raw) {
+      const q = (raw || "").trim();
+      // 1. Voice AI Art ("<subject> படம் வரை", "draw <subject>")
+      let m = q.match(/^(.+?)\s+(?:படம்|ஓவியம்|image|picture)\s*(?:வரை|வரைஞ்சு\s*காட்டு|உருவாக்கு|காட்டு|draw)$/i);
+      if (!m) m = q.match(/^(?:draw|generate\s+image\s+of|paint)\s+(.+)$/i);
+      if (m && m[1].trim().length >= 2) {
+        generateAiArt(m[1].trim());
+        return true;
+      }
+      // 2. Voice Remote Speak to Home/Amma ("அம்மாவுக்கு சொல்லு <msg>" / "வீட்டுக்கு சொல்லு <msg>")
+      m = q.match(/^(?:அம்மாவுக்கு|அம்மா\s*கிட்ட|வீட்டுக்கு|வீட்டு\s*போன்ல|desk\s*robot)\s*(?:சொல்லு|சொல்லுங்க|பேசு|speak|say)\s*[:,-]?\s*(.+)$/i);
+      if (m && m[1].trim().length >= 2) {
+        window.sendRemoteCmd("speak", m[1].trim());
+        captionEl.textContent = "📡 வீட்டு போன்ல பேச அனுப்பியாச்சு: " + m[1].trim();
+        return true;
+      }
+      return false;
+    }
 
   </script>
 </body>

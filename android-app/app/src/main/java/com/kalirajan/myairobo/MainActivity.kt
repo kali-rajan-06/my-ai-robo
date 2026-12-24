@@ -28,11 +28,29 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import android.app.SearchManager
+import android.content.BroadcastReceiver
+import android.content.IntentFilter
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
+import android.hardware.camera2.CameraCharacteristics
+import android.hardware.camera2.CameraManager
+import android.media.AudioManager
+import android.provider.MediaStore
+import android.view.KeyEvent
+import android.view.WindowManager
+import kotlin.math.abs
+import kotlin.math.sqrt
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import org.json.JSONObject
 
-class MainActivity : AppCompatActivity() {
+class MainActivity : AppCompatActivity(), SensorEventListener {
     private lateinit var webView: WebView
     private val appUrl = "https://kali-rajan-06.github.io/my-ai-robo/"
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
@@ -40,6 +58,28 @@ class MainActivity : AppCompatActivity() {
     private var nativeTts: TextToSpeech? = null
     private var nativeTtsReady = false
     private var activeVoiceLang: String = "ta-IN"
+    private var activeVoicePauseMs: Long = 2200L
+    private var isRobotFullscreen: Boolean = false
+    private var sensorManager: SensorManager? = null
+    private var accelSensor: Sensor? = null
+    private var proxSensor: Sensor? = null
+    private var gestureWakeEnabled: Boolean = false
+    private var lastGestureWakeMs: Long = 0L
+
+    private val notifBroadcastReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action != RoboNotificationService.ACTION_INCOMING_NOTIF) return
+            val app = intent.getStringExtra("app") ?: "App"
+            val sender = intent.getStringExtra("sender") ?: ""
+            val text = intent.getStringExtra("text") ?: ""
+            if (sender.isNotEmpty() && text.isNotEmpty()) {
+                evalJs(
+                    "window.__onNativeNotification && window.__onNativeNotification(" +
+                        "${JSONObject.quote(app)}, ${JSONObject.quote(sender)}, ${JSONObject.quote(text)})"
+                )
+            }
+        }
+    }
     private var fallbackTriedForTurn: Boolean = false
 
     private val fileChooserLauncher = registerForActivityResult(
@@ -85,6 +125,9 @@ class MainActivity : AppCompatActivity() {
                     putExtra(RecognizerIntent.EXTRA_PROMPT, if (lang.startsWith("ta")) "பேசுங்க சார்..." else "Speak now Sir...")
                     putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
                     putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, packageName)
+                    putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, activeVoicePauseMs)
+                    putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, activeVoicePauseMs)
+                    putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 1500L)
                 }
                 speechActivityLauncher.launch(intent)
             } catch (_: Exception) {
@@ -101,9 +144,10 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun startNativeRecognition(lang: String) {
+    private fun startNativeRecognition(lang: String, pauseMs: Int = 2200) {
         runOnUiThread {
             activeVoiceLang = if (lang.isNotBlank()) lang else "ta-IN"
+            activeVoicePauseMs = pauseMs.coerceIn(1000, 5000).toLong()
             fallbackTriedForTurn = false
 
             if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
@@ -176,6 +220,9 @@ class MainActivity : AppCompatActivity() {
                     putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
                     putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
                     putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, packageName)
+                    putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, activeVoicePauseMs)
+                    putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, activeVoicePauseMs)
+                    putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 1500L)
                 }
                 speechRecognizer?.startListening(intent)
             } catch (_: Exception) {
@@ -209,7 +256,32 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun startVoiceInput(lang: String) {
-            startNativeRecognition(lang)
+            startNativeRecognition(lang, 2200)
+        }
+
+        @JavascriptInterface
+        fun startVoiceInputWithPause(lang: String, pauseMs: Int) {
+            startNativeRecognition(lang, pauseMs)
+        }
+
+        @JavascriptInterface
+        fun setFullscreen(enabled: Boolean) {
+            isRobotFullscreen = enabled
+            runOnUiThread {
+                try {
+                    WindowCompat.setDecorFitsSystemWindows(window, !enabled)
+                    val controller = WindowInsetsControllerCompat(window, window.decorView)
+                    if (enabled) {
+                        controller.systemBarsBehavior =
+                            WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                        controller.hide(WindowInsetsCompat.Type.systemBars())
+                        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                    } else {
+                        controller.show(WindowInsetsCompat.Type.systemBars())
+                        window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                    }
+                } catch (_: Exception) {}
+            }
         }
 
         @JavascriptInterface
@@ -253,6 +325,142 @@ class MainActivity : AppCompatActivity() {
                 try {
                     val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
                     startActivity(intent)
+                } catch (_: Exception) {}
+            }
+        }
+
+        @JavascriptInterface
+        fun playMusic(query: String) {
+            runOnUiThread {
+                val q = query.trim()
+                if (q.isEmpty()) return@runOnUiThread
+                val ytMusicPkg = "com.google.android.apps.youtube.music"
+                val ytPkg = "com.google.android.youtube"
+                val candidates = listOf(ytMusicPkg, ytPkg, null)
+                for (pkg in candidates) {
+                    try {
+                        if (pkg != null && packageManager.getLaunchIntentForPackage(pkg) == null) continue
+                        val intent = Intent(MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH).apply {
+                            putExtra(MediaStore.EXTRA_MEDIA_FOCUS, "vnd.android.cursor.item/*")
+                            putExtra(SearchManager.QUERY, q)
+                            putExtra(Intent.EXTRA_TEXT, q)
+                            if (pkg != null) setPackage(pkg)
+                            flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                        }
+                        startActivity(intent)
+                        return@runOnUiThread
+                    } catch (_: Exception) {}
+                }
+                try {
+                    val url = "https://www.youtube.com/results?search_query=" + Uri.encode(q)
+                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                } catch (_: Exception) {}
+            }
+        }
+
+        @JavascriptInterface
+        fun mediaControl(action: String) {
+            runOnUiThread {
+                try {
+                    val am = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+                    val code = when (action.lowercase()) {
+                        "pause" -> KeyEvent.KEYCODE_MEDIA_PAUSE
+                        "play", "resume" -> KeyEvent.KEYCODE_MEDIA_PLAY
+                        "next" -> KeyEvent.KEYCODE_MEDIA_NEXT
+                        "prev", "previous" -> KeyEvent.KEYCODE_MEDIA_PREVIOUS
+                        "stop" -> KeyEvent.KEYCODE_MEDIA_STOP
+                        else -> KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE
+                    }
+                    am.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, code))
+                    am.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, code))
+                } catch (_: Exception) {}
+            }
+        }
+
+        @JavascriptInterface
+        fun setTorch(on: Boolean): Boolean {
+            return try {
+                val cm = getSystemService(Context.CAMERA_SERVICE) as CameraManager
+                val camId = cm.cameraIdList.firstOrNull { id ->
+                    val chars = cm.getCameraCharacteristics(id)
+                    val hasFlash = chars.get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true
+                    val facing = chars.get(CameraCharacteristics.LENS_FACING)
+                    hasFlash && facing == CameraCharacteristics.LENS_FACING_BACK
+                } ?: cm.cameraIdList.firstOrNull() ?: return false
+                cm.setTorchMode(camId, on)
+                true
+            } catch (_: Exception) {
+                false
+            }
+        }
+
+        @JavascriptInterface
+        fun adjustVolume(direction: String) {
+            runOnUiThread {
+                try {
+                    val am = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+                    when (direction.lowercase()) {
+                        "up" -> {
+                            am.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_RAISE, AudioManager.FLAG_SHOW_UI)
+                            am.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_RAISE, 0)
+                        }
+                        "down" -> {
+                            am.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_LOWER, AudioManager.FLAG_SHOW_UI)
+                            am.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_LOWER, 0)
+                        }
+                        "mute" -> am.setStreamVolume(AudioManager.STREAM_MUSIC, 0, AudioManager.FLAG_SHOW_UI)
+                        "max" -> am.setStreamVolume(
+                            AudioManager.STREAM_MUSIC,
+                            am.getStreamMaxVolume(AudioManager.STREAM_MUSIC),
+                            AudioManager.FLAG_SHOW_UI
+                        )
+                    }
+                } catch (_: Exception) {}
+            }
+        }
+
+        @JavascriptInterface
+        fun setBrightness(level: Float) {
+            runOnUiThread {
+                try {
+                    val lp = window.attributes
+                    lp.screenBrightness = level.coerceIn(0.05f, 1.0f)
+                    window.attributes = lp
+                } catch (_: Exception) {}
+            }
+        }
+
+        @JavascriptInterface
+        fun setGestureWake(enabled: Boolean) {
+            runOnUiThread {
+                gestureWakeEnabled = enabled
+                getSharedPreferences(RoboNotificationService.PREF_NAME, Context.MODE_PRIVATE)
+                    .edit().putBoolean("gesture_wake_on", enabled).apply()
+                if (enabled) registerGestureSensors() else unregisterGestureSensors()
+            }
+        }
+
+        @JavascriptInterface
+        fun setNotifReader(enabled: Boolean) {
+            getSharedPreferences(RoboNotificationService.PREF_NAME, Context.MODE_PRIVATE)
+                .edit().putBoolean(RoboNotificationService.KEY_NOTIF_READER, enabled).apply()
+        }
+
+        @JavascriptInterface
+        fun isNotifAccessGranted(): Boolean {
+            return try {
+                val flat = Settings.Secure.getString(contentResolver, "enabled_notification_listeners") ?: ""
+                flat.contains(packageName)
+            } catch (_: Exception) {
+                false
+            }
+        }
+
+        @JavascriptInterface
+        fun openNotifAccessSettings() {
+            runOnUiThread {
+                try {
+                    startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
                 } catch (_: Exception) {}
             }
         }
@@ -356,6 +564,21 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        sensorManager = getSystemService(Context.SENSOR_SERVICE) as? SensorManager
+        accelSensor = sensorManager?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
+        proxSensor = sensorManager?.getDefaultSensor(Sensor.TYPE_PROXIMITY)
+        gestureWakeEnabled = getSharedPreferences(RoboNotificationService.PREF_NAME, Context.MODE_PRIVATE)
+            .getBoolean("gesture_wake_on", false)
+
+        try {
+            ContextCompat.registerReceiver(
+                this,
+                notifBroadcastReceiver,
+                IntentFilter(RoboNotificationService.ACTION_INCOMING_NOTIF),
+                ContextCompat.RECEIVER_NOT_EXPORTED
+            )
+        } catch (_: Exception) {}
+
         webView.loadUrl(appUrl)
     }
 
@@ -388,7 +611,59 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun registerGestureSensors() {
+        try {
+            accelSensor?.let { sensorManager?.registerListener(this, it, SensorManager.SENSOR_DELAY_UI) }
+            proxSensor?.let { sensorManager?.registerListener(this, it, SensorManager.SENSOR_DELAY_UI) }
+        } catch (_: Exception) {}
+    }
+
+    private fun unregisterGestureSensors() {
+        try { sensorManager?.unregisterListener(this) } catch (_: Exception) {}
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (gestureWakeEnabled) registerGestureSensors()
+    }
+
+    override fun onPause() {
+        unregisterGestureSensors()
+        super.onPause()
+    }
+
+    override fun onSensorChanged(event: SensorEvent?) {
+        if (!gestureWakeEnabled || event == null) return
+        val now = System.currentTimeMillis()
+        if (now - lastGestureWakeMs < 2500L) return
+        when (event.sensor.type) {
+            Sensor.TYPE_PROXIMITY -> {
+                val dist = event.values.firstOrNull() ?: return
+                val maxR = event.sensor.maximumRange
+                if (dist < maxR && dist < 4.0f) {
+                    lastGestureWakeMs = now
+                    evalJs("window.__onNativeGestureWake && window.__onNativeGestureWake('wave')")
+                }
+            }
+            Sensor.TYPE_ACCELEROMETER -> {
+                if (event.values.size < 3) return
+                val x = event.values[0]
+                val y = event.values[1]
+                val z = event.values[2]
+                val mag = sqrt((x * x + y * y + z * z).toDouble()).toFloat()
+                if (abs(mag - 9.81f) > 8.5f) {
+                    lastGestureWakeMs = now
+                    evalJs("window.__onNativeGestureWake && window.__onNativeGestureWake('shake')")
+                }
+            }
+        }
+    }
+
+    override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
+
     override fun onDestroy() {
+        unregisterGestureSensors()
+        try { unregisterReceiver(notifBroadcastReceiver) } catch (_: Exception) {}
         try { speechRecognizer?.destroy() } catch (_: Exception) {}
         try { nativeTts?.stop(); nativeTts?.shutdown() } catch (_: Exception) {}
         super.onDestroy()
@@ -396,6 +671,10 @@ class MainActivity : AppCompatActivity() {
 
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
+        if (isRobotFullscreen) {
+            evalJs("window.applyRobotFullscreen && window.applyRobotFullscreen(false)")
+            return
+        }
         if (this::webView.isInitialized && webView.canGoBack()) {
             webView.goBack()
         } else {
