@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#050816" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>My AI Robo v19.0 — Ultimate Jarvis HUD</title>
+  <title>My AI Robo v21.0 — Ultimate Jarvis HUD</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icon-192.png" />
   <style>
@@ -1414,7 +1414,7 @@
     }
 
 
-    /* v19.0: Amma Med Done Banner, Floating Voice Timer, Tamil Doc Reader & Meeting Recorder */
+    /* v21.0: Amma Med Done Banner, Floating Voice Timer, Tamil Doc Reader & Meeting Recorder */
     .floating-timer-pill {
       position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
       z-index: 122; display: none; align-items: center; gap: 10px;
@@ -1585,7 +1585,7 @@
   <div class="action-bar" id="actionBar"></div>
 
   <!-- Live Caption -->
-  <div class="caption-box" id="caption">ஹாய் சார்! நான் உங்க ஜார்விஸ் v19.0. Eye Tracking, Touch Emotions, Live Translator, Focus Sounds, Tamil Quiz & System Diagnostics எல்லாம் ரெடியா இருக்கு!</div>
+  <div class="caption-box" id="caption">ஹாய் சார்! நான் உங்க ஜார்விஸ் v21.0. Eye Tracking, Touch Emotions, Live Translator, Focus Sounds, Tamil Quiz & System Diagnostics எல்லாம் ரெடியா இருக்கு!</div>
 
   <!-- Bottom Input Bar -->
   <div class="bottom-bar">
@@ -1992,7 +1992,7 @@
         </button>
       </div>
 
-      <div class="apps-section-title">🚀 v19.0 குடும்பம், டைமர் &amp; மீட்டிங்</div>
+      <div class="apps-section-title">🚀 v21.0 குடும்பம், டைமர் &amp; மீட்டிங்</div>
       <div class="apps-grid">
         <button class="app-tile" onclick="openAppTool('docReaderModal')">
           <span class="tile-ico">📄</span><span class="tile-lbl">தமிழ் வாசிப்பான்</span><span class="tile-sub">மருந்து / பில்</span>
@@ -2224,13 +2224,13 @@
     </div>
   </div>
 
-  <!-- v19.0: Floating Live Countdown Timer Pill -->
+  <!-- v21.0: Floating Live Countdown Timer Pill -->
   <div class="floating-timer-pill" id="floatingTimerPill">
     <span id="floatingTimerText">⏱️ 00:00</span>
     <button type="button" id="btnStopFloatingTimer">⏹ நிறுத்து</button>
   </div>
 
-  <!-- v19.0: Amma Medicine / Routine Confirmation Banner (Desk Robot) -->
+  <!-- v21.0: Amma Medicine / Routine Confirmation Banner (Desk Robot) -->
   <div class="amma-med-banner" id="ammaMedBanner">
     <div class="amma-med-title" id="ammaMedBannerMsg">💊 மாத்திரை நேரம் ஆச்சு அம்மா!</div>
     <button type="button" class="amma-med-done-btn" id="btnAmmaMedDone">✅ போட்டுட்டேன் / முடிஞ்சது</button>
@@ -2240,7 +2240,7 @@
     </div>
   </div>
 
-  <!-- v19.0: Instant Tamil Document / Medicine Camera Reader Modal -->
+  <!-- v21.0: Instant Tamil Document / Medicine Camera Reader Modal -->
   <div class="modal" id="docReaderModal">
     <div class="modal-card">
       <div class="modal-header">
@@ -2271,7 +2271,7 @@
     </div>
   </div>
 
-  <!-- v19.0: Cooking / Kitchen Voice Countdown Timer Modal -->
+  <!-- v21.0: Cooking / Kitchen Voice Countdown Timer Modal -->
   <div class="modal" id="timerModal">
     <div class="modal-card">
       <div class="modal-header">
@@ -2299,7 +2299,7 @@
     </div>
   </div>
 
-  <!-- v19.0: Continuous Meeting Recorder & AI Summary Modal -->
+  <!-- v21.0: Continuous Meeting Recorder & AI Summary Modal -->
   <div class="modal" id="meetingModal">
     <div class="modal-card">
       <div class="modal-header">
@@ -2344,7 +2344,7 @@
       query, orderBy, limit, serverTimestamp, onSnapshot
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const APP_VERSION = "19.0";
+    const APP_VERSION = "21.0";
     // One-time v7.1 Turbo Voice migration: switch to instant Device Voice for zero-delay replies (reversible in Settings)
     if (!localStorage.getItem("robo_v71_fast_voice")) {
       localStorage.setItem("robo_voice_engine", "device");
@@ -3152,7 +3152,13 @@
       firedReminderIds.add(rem.id);
 
       playSciFi("alert");
-      const msg = "சார், ஒரு சின்ன ரிமைண்டர்: " + rem.text;
+      const nowD = new Date();
+      const hr12 = nowD.getHours() % 12 || 12;
+      const mn = nowD.getMinutes();
+      const isAmmaRem = /^💊\s*அம்மா:/i.test(rem.text || "");
+      const cleanRemTitle = (rem.text || "").replace(/^💊\s*அம்மா:\s*/i, "").trim();
+      const timeStrTa = mn === 0 ? `இப்போ ${hr12} மணி ஆகிடுச்சு.` : `இப்போ ${hr12} மணி ${mn} நிமிஷம் ஆகிடுச்சு.`;
+      const msg = `${isAmmaRem ? "அம்மா" : "காளி சார்"}, ${timeStrTa} ${cleanRemTitle}`;
       captionEl.textContent = "⏰ " + msg;
       if ((rem.text || "").startsWith("💊 அம்மா:") && typeof showAmmaMedBanner === "function") {
         showAmmaMedBanner(rem.text);
@@ -3369,8 +3375,24 @@
       } catch (e) { return false; }
     }
 
+    function cleanReminderTitle(raw) {
+      let s = (raw || "").trim();
+      const isAmma = /^💊\s*அம்மா:/i.test(s);
+      if (isAmma) s = s.replace(/^💊\s*அம்மா:\s*/i, "");
+      s = s
+        .replace(/\b(?:tomorrow|today|tonight|morning|afternoon|evening|night|remind\s*me|set\s*reminder|reminder|remainder|naaliki|nalaiku|naalaiku|nalaiki|naalai|innaiku|innaiki|iniki|indru|kalai|kaalai|mathiyam|madhiyam|maalai|malai|iravu|rathiri|raathiri)\b/gi, " ")
+        .replace(/(?:நாளைக்கு|நாளை|இன்னைக்கு|இன்று|காலை|மதியம்|மாலை|இரவு|ராத்திரி|ரிமைண்டர்\s*வை|ரிமைண்டர்|நினைவூட்டு)/gi, " ")
+        .replace(/\b\d{1,2}(?::\d{2})?\s*(?:am|pm|a\.m\.|p\.m\.|manikku|maniku|mani)\b/gi, " ")
+        .replace(/\d{1,2}(?::\d{2})?\s*(?:மணிக்கு|மணி)/gi, " ")
+        .replace(/^\s*(?:at|on|to|for|க்கு|கு)\s+/i, "")
+        .replace(/\s{2,}/g, " ")
+        .trim();
+      if (!s) s = (raw || "").trim().replace(/^💊\s*அம்மா:\s*/i, "");
+      return isAmma ? ("💊 அம்மா: " + s) : s;
+    }
+
     async function saveReminder(text, timeStr, repeat = "once") {
-      const cleanText = (text || "").trim();
+      const cleanText = cleanReminderTitle(text);
       const parsed = new Date(timeStr);
       if (!cleanText || Number.isNaN(parsed.getTime())) return false;
       const rep = (repeat === "daily" || repeat === "weekly") ? repeat : "once";
@@ -3531,7 +3553,7 @@ Live user status:
         const actionRules = `
 Current local date and time: ${getLocalDateTimeContext()}.
 ACTION TAGS (append silently at the very end of your reply ONLY when applicable; never explain the tags):
-1. Set reminder: [[REMINDER|YYYY-MM-DDTHH:MM|Short reminder title]]
+1. Set reminder: [[REMINDER|YYYY-MM-DDTHH:MM|ONLY the clean task/event WITHOUT relative date or time words like நாளைக்கு/இன்னைக்கு/5 மணிக்கு/tomorrow/5pm — e.g. for 'நாளைக்கு 5 மணிக்கு மீட்டிங் இருக்கு', write [[REMINDER|YYYY-MM-DDT17:00|மீட்டிங் இருக்கு]]]]
 2. Save clean memory (no trigger words): [[MEMORY|Clean concise fact]]
 3. Save daily note / to-do: [[NOTE|Short note or task]]
 4. Log expense (numbers only for amount): [[EXPENSE|250|Petrol]]
@@ -6926,7 +6948,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
 
 
     // =========================================================================
-    // v19.0: Amma Medicine Reminder (+ Done Confirmation) + Instant Tamil Doc Reader
+    // v21.0: Amma Medicine Reminder (+ Done Confirmation) + Instant Tamil Doc Reader
     //        + Cooking Voice Countdown Timer + Continuous Meeting Recorder & AI Summary
     // =========================================================================
 
@@ -7392,7 +7414,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
       showToast("💾 Notes-ல் சேமிச்சிட்டேன்!", 2000);
     });
 
-    // --- 5. Voice Commands for v19.0 ---
+    // --- 5. Voice Commands for v21.0 ---
     function tryV18Command(raw) {
       const q = (raw || "").trim();
 

@@ -173,13 +173,26 @@ class AlarmActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         speakReminderLoop()
     }
 
+    private fun buildNaturalReminderSpeech(): String {
+        val cal = java.util.Calendar.getInstance()
+        val hr12 = cal.get(java.util.Calendar.HOUR).let { if (it == 0) 12 else it }
+        val min = cal.get(java.util.Calendar.MINUTE)
+        val isAmma = remTitle.contains("அம்மா:")
+        val cleanTitle = remTitle.replace(Regex("^💊\\s*அம்மா:\\s*"), "").trim()
+        val isTa = remLang.startsWith("ta") || cleanTitle.any { it in '\u0B80'..'\u0BFF' }
+        return if (isTa) {
+            val timePart = if (min == 0) "இப்போ $hr12 மணி ஆகிடுச்சு." else "இப்போ $hr12 மணி $min நிமிஷம் ஆகிடுச்சு."
+            val who = if (isAmma) "அம்மா" else "காளி சார்"
+            "$who, $timePart $cleanTitle"
+        } else {
+            val timePart = if (min == 0) "it is $hr12 o'clock now." else "it is $hr12 $min now."
+            "Kali Sir, $timePart $cleanTitle"
+        }
+    }
+
     private fun speakReminderLoop() {
         if (stopped || repeatCount >= 3) return
-        val spoken = if (remLang.startsWith("ta") || remTitle.any { it in '\u0B80'..'\u0BFF' }) {
-            "சார், ஒரு முக்கியமான ரிமைண்டர். $remTitle"
-        } else {
-            "Sir, you have a reminder. $remTitle"
-        }
+        val spoken = buildNaturalReminderSpeech()
         val params = Bundle().apply {
             putInt(TextToSpeech.Engine.KEY_PARAM_STREAM, AudioManager.STREAM_ALARM)
             putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, 1.0f)
