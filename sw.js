@@ -1,10 +1,11 @@
-const CACHE_NAME = "my-ai-robo-v21.0";
+const CACHE_NAME = "my-ai-robo-v23.0";
 const ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
   "./icon-192.png",
-  "./icon-512.png"
+  "./icon-512.png",
+  "./jarvis-avatar.jpg"
 ];
 
 self.addEventListener("install", (event) => {

@@ -11,8 +11,8 @@ android {
         applicationId = "com.kalirajan.myairobo"
         minSdk = 26
         targetSdk = 34
-        versionCode = 21
-        versionName = "21.0"
+        versionCode = 23
+        versionName = "23.0"
     }
 
     buildTypes {
