@@ -29,8 +29,6 @@ import android.webkit.WebViewClient
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import android.app.SearchManager
-import android.content.BroadcastReceiver
-import android.content.IntentFilter
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
@@ -60,26 +58,13 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
     private var activeVoiceLang: String = "ta-IN"
     private var activeVoicePauseMs: Long = 2200L
     private var isRobotFullscreen: Boolean = false
+    private var keepScreenOnFlag: Boolean = false
     private var sensorManager: SensorManager? = null
     private var accelSensor: Sensor? = null
     private var proxSensor: Sensor? = null
     private var gestureWakeEnabled: Boolean = false
     private var lastGestureWakeMs: Long = 0L
 
-    private val notifBroadcastReceiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context?, intent: Intent?) {
-            if (intent?.action != RoboNotificationService.ACTION_INCOMING_NOTIF) return
-            val app = intent.getStringExtra("app") ?: "App"
-            val sender = intent.getStringExtra("sender") ?: ""
-            val text = intent.getStringExtra("text") ?: ""
-            if (sender.isNotEmpty() && text.isNotEmpty()) {
-                evalJs(
-                    "window.__onNativeNotification && window.__onNativeNotification(" +
-                        "${JSONObject.quote(app)}, ${JSONObject.quote(sender)}, ${JSONObject.quote(text)})"
-                )
-            }
-        }
-    }
     private var fallbackTriedForTurn: Boolean = false
 
     private val fileChooserLauncher = registerForActivityResult(
@@ -275,9 +260,12 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
                         controller.systemBarsBehavior =
                             WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
                         controller.hide(WindowInsetsCompat.Type.systemBars())
-                        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                     } else {
                         controller.show(WindowInsetsCompat.Type.systemBars())
+                    }
+                    if (isRobotFullscreen || keepScreenOnFlag) {
+                        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                    } else {
                         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                     }
                 } catch (_: Exception) {}
@@ -434,36 +422,24 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         fun setGestureWake(enabled: Boolean) {
             runOnUiThread {
                 gestureWakeEnabled = enabled
-                getSharedPreferences(RoboNotificationService.PREF_NAME, Context.MODE_PRIVATE)
+                getSharedPreferences("my_ai_robo_prefs", Context.MODE_PRIVATE)
                     .edit().putBoolean("gesture_wake_on", enabled).apply()
                 if (enabled) registerGestureSensors() else unregisterGestureSensors()
             }
         }
 
         @JavascriptInterface
-        fun setNotifReader(enabled: Boolean) {
-            getSharedPreferences(RoboNotificationService.PREF_NAME, Context.MODE_PRIVATE)
-                .edit().putBoolean(RoboNotificationService.KEY_NOTIF_READER, enabled).apply()
-        }
-
-        @JavascriptInterface
-        fun isNotifAccessGranted(): Boolean {
-            return try {
-                val flat = Settings.Secure.getString(contentResolver, "enabled_notification_listeners") ?: ""
-                flat.contains(packageName)
-            } catch (_: Exception) {
-                false
-            }
-        }
-
-        @JavascriptInterface
-        fun openNotifAccessSettings() {
+        fun setKeepScreenOn(enabled: Boolean) {
             runOnUiThread {
-                try {
-                    startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
-                } catch (_: Exception) {}
+                keepScreenOnFlag = enabled
+                if (isRobotFullscreen || keepScreenOnFlag) {
+                    window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                } else {
+                    window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                }
             }
         }
+
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -567,17 +543,9 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         sensorManager = getSystemService(Context.SENSOR_SERVICE) as? SensorManager
         accelSensor = sensorManager?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
         proxSensor = sensorManager?.getDefaultSensor(Sensor.TYPE_PROXIMITY)
-        gestureWakeEnabled = getSharedPreferences(RoboNotificationService.PREF_NAME, Context.MODE_PRIVATE)
+        gestureWakeEnabled = getSharedPreferences("my_ai_robo_prefs", Context.MODE_PRIVATE)
             .getBoolean("gesture_wake_on", false)
 
-        try {
-            ContextCompat.registerReceiver(
-                this,
-                notifBroadcastReceiver,
-                IntentFilter(RoboNotificationService.ACTION_INCOMING_NOTIF),
-                ContextCompat.RECEIVER_NOT_EXPORTED
-            )
-        } catch (_: Exception) {}
 
         webView.loadUrl(appUrl)
     }
@@ -663,7 +631,6 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
 
     override fun onDestroy() {
         unregisterGestureSensors()
-        try { unregisterReceiver(notifBroadcastReceiver) } catch (_: Exception) {}
         try { speechRecognizer?.destroy() } catch (_: Exception) {}
         try { nativeTts?.stop(); nativeTts?.shutdown() } catch (_: Exception) {}
         super.onDestroy()

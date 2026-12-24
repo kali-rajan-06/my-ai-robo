@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#050816" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>My AI Robo v14.0 — Ultimate Jarvis HUD</title>
+  <title>My AI Robo v16.0 — Ultimate Jarvis HUD</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icon-192.png" />
   <style>
@@ -1522,7 +1522,7 @@
   <div class="action-bar" id="actionBar"></div>
 
   <!-- Live Caption -->
-  <div class="caption-box" id="caption">ஹாய் சார்! நான் உங்க ஜார்விஸ் v14.0. Eye Tracking, Touch Emotions, Live Translator, Focus Sounds, Tamil Quiz & System Diagnostics எல்லாம் ரெடியா இருக்கு!</div>
+  <div class="caption-box" id="caption">ஹாய் சார்! நான் உங்க ஜார்விஸ் v16.0. Eye Tracking, Touch Emotions, Live Translator, Focus Sounds, Tamil Quiz & System Diagnostics எல்லாம் ரெடியா இருக்கு!</div>
 
   <!-- Bottom Input Bar -->
   <div class="bottom-bar">
@@ -1947,8 +1947,8 @@
         <button class="app-tile" id="tileGestureWake" onclick="toggleGestureWakeFromMenu()">
           <span class="tile-ico">👋</span><span class="tile-lbl">Wave / Shake</span><span class="tile-sub">கை அசை மைக்</span>
         </button>
-        <button class="app-tile" id="tileNotifRead" onclick="toggleNotifReaderFromMenu()">
-          <span class="tile-ico">🔔</span><span class="tile-lbl">Notif Reader</span><span class="tile-sub">WA / SMS வாசி</span>
+        <button class="app-tile" id="tileDeskAlways" onclick="triggerDockBtn('btnDeskMode')">
+          <span class="tile-ico">🖥️</span><span class="tile-lbl">Desk Always</span><span class="tile-sub">Screen Awake</span>
         </button>
         <button class="app-tile" id="tileTorchQuick" onclick="toggleTorchQuickFromMenu()">
           <span class="tile-ico">🔦</span><span class="tile-lbl">Torch லைட்</span><span class="tile-sub">ON / OFF</span>
@@ -2162,7 +2162,7 @@
       query, orderBy, limit, serverTimestamp, onSnapshot
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const APP_VERSION = "14.0";
+    const APP_VERSION = "16.0";
     // One-time v7.1 Turbo Voice migration: switch to instant Device Voice for zero-delay replies (reversible in Settings)
     if (!localStorage.getItem("robo_v71_fast_voice")) {
       localStorage.setItem("robo_voice_engine", "device");
@@ -4779,6 +4779,10 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
     function applyDeskMode() {
       document.body.classList.toggle("desk-mode", deskModeOn);
       if (btnDeskMode) btnDeskMode.classList.toggle("active-toggle", deskModeOn);
+      document.getElementById("tileDeskAlways")?.classList.toggle("active-tile", deskModeOn);
+      if (window.AndroidRobo?.setKeepScreenOn) {
+        try { window.AndroidRobo.setKeepScreenOn(deskModeOn); } catch (e) {}
+      }
       if (deskModeOn) requestDeskWakeLock();
       else releaseDeskWakeLock();
     }
@@ -6148,20 +6152,16 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
     // =========================================================================
     let torchOnState = false;
     let gestureWakeOn = localStorage.getItem("robo_gesture_wake") === "true";
-    let notifReaderOn = localStorage.getItem("robo_notif_reader") === "true";
 
     function syncV13Tiles() {
       document.getElementById("tileGestureWake")?.classList.toggle("active-tile", gestureWakeOn);
-      document.getElementById("tileNotifRead")?.classList.toggle("active-tile", notifReaderOn);
+      document.getElementById("tileDeskAlways")?.classList.toggle("active-tile", deskModeOn);
       document.getElementById("tileTorchQuick")?.classList.toggle("active-tile", torchOnState);
     }
 
     // Restore saved gesture & notif reader flags to Native bridge on startup
     if (window.AndroidRobo?.setGestureWake) {
       try { window.AndroidRobo.setGestureWake(gestureWakeOn); } catch (e) {}
-    }
-    if (window.AndroidRobo?.setNotifReader) {
-      try { window.AndroidRobo.setNotifReader(notifReaderOn); } catch (e) {}
     }
     document.getElementById("btnAppsMenu")?.addEventListener("click", syncV13Tiles);
 
@@ -6177,22 +6177,6 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
       showToast(gestureWakeOn ? "👋 Wave / Shake to Talk ON!" : "Wave / Shake OFF", 2200);
     };
 
-    window.toggleNotifReaderFromMenu = () => {
-      closeModal("appsModal");
-      if (!window.AndroidRobo?.setNotifReader) {
-        return showToast("இந்த வசதி Android APK-ல மட்டும் வேலை செய்யும் சார்.", 2400);
-      }
-      if (!notifReaderOn && window.AndroidRobo.isNotifAccessGranted && !window.AndroidRobo.isNotifAccessGranted()) {
-        showToast("🔔 Settings-ல 'My AI Robo' Notification Access ஆன் பண்ணிட்டு திரும்ப வாங்க!", 3800);
-        try { window.AndroidRobo.openNotifAccessSettings(); } catch (e) {}
-        return;
-      }
-      notifReaderOn = !notifReaderOn;
-      localStorage.setItem("robo_notif_reader", notifReaderOn);
-      try { window.AndroidRobo.setNotifReader(notifReaderOn); } catch (e) {}
-      syncV13Tiles();
-      showToast(notifReaderOn ? "🔔 WhatsApp / SMS Notification Reader ON!" : "Notification Reader OFF", 2200);
-    };
 
     window.toggleTorchQuickFromMenu = () => {
       closeModal("appsModal");
@@ -6214,13 +6198,6 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
       startListening();
     };
 
-    // #5 Native WhatsApp / SMS Notification Reader Callback
-    window.__onNativeNotification = (app, sender, text) => {
-      if (!notifReaderOn || isListening) return;
-      const msg = `🔔 சார், ${sender} கிட்ட இருந்து ${app} மெசேஜ்: ${text}`;
-      captionEl.textContent = msg;
-      speak(msg);
-    };
 
     function tryV13NativeCommand(raw) {
       const q = (raw || "").trim();
@@ -6499,6 +6476,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
     function executeRemoteCommand(cmd) {
       const t = cmd.type, v = cmd.value || "";
       if (t === "voice_note" && cmd.audio) {
+        if (isListening) stopListening();
         stopSpeaking();
         playSciFi("alert");
         const who = cmd.fromRole === "desk" ? "🏠 வீட்டுல இருந்து பதில் குரல்!" : "📱 மெயின் போன்ல இருந்து குரல் மெசேஜ்!";
@@ -6513,6 +6491,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
         return;
       }
       if (t === "speak" && v) {
+        if (isListening) stopListening();
         playSciFi("alert");
         captionEl.textContent = "📡 " + v;
         showIncomingIntercomBanner("📡 " + v, "", v);
