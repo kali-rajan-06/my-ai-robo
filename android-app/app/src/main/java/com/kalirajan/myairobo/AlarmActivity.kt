@@ -5,6 +5,8 @@ import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
 import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -28,10 +30,13 @@ class AlarmActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     private var repeatCount = 0
     private var stopped = false
 
+    private var audioManager: AudioManager? = null
+    private var origAlarmVol: Int = -1
+    private var focusRequest: AudioFocusRequest? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // Wake screen & show above lock screen
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
             setShowWhenLocked(true)
             setTurnScreenOn(true)
@@ -52,7 +57,8 @@ class AlarmActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         remTitle = intent.getStringExtra("rem_title") ?: remTitle
         remLang = intent.getStringExtra("rem_lang") ?: remLang
 
-        // Clean Jarvis HUD Alarm Layout (No XML inflation failures)
+        boostAlarmAudio()
+
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
@@ -94,8 +100,49 @@ class AlarmActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         vibrateAlert()
         tts = TextToSpeech(this, this)
 
-        // Auto-close after 45 seconds if unattended
         handler.postDelayed({ stopAndFinish() }, 45_000L)
+    }
+
+    private fun boostAlarmAudio() {
+        try {
+            val am = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+            audioManager = am
+            val maxVol = am.getStreamMaxVolume(AudioManager.STREAM_ALARM)
+            val curVol = am.getStreamVolume(AudioManager.STREAM_ALARM)
+            val targetVol = ((maxVol * 0.92f).toInt()).coerceAtLeast(1)
+            if (curVol < targetVol) {
+                origAlarmVol = curVol
+                am.setStreamVolume(AudioManager.STREAM_ALARM, targetVol, 0)
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                val attrs = AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ALARM)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                    .build()
+                val req = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
+                    .setAudioAttributes(attrs)
+                    .build()
+                focusRequest = req
+                am.requestAudioFocus(req)
+            } else {
+                @Suppress("DEPRECATION")
+                am.requestAudioFocus(null, AudioManager.STREAM_ALARM, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
+            }
+        } catch (_: Exception) {}
+    }
+
+    private fun restoreAlarmAudio() {
+        try {
+            val am = audioManager ?: return
+            if (origAlarmVol >= 0) {
+                am.setStreamVolume(AudioManager.STREAM_ALARM, origAlarmVol, 0)
+                origAlarmVol = -1
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                focusRequest?.let { am.abandonAudioFocusRequest(it) }
+                focusRequest = null
+            }
+        } catch (_: Exception) {}
     }
 
     private fun vibrateAlert() {
@@ -113,10 +160,10 @@ class AlarmActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
     override fun onInit(status: Int) {
         if (status != TextToSpeech.SUCCESS || stopped) return
-        val hasTamil = remTitle.any { it in '஀'..'௿' }
+        val hasTamil = remTitle.any { it in '\u0B80'..'\u0BFF' }
         val locale = if (hasTamil || remLang.startsWith("ta")) Locale("ta", "IN") else Locale("en", "IN")
         tts?.language = locale
-        tts?.setSpeechRate(1.0f)
+        tts?.setSpeechRate(0.95f)
         tts?.setAudioAttributes(
             AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_ALARM)
@@ -128,12 +175,16 @@ class AlarmActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
     private fun speakReminderLoop() {
         if (stopped || repeatCount >= 3) return
-        val spoken = if (remLang.startsWith("ta") || remTitle.any { it in '஀'..'௿' }) {
+        val spoken = if (remLang.startsWith("ta") || remTitle.any { it in '\u0B80'..'\u0BFF' }) {
             "சார், ஒரு முக்கியமான ரிமைண்டர். $remTitle"
         } else {
             "Sir, you have a reminder. $remTitle"
         }
-        tts?.speak(spoken, TextToSpeech.QUEUE_FLUSH, null, "robo_alarm_$repeatCount")
+        val params = Bundle().apply {
+            putInt(TextToSpeech.Engine.KEY_PARAM_STREAM, AudioManager.STREAM_ALARM)
+            putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, 1.0f)
+        }
+        tts?.speak(spoken, TextToSpeech.QUEUE_FLUSH, params, "robo_alarm_$repeatCount")
         repeatCount++
         if (repeatCount < 3) {
             handler.postDelayed({ speakReminderLoop() }, 6500L)
@@ -144,6 +195,7 @@ class AlarmActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         stopped = true
         handler.removeCallbacksAndMessages(null)
         try { tts?.stop(); tts?.shutdown() } catch (_: Exception) {}
+        restoreAlarmAudio()
         finish()
     }
 
@@ -151,6 +203,7 @@ class AlarmActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         stopped = true
         handler.removeCallbacksAndMessages(null)
         try { tts?.stop(); tts?.shutdown() } catch (_: Exception) {}
+        restoreAlarmAudio()
         super.onDestroy()
     }
 }

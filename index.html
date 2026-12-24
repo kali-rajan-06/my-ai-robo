@@ -3,12 +3,14 @@
 <head>
   <link rel="preconnect" href="https://generativelanguage.googleapis.com" crossorigin />
   <link rel="preconnect" href="https://api.open-meteo.com" crossorigin />
+  <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin />
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#050816" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>My AI Robo v16.0 — Ultimate Jarvis HUD</title>
+  <title>My AI Robo v19.0 — Ultimate Jarvis HUD</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icon-192.png" />
   <style>
@@ -1411,6 +1413,67 @@
       background: rgba(0,0,0,0.3);
     }
 
+
+    /* v19.0: Amma Med Done Banner, Floating Voice Timer, Tamil Doc Reader & Meeting Recorder */
+    .floating-timer-pill {
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+      z-index: 122; display: none; align-items: center; gap: 10px;
+      padding: 8px 16px; border-radius: 999px;
+      background: rgba(15, 23, 42, 0.94); border: 1.5px solid #f59e0b;
+      color: #fef3c7; font-weight: 700; font-size: 0.95rem;
+      box-shadow: 0 8px 24px rgba(245, 158, 11, 0.35);
+      backdrop-filter: blur(8px);
+    }
+    .floating-timer-pill.show { display: flex; }
+    .floating-timer-pill.ringing {
+      background: rgba(185, 28, 28, 0.96); border-color: #fca5a5; color: #fff;
+      animation: timerPulse 0.8s infinite alternate;
+    }
+    @keyframes timerPulse { from { transform: translateX(-50%) scale(1); } to { transform: translateX(-50%) scale(1.06); } }
+    .floating-timer-pill button {
+      border: none; border-radius: 999px; padding: 4px 10px;
+      background: #ef4444; color: #fff; font-weight: 700; cursor: pointer; font-size: 0.78rem;
+    }
+
+    .amma-med-banner {
+      position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
+      z-index: 125; width: min(92vw, 440px); display: none;
+      background: linear-gradient(145deg, rgba(6, 78, 59, 0.97), rgba(15, 23, 42, 0.98));
+      border: 2px solid #34d399; border-radius: 20px; padding: 16px;
+      box-shadow: 0 14px 40px rgba(16, 185, 129, 0.45); text-align: center;
+    }
+    .amma-med-banner.show { display: block; }
+    .amma-med-title { font-size: 1.15rem; font-weight: 800; color: #a7f3d0; margin-bottom: 12px; }
+    .amma-med-done-btn {
+      width: 100%; padding: 15px 14px; border: none; border-radius: 14px;
+      background: linear-gradient(135deg, #10b981, #059669); color: #fff;
+      font-size: 1.1rem; font-weight: 800; cursor: pointer;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.4);
+    }
+
+    .timer-preset-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
+    .timer-preset-btn {
+      padding: 10px 6px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.06); color: #e2e8f0; font-weight: 700; cursor: pointer;
+    }
+    .timer-big-display {
+      font-size: 2.5rem; font-weight: 800; text-align: center; letter-spacing: 2px;
+      color: var(--accent, #00f0ff); margin: 8px 0 12px; font-variant-numeric: tabular-nums;
+    }
+    .v18-result-box {
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 12px; padding: 12px; margin-top: 10px; font-size: 0.92rem;
+      line-height: 1.55; max-height: 240px; overflow-y: auto; white-space: pre-wrap; color: #f1f5f9;
+    }
+    .meeting-rec-btn {
+      width: 100%; padding: 14px; border: none; border-radius: 14px;
+      background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff;
+      font-size: 1rem; font-weight: 800; cursor: pointer;
+    }
+    .meeting-rec-btn.recording {
+      background: linear-gradient(135deg, #dc2626, #991b1b);
+      box-shadow: 0 0 18px rgba(239, 68, 68, 0.55);
+    }
   </style>
 </head>
 <body data-theme="mark85-cyan">
@@ -1522,7 +1585,7 @@
   <div class="action-bar" id="actionBar"></div>
 
   <!-- Live Caption -->
-  <div class="caption-box" id="caption">ஹாய் சார்! நான் உங்க ஜார்விஸ் v16.0. Eye Tracking, Touch Emotions, Live Translator, Focus Sounds, Tamil Quiz & System Diagnostics எல்லாம் ரெடியா இருக்கு!</div>
+  <div class="caption-box" id="caption">ஹாய் சார்! நான் உங்க ஜார்விஸ் v19.0. Eye Tracking, Touch Emotions, Live Translator, Focus Sounds, Tamil Quiz & System Diagnostics எல்லாம் ரெடியா இருக்கு!</div>
 
   <!-- Bottom Input Bar -->
   <div class="bottom-bar">
@@ -1929,6 +1992,19 @@
         </button>
       </div>
 
+      <div class="apps-section-title">🚀 v19.0 குடும்பம், டைமர் &amp; மீட்டிங்</div>
+      <div class="apps-grid">
+        <button class="app-tile" onclick="openAppTool('docReaderModal')">
+          <span class="tile-ico">📄</span><span class="tile-lbl">தமிழ் வாசிப்பான்</span><span class="tile-sub">மருந்து / பில்</span>
+        </button>
+        <button class="app-tile" onclick="openAppTool('timerModal')">
+          <span class="tile-ico">⏱️</span><span class="tile-lbl">Voice Timer</span><span class="tile-sub">சமையல் / குக்கர்</span>
+        </button>
+        <button class="app-tile" onclick="openAppTool('meetingModal')">
+          <span class="tile-ico">🎙️</span><span class="tile-lbl">Meeting Notes</span><span class="tile-sub">AI சுருக்கம்</span>
+        </button>
+      </div>
+
       <div class="apps-section-title">📡 v14.0 Intercom, Mood &amp; AI Art</div>
       <div class="apps-grid">
         <button class="app-tile" onclick="openAppTool('remoteModal')">
@@ -2108,6 +2184,18 @@
       </div>
 
       <div id="mainControllerDeck">
+        <div class="apps-section-title">💊 அம்மாவுக்கு Medicine / Routine Reminder அனுப்பு</div>
+        <div class="field" style="display:flex;flex-direction:column;gap:6px;">
+          <input type="text" id="ammaMedText" placeholder="உதா: மதியம் மாத்திரை போடுங்க" />
+          <div style="display:flex;gap:6px;align-items:center;">
+            <input type="time" id="ammaMedTime" style="flex:1;" />
+            <label style="display:flex;align-items:center;gap:4px;font-size:0.8rem;white-space:nowrap;">
+              <input type="checkbox" id="ammaMedDaily" checked /> தினமும்
+            </label>
+            <button class="btn-primary" id="btnSendAmmaMed" type="button" style="width:auto;padding:0 12px;">⏰ செட்</button>
+          </div>
+        </div>
+
         <div class="apps-section-title">🎵 வீட்டு போன்ல பாட்டு போடு (Remote YouTube)</div>
         <div class="field" style="display:flex;gap:6px;">
           <input type="text" id="remoteSongInput" placeholder="உதா: சுப்ரபாதம் / இளையராஜா" style="flex:1;" />
@@ -2132,6 +2220,100 @@
           <button class="remote-mini-btn" onclick="sendRemoteCmd('brightness','0.9')">☀️ Bright</button>
           <button class="remote-mini-btn" onclick="sendRemoteCmd('emotion','love')">😍 Mood</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- v19.0: Floating Live Countdown Timer Pill -->
+  <div class="floating-timer-pill" id="floatingTimerPill">
+    <span id="floatingTimerText">⏱️ 00:00</span>
+    <button type="button" id="btnStopFloatingTimer">⏹ நிறுத்து</button>
+  </div>
+
+  <!-- v19.0: Amma Medicine / Routine Confirmation Banner (Desk Robot) -->
+  <div class="amma-med-banner" id="ammaMedBanner">
+    <div class="amma-med-title" id="ammaMedBannerMsg">💊 மாத்திரை நேரம் ஆச்சு அம்மா!</div>
+    <button type="button" class="amma-med-done-btn" id="btnAmmaMedDone">✅ போட்டுட்டேன் / முடிஞ்சது</button>
+    <div style="margin-top:8px;display:flex;justify-content:center;gap:12px;">
+      <button type="button" class="remote-mini-btn" id="btnAmmaMedReplay">🔊 மறுபடி கேள்</button>
+      <button type="button" class="remote-mini-btn" id="btnAmmaMedClose">✕ மூடு</button>
+    </div>
+  </div>
+
+  <!-- v19.0: Instant Tamil Document / Medicine Camera Reader Modal -->
+  <div class="modal" id="docReaderModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>📄 கேமரா தமிழ் வாசிப்பான்</h3>
+        <button class="icon-btn" onclick="stopDocLiveCam();closeModal('docReaderModal')">✕</button>
+      </div>
+      <small style="display:block;opacity:0.8;margin-bottom:10px;">மருந்து அட்டை, கடிதம், பில் அல்லது ஆங்கிலப் பக்கத்தைப் போட்டோ எடுத்தால் எளிய தமிழில் படித்துச் சொல்லும்.</small>
+      <div style="display:flex;gap:8px;margin-bottom:10px;">
+        <button type="button" class="btn-primary" id="btnDocCam" style="flex:1;">📸 கேமரா எடு</button>
+        <button type="button" class="btn-secondary" id="btnDocGallery" style="flex:1;">🖼️ கேலரி</button>
+      </div>
+      <input type="file" id="docCamInput" accept="image/*" capture="environment" style="display:none;" />
+      <input type="file" id="docGalleryInput" accept="image/*" style="display:none;" />
+      <div id="docLiveCamWrap" style="display:none;margin-bottom:8px;text-align:center;">
+        <video id="docLiveVideo" autoplay playsinline muted style="width:100%;max-height:220px;border-radius:12px;background:#000;object-fit:cover;"></video>
+        <div style="display:flex;gap:8px;margin-top:6px;">
+          <button type="button" class="btn-primary" id="btnDocSnapLive" style="flex:1;">📸 போட்டோ எடு &amp; படி</button>
+          <button type="button" class="btn-secondary" id="btnDocCancelLive" style="width:auto;padding:0 14px;">✕</button>
+        </div>
+      </div>
+      <div id="docReaderStatus" style="font-size:0.86rem;opacity:0.85;text-align:center;"></div>
+      <img id="docReaderPreview" alt="Document preview" style="display:none;width:100%;max-height:170px;object-fit:contain;border-radius:10px;margin-top:8px;background:#000;" />
+      <div id="docReaderResult" class="v18-result-box" style="display:none;"></div>
+      <div id="docReaderActions" style="display:none;gap:8px;margin-top:10px;">
+        <button type="button" class="btn-primary" id="btnDocReadAloud" style="flex:1;">🔊 மறுபடி படி</button>
+        <button type="button" class="btn-secondary" id="btnDocSaveNote" style="flex:1;">💾 Notes-ல சேமி</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- v19.0: Cooking / Kitchen Voice Countdown Timer Modal -->
+  <div class="modal" id="timerModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>⏱️ சமையல் / Voice Timer</h3>
+        <button class="icon-btn" onclick="closeModal('timerModal')">✕</button>
+      </div>
+      <div class="timer-big-display" id="timerModalDisplay">00:00</div>
+      <div class="field" style="margin-bottom:8px;">
+        <input type="text" id="timerLabelInput" placeholder="பெயர் (உதா: குக்கர் / பால் / டீ)" />
+      </div>
+      <div class="timer-preset-grid">
+        <button type="button" class="timer-preset-btn" onclick="startCountdownTimer(60)">1 நிமிடம்</button>
+        <button type="button" class="timer-preset-btn" onclick="startCountdownTimer(180)">3 நிமிடம்</button>
+        <button type="button" class="timer-preset-btn" onclick="startCountdownTimer(300)">5 நிமிடம்</button>
+        <button type="button" class="timer-preset-btn" onclick="startCountdownTimer(600)">10 நிமிடம்</button>
+        <button type="button" class="timer-preset-btn" onclick="startCountdownTimer(900)">15 நிமிடம்</button>
+        <button type="button" class="timer-preset-btn" onclick="startCountdownTimer(1800)">30 நிமிடம்</button>
+      </div>
+      <div style="display:flex;gap:6px;margin-top:8px;">
+        <input type="number" id="timerCustomMin" min="0" max="180" placeholder="நிமிடம்" style="flex:1;" />
+        <input type="number" id="timerCustomSec" min="0" max="59" placeholder="நொடி" style="flex:1;" />
+        <button type="button" class="btn-primary" id="btnStartCustomTimer" style="width:auto;padding:0 14px;">▶️ தொடங்கு</button>
+      </div>
+      <button type="button" class="btn-secondary" id="btnStopModalTimer" style="width:100%;margin-top:10px;display:none;">⏹ டைமர் நிறுத்து</button>
+    </div>
+  </div>
+
+  <!-- v19.0: Continuous Meeting Recorder & AI Summary Modal -->
+  <div class="modal" id="meetingModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>🎙️ Meeting Recorder &amp; AI சுருக்கம்</h3>
+        <button class="icon-btn" onclick="closeModal('meetingModal')">✕</button>
+      </div>
+      <small style="display:block;opacity:0.8;margin-bottom:10px;">நிறுத்தாமல் 30 நிமிடம் வரை ரெக்கார்ட் செய்து (10 நிமிடப் பகுதிகளாக), Gemini மூலம் முக்கியப் பாயிண்டுகளை Notes-ல் சேமிக்கும்.</small>
+      <div class="timer-big-display" id="meetingClock" style="font-size:2rem;">00:00</div>
+      <button type="button" class="meeting-rec-btn" id="btnMeetingToggle">🎙️ Meeting ரெக்கார்டிங் தொடங்கு</button>
+      <div id="meetingStatus" style="font-size:0.85rem;opacity:0.85;text-align:center;margin-top:8px;"></div>
+      <div id="meetingSummaryBox" class="v18-result-box" style="display:none;"></div>
+      <div id="meetingActions" style="display:none;gap:8px;margin-top:10px;">
+        <button type="button" class="btn-primary" id="btnMeetingSpeak" style="flex:1;">🔊 வாசி</button>
+        <button type="button" class="btn-secondary" id="btnMeetingSaveNote" style="flex:1;">💾 Notes-ல சேமி</button>
       </div>
     </div>
   </div>
@@ -2162,7 +2344,7 @@
       query, orderBy, limit, serverTimestamp, onSnapshot
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const APP_VERSION = "16.0";
+    const APP_VERSION = "19.0";
     // One-time v7.1 Turbo Voice migration: switch to instant Device Voice for zero-delay replies (reversible in Settings)
     if (!localStorage.getItem("robo_v71_fast_voice")) {
       localStorage.setItem("robo_voice_engine", "device");
@@ -2972,6 +3154,9 @@
       playSciFi("alert");
       const msg = "சார், ஒரு சின்ன ரிமைண்டர்: " + rem.text;
       captionEl.textContent = "⏰ " + msg;
+      if ((rem.text || "").startsWith("💊 அம்மா:") && typeof showAmmaMedBanner === "function") {
+        showAmmaMedBanner(rem.text);
+      }
       // If Native APK is running, AlarmActivity speaks via Native TTS to avoid double voice
       if (!window.AndroidRobo?.isNativeApp?.()) {
         speak(msg);
@@ -3135,22 +3320,25 @@
     // Init Firebase
     async function initDB() {
       try {
-        const chatSnap = await getDocs(query(collection(db, "chats"), orderBy("createdAt", "desc"), limit(15)));
-        const recent = [];
-        chatSnap.forEach(d => {
-          const c = d.data();
-          recent.push({ role: c.role === "user" ? "user" : "model", parts: [{ text: c.text || "" }] });
-        });
-        chatMemory = sanitizeChatHistory(recent.reverse());
-
-        await refreshMemories();
-        await refreshContacts();
-        await refreshNotes();
-        await refreshExpenses();
         startRealtimeReminders();
-
+        const [chatRes] = await Promise.allSettled([
+          getDocs(query(collection(db, "chats"), orderBy("createdAt", "desc"), limit(15))),
+          refreshMemories(),
+          refreshContacts(),
+          refreshNotes(),
+          refreshExpenses()
+        ]);
+        if (chatRes.status === "fulfilled") {
+          const recent = [];
+          chatRes.value.forEach(d => {
+            const c = d.data();
+            recent.push({ role: c.role === "user" ? "user" : "model", parts: [{ text: c.text || "" }] });
+          });
+          chatMemory = sanitizeChatHistory(recent.reverse());
+        }
         dbDot.classList.remove("offline");
-        statusText.textContent = "Cloud DB • v" + APP_VERSION + (window.AndroidRobo?.isNativeApp?.() ? " 📱" : "");
+        const role = typeof getDeviceRole === "function" ? getDeviceRole() : "main";
+        statusText.textContent = "Cloud DB • v" + APP_VERSION + (role === "desk" ? " 🤖" : (window.AndroidRobo?.isNativeApp?.() ? " 📱" : ""));
       } catch (e) {
         dbDot.classList.add("offline");
         statusText.textContent = "DB பிழை";
@@ -5004,6 +5192,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
       const q = (text || "").trim();
       if (/(டைமர் நிறுத்து|cancel timer|stop timer|டைமர் கேன்சல்)/i.test(q)) {
         cancelOfflineTimer(true);
+        if (typeof window.stopCountdownTimer === "function") window.stopCountdownTimer();
         const msg = micLang !== "en-GB" ? "டைமர் நிறுத்திட்டேன் சார்." : "Timer cancelled Sir.";
         captionEl.textContent = msg;
         speak(msg);
@@ -5025,6 +5214,10 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
       if (secMatch) { partsTa.push(`${secMatch[1]} செகண்ட்`); partsEn.push(`${secMatch[1]} sec`); }
       const labelTa = partsTa.join(" ");
       const labelEn = partsEn.join(" ");
+      if (typeof window.startCountdownTimer === "function") {
+        window.startCountdownTimer(total, micLang !== "en-GB" ? labelTa : labelEn);
+        return true;
+      }
       startOfflineTimer(total, micLang !== "en-GB" ? labelTa : labelEn);
       const msg = micLang !== "en-GB"
         ? `⏱️ சரி சார்! ${labelTa} டைமர் ஸ்டார்ட் பண்ணிட்டேன்.`
@@ -5595,7 +5788,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
       }
       // 0. v13.0: Native Android Voice Commands (Music Auto-Play, Media Control, Torch, Volume, Brightness)
       if (typeof tryV13NativeCommand === "function") {
-        const handled = tryV13NativeCommand(q) || (typeof tryV14Command === "function" && tryV14Command(q));
+        const handled = tryV13NativeCommand(q) || (typeof tryV14Command === "function" && tryV14Command(q)) || (typeof tryV18Command === "function" && tryV18Command(q));
         if (handled) return true;
       }
 
@@ -6518,6 +6711,27 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
       if (t === "fullscreen") { applyRobotFullscreen(v === "on"); return; }
       if (t === "eye_track") { btnEyeTrack?.click(); return; }
       if (t === "emotion") { triggerRandomEmotion(); return; }
+      if (t === "set_amma_reminder" && v) {
+        try {
+          const info = JSON.parse(v);
+          const fullText = "💊 அம்மா: " + (info.text || "மாத்திரை போடுங்க");
+          const rep = info.daily ? "daily" : "once";
+          saveReminder(fullText, info.timeIso, rep);
+          playSciFi("alert");
+          captionEl.textContent = `💊 அம்மா ரிமைண்டர் செட்: ${info.text} (${info.timeLabel})`;
+          speak(`அம்மாவுக்கு ${info.timeLabel} மணிக்கு ${info.text} ரிமைண்டர் செட் பண்ணிட்டேன்!`);
+        } catch (e) {}
+        return;
+      }
+      if (t === "med_done" && v) {
+        if (isListening) stopListening();
+        playSciFi("alert");
+        const clean = v.replace(/^💊\s*அம்மா:\s*/i, "");
+        captionEl.textContent = `✅ அம்மா முடிச்சுட்டாங்க: ${clean}`;
+        showToast(`✅ அம்மா கன்ஃபர்ம்: ${clean}`, 5000);
+        speak(`சார், அம்மா ${clean} முடிச்சுட்டாங்கனு அனுப்பிருக்காங்க!`);
+        return;
+      }
       if (t === "chime") {
         playSciFi("alert");
         speak("சார், மெயின் போன்ல இருந்து அழைப்பு வருது!");
@@ -6597,7 +6811,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
     };
 
     setInterval(() => {
-      if (!autoMoodOn || isListening || isSpeaking || isThinking || eyeTrackOn) return;
+      if (document.hidden || !autoMoodOn || isListening || isSpeaking || isThinking || eyeTrackOn) return;
       const eyesEl = document.querySelector(".eyes");
       if (!eyesEl) return;
       const hr = new Date().getHours();
@@ -6707,6 +6921,531 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
         captionEl.textContent = "📡 வீட்டு போன்ல பேச அனுப்பியாச்சு: " + m[1].trim();
         return true;
       }
+      return false;
+    }
+
+
+    // =========================================================================
+    // v19.0: Amma Medicine Reminder (+ Done Confirmation) + Instant Tamil Doc Reader
+    //        + Cooking Voice Countdown Timer + Continuous Meeting Recorder & AI Summary
+    // =========================================================================
+
+    // --- 1. Amma Medicine / Routine Reminder (Main -> Desk + Done Confirmation) ---
+    let activeAmmaMedText = "";
+    function showAmmaMedBanner(remText) {
+      activeAmmaMedText = remText || "💊 அம்மா: மாத்திரை";
+      const clean = activeAmmaMedText.replace(/^💊\s*அம்மா:\s*/i, "");
+      const m = document.getElementById("ammaMedBannerMsg");
+      if (m) m.textContent = "💊 " + clean;
+      document.getElementById("ammaMedBanner")?.classList.add("show");
+    }
+
+    document.getElementById("btnAmmaMedDone")?.addEventListener("click", async () => {
+      document.getElementById("ammaMedBanner")?.classList.remove("show");
+      await window.sendRemoteCmd("med_done", activeAmmaMedText || "மாத்திரை");
+      showToast("✅ மகனுக்கு தகவல் அனுப்பியாச்சு!", 2400);
+      speak("ரொம்ப நல்லது அம்மா! மகனுக்கு சொல்லிட்டேன்.");
+    });
+    document.getElementById("btnAmmaMedReplay")?.addEventListener("click", () => {
+      const clean = (activeAmmaMedText || "மாத்திரை போடுங்க").replace(/^💊\s*அம்மா:\s*/i, "");
+      speak("அம்மா, " + clean);
+    });
+    document.getElementById("btnAmmaMedClose")?.addEventListener("click", () => {
+      document.getElementById("ammaMedBanner")?.classList.remove("show");
+    });
+
+    function buildNextTimeIso(hh, mm) {
+      const now = new Date();
+      const target = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh, mm, 0, 0);
+      if (target.getTime() <= now.getTime() + 15000) target.setDate(target.getDate() + 1);
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${target.getFullYear()}-${pad(target.getMonth() + 1)}-${pad(target.getDate())}T${pad(target.getHours())}:${pad(target.getMinutes())}`;
+    }
+
+    async function sendAmmaMedReminder(text, hh, mm, daily = true) {
+      const timeIso = buildNextTimeIso(hh, mm);
+      const pad = (n) => String(n).padStart(2, "0");
+      const hr12 = hh % 12 || 12;
+      const ampm = hh >= 12 ? "PM" : "AM";
+      const timeLabel = `${hr12}:${pad(mm)} ${ampm}`;
+      const payload = JSON.stringify({ text, timeIso, timeLabel, daily });
+      if (getDeviceRole() === "desk") {
+        await saveReminder("💊 அம்மா: " + text, timeIso, daily ? "daily" : "once");
+        showToast(`💊 அம்மா ரிமைண்டர் செட்: ${timeLabel}`, 2500);
+        return true;
+      }
+      const ok = await window.sendRemoteCmd("set_amma_reminder", payload);
+      if (ok) showToast(`💊 வீட்டு Robot-ல் ${timeLabel} ரிமைண்டர் செட்!`, 2600);
+      return ok;
+    }
+
+    document.getElementById("btnSendAmmaMed")?.addEventListener("click", async () => {
+      const txtEl = document.getElementById("ammaMedText");
+      const timeEl = document.getElementById("ammaMedTime");
+      const dailyEl = document.getElementById("ammaMedDaily");
+      const text = txtEl.value.trim();
+      const tVal = timeEl.value;
+      if (!text || !tVal) return showToast("மாத்திரை பெயர் & நேரம் இரண்டையும் கொடுங்க சார்.", 2200);
+      const [hh, mm] = tVal.split(":").map(Number);
+      const ok = await sendAmmaMedReminder(text, hh, mm, !!dailyEl.checked);
+      if (ok) txtEl.value = "";
+    });
+
+    // --- 2. Instant Camera Tamil Document / Medicine Reader ---
+    let lastDocReaderText = "";
+    function compressImageFileToBase64(file, maxSide = 1280) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            let w = img.width, h = img.height;
+            if (w > maxSide || h > maxSide) {
+              if (w >= h) { h = Math.round(h * maxSide / w); w = maxSide; }
+              else { w = Math.round(w * maxSide / h); h = maxSide; }
+            }
+            const c = document.createElement("canvas");
+            c.width = w; c.height = h;
+            c.getContext("2d").drawImage(img, 0, 0, w, h);
+            const dataUrl = c.toDataURL("image/jpeg", 0.82);
+            resolve({ dataUrl, b64: dataUrl.split(",")[1] });
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleDocReaderFile(file) {
+      if (!file) return;
+      const cfg = getSettings();
+      if (!cfg.apiKey) return showToast("⚠️ Settings-ல் Gemini API Key கொடுங்க சார்.", 2600);
+      const statusEl = document.getElementById("docReaderStatus");
+      const prevEl = document.getElementById("docReaderPreview");
+      const resEl = document.getElementById("docReaderResult");
+      const actEl = document.getElementById("docReaderActions");
+      statusEl.textContent = "🔍 படத்தைப் படித்து தமிழில் விளக்குகிறேன்...";
+      resEl.style.display = "none";
+      actEl.style.display = "none";
+      try {
+        const { dataUrl, b64 } = await compressImageFileToBase64(file, 1280);
+        prevEl.src = dataUrl;
+        prevEl.style.display = "block";
+        const model = cfg.model || "gemini-3.5-flash-lite";
+        const prompt = "Read this image carefully (medicine strip, prescription, letter, bill, or printed page). Explain its contents in simple, clear, natural spoken Tamil (தமிழ் எழுத்துக்கள் only, easy for elders to understand). If it is a medicine, mention its name, general purpose, expiry date if visible, and add a brief line to confirm dosage with a doctor. Keep it concise (4-6 short lines) with no markdown symbols like ** or #.";
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${cfg.apiKey}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{
+              parts: [
+                { text: prompt },
+                { inline_data: { mime_type: "image/jpeg", data: b64 } }
+              ]
+            }]
+          })
+        });
+        const data = await res.json();
+        const out = (data?.candidates?.[0]?.content?.parts?.[0]?.text || "").trim();
+        if (!out) throw new Error("Empty response");
+        lastDocReaderText = out;
+        statusEl.textContent = "✅ படித்துவிட்டேன் சார்!";
+        resEl.textContent = out;
+        resEl.style.display = "block";
+        actEl.style.display = "flex";
+        speak(out);
+      } catch (e) {
+        statusEl.textContent = "⚠️ படத்தைப் படிக்க முடியல — தெளிவான வெளிச்சத்தில் மறுபடியும் எடுங்க.";
+      }
+    }
+
+    let docLiveStream = null;
+    window.stopDocLiveCam = () => {
+      if (docLiveStream) {
+        docLiveStream.getTracks().forEach(t => t.stop());
+        docLiveStream = null;
+      }
+      const wrap = document.getElementById("docLiveCamWrap");
+      if (wrap) wrap.style.display = "none";
+    };
+
+    async function analyzeDocBase64(dataUrl, b64) {
+      const cfg = getSettings();
+      if (!cfg.apiKey) return showToast("⚠️ Settings-ல் Gemini API Key கொடுங்க சார்.", 2600);
+      const statusEl = document.getElementById("docReaderStatus");
+      const prevEl = document.getElementById("docReaderPreview");
+      const resEl = document.getElementById("docReaderResult");
+      const actEl = document.getElementById("docReaderActions");
+      statusEl.textContent = "🔍 படத்தைப் படித்து தமிழில் விளக்குகிறேன்...";
+      prevEl.src = dataUrl;
+      prevEl.style.display = "block";
+      resEl.style.display = "none";
+      actEl.style.display = "none";
+      try {
+        const model = cfg.model || "gemini-3.5-flash-lite";
+        const prompt = "Read this image carefully (medicine strip, prescription, letter, bill, or printed page). Explain its contents in simple, clear, natural spoken Tamil (தமிழ் எழுத்துக்கள் only, easy for elders to understand). If it is a medicine, mention its name, general purpose, expiry date if visible, and add a brief line to confirm dosage with a doctor. Keep it concise (4-6 short lines) with no markdown symbols like ** or #.";
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${cfg.apiKey}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{
+              parts: [
+                { text: prompt },
+                { inline_data: { mime_type: "image/jpeg", data: b64 } }
+              ]
+            }]
+          })
+        });
+        const data = await res.json();
+        const out = (data?.candidates?.[0]?.content?.parts?.[0]?.text || "").trim();
+        if (!out) throw new Error("Empty response");
+        lastDocReaderText = out;
+        statusEl.textContent = "✅ படித்துவிட்டேன் சார்!";
+        resEl.textContent = out;
+        resEl.style.display = "block";
+        actEl.style.display = "flex";
+        speak(out);
+      } catch (e) {
+        statusEl.textContent = "⚠️ படத்தைப் படிக்க முடியல — தெளிவான வெளிச்சத்தில் மறுபடியும் எடுங்க.";
+      }
+    }
+
+    document.getElementById("btnDocCam")?.addEventListener("click", async () => {
+      if (!navigator.mediaDevices?.getUserMedia) {
+        return document.getElementById("docCamInput")?.click();
+      }
+      try {
+        window.stopDocLiveCam();
+        docLiveStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 } },
+          audio: false
+        });
+        const v = document.getElementById("docLiveVideo");
+        v.srcObject = docLiveStream;
+        await v.play();
+        document.getElementById("docLiveCamWrap").style.display = "block";
+        document.getElementById("docReaderStatus").textContent = "📸 மருந்து/கடிதத்தைக் காட்டி 'போட்டோ எடு' தட்டுங்க.";
+      } catch (e) {
+        document.getElementById("docCamInput")?.click();
+      }
+    });
+
+    document.getElementById("btnDocCancelLive")?.addEventListener("click", window.stopDocLiveCam);
+    document.getElementById("btnDocSnapLive")?.addEventListener("click", () => {
+      const v = document.getElementById("docLiveVideo");
+      if (!v || !v.videoWidth) return;
+      const c = document.createElement("canvas");
+      const maxSide = 1280;
+      let w = v.videoWidth, h = v.videoHeight;
+      if (w > maxSide || h > maxSide) {
+        if (w >= h) { h = Math.round(h * maxSide / w); w = maxSide; }
+        else { w = Math.round(w * maxSide / h); h = maxSide; }
+      }
+      c.width = w; c.height = h;
+      c.getContext("2d").drawImage(v, 0, 0, w, h);
+      const dataUrl = c.toDataURL("image/jpeg", 0.84);
+      window.stopDocLiveCam();
+      analyzeDocBase64(dataUrl, dataUrl.split(",")[1]);
+    });
+    document.getElementById("btnDocGallery")?.addEventListener("click", () => document.getElementById("docGalleryInput")?.click());
+    document.getElementById("docCamInput")?.addEventListener("change", (e) => { handleDocReaderFile(e.target.files?.[0]); e.target.value = ""; });
+    document.getElementById("docGalleryInput")?.addEventListener("change", (e) => { handleDocReaderFile(e.target.files?.[0]); e.target.value = ""; });
+    document.getElementById("btnDocReadAloud")?.addEventListener("click", () => { if (lastDocReaderText) speak(lastDocReaderText); });
+    document.getElementById("btnDocSaveNote")?.addEventListener("click", async () => {
+      if (!lastDocReaderText) return;
+      await saveNote("📄 வாசிப்பான்: " + lastDocReaderText);
+      showToast("💾 Notes-ல் சேமிச்சிட்டேன்!", 2000);
+    });
+
+    // --- 3. Cooking / Kitchen Voice Countdown Timer ---
+    let countdownInterval = null;
+    let countdownEndMs = 0;
+    let countdownLabel = "";
+    let timerRingTimeout = null;
+
+    function formatTimerClock(sec) {
+      const s = Math.max(0, Math.ceil(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+    }
+
+    window.stopCountdownTimer = () => {
+      if (typeof cancelOfflineTimer === "function") cancelOfflineTimer(true);
+      if (countdownInterval) { clearInterval(countdownInterval); countdownInterval = null; }
+      if (timerRingTimeout) { clearTimeout(timerRingTimeout); timerRingTimeout = null; }
+      countdownEndMs = 0;
+      const pill = document.getElementById("floatingTimerPill");
+      if (pill) { pill.classList.remove("show", "ringing"); }
+      const disp = document.getElementById("timerModalDisplay");
+      if (disp) disp.textContent = "00:00";
+      const stopBtn = document.getElementById("btnStopModalTimer");
+      if (stopBtn) stopBtn.style.display = "none";
+      stopSpeaking();
+    };
+
+    window.startCountdownTimer = (totalSeconds, customLabel = "") => {
+      const secs = Math.max(5, Math.round(Number(totalSeconds) || 0));
+      window.stopCountdownTimer();
+      countdownLabel = (customLabel || document.getElementById("timerLabelInput")?.value || "").trim();
+      countdownEndMs = Date.now() + secs * 1000;
+      const pill = document.getElementById("floatingTimerPill");
+      const pillTxt = document.getElementById("floatingTimerText");
+      const disp = document.getElementById("timerModalDisplay");
+      const stopBtn = document.getElementById("btnStopModalTimer");
+      if (pill) pill.classList.add("show");
+      if (stopBtn) stopBtn.style.display = "block";
+      closeModal("timerModal");
+
+      const tick = () => {
+        const remSec = (countdownEndMs - Date.now()) / 1000;
+        const formatted = formatTimerClock(remSec);
+        if (disp) disp.textContent = formatted;
+        if (pillTxt) pillTxt.textContent = `⏱️ ${countdownLabel ? countdownLabel + " " : ""}${formatted}`;
+        if (remSec <= 0) {
+          clearInterval(countdownInterval);
+          countdownInterval = null;
+          if (pill) pill.classList.add("ringing");
+          if (pillTxt) pillTxt.textContent = `⏰ ${countdownLabel || "டைமர்"} முடிஞ்சது!`;
+          if (isListening) stopListening();
+          playSciFi("alert");
+          if (navigator.vibrate) try { navigator.vibrate([400, 200, 400, 200, 600]); } catch (e) {}
+          const msg = countdownLabel
+            ? `சார், ${countdownLabel} டைமர் முடிஞ்சது! உடனே பாருங்க!`
+            : "சார், டைமர் நேரம் முடிஞ்சது!";
+          captionEl.textContent = "⏰ " + msg;
+          speak(msg);
+          timerRingTimeout = setTimeout(() => {
+            if (document.getElementById("floatingTimerPill")?.classList.contains("ringing")) {
+              playSciFi("alert");
+              speak(msg);
+            }
+          }, 5500);
+        }
+      };
+      tick();
+      countdownInterval = setInterval(tick, 500);
+      const mins = Math.floor(secs / 60), remS = secs % 60;
+      const spokenDur = mins > 0 ? (remS > 0 ? `${mins} நிமிடம் ${remS} நொடி` : `${mins} நிமிடம்`) : `${remS} நொடி`;
+      showToast(`⏱️ ${countdownLabel ? countdownLabel + " " : ""}${spokenDur} டைமர் ஆரம்பம்!`, 2200);
+      speak(`${countdownLabel ? countdownLabel + " " : ""}${spokenDur} டைமர் வச்சிட்டேன் சார்!`);
+    };
+
+    document.getElementById("btnStartCustomTimer")?.addEventListener("click", () => {
+      const m = parseInt(document.getElementById("timerCustomMin")?.value || "0", 10) || 0;
+      const s = parseInt(document.getElementById("timerCustomSec")?.value || "0", 10) || 0;
+      const total = m * 60 + s;
+      if (total < 5) return showToast("குறைந்தது 5 நொடி கொடுங்க சார்.", 1800);
+      window.startCountdownTimer(total);
+    });
+    document.getElementById("btnStopFloatingTimer")?.addEventListener("click", window.stopCountdownTimer);
+    document.getElementById("btnStopModalTimer")?.addEventListener("click", window.stopCountdownTimer);
+
+    // --- 4. Continuous Meeting Recorder & Gemini Direct Audio AI Summary ---
+    let meetingRecorder = null;
+    let meetingStream = null;
+    let meetingChunks = [];
+    let meetingSavedBlobs = [];
+    let meetingTimerInt = null;
+    let meetingChunkTimeout = null;
+    let meetingStartMs = 0;
+    let meetingStopping = false;
+    let lastMeetingSummary = "";
+
+    function blobToBase64Raw(blob) {
+      return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onerror = reject;
+        r.onloadend = () => resolve(String(r.result || "").split(",")[1] || "");
+        r.readAsDataURL(blob);
+      });
+    }
+
+    async function summarizeMeetingBlobs(blobs, mimeType) {
+      const statusEl = document.getElementById("meetingStatus");
+      const boxEl = document.getElementById("meetingSummaryBox");
+      const actEl = document.getElementById("meetingActions");
+      const cfg = getSettings();
+      if (!cfg.apiKey) {
+        statusEl.textContent = "⚠️ Settings-ல் Gemini API Key கொடுங்க சார்.";
+        return;
+      }
+      statusEl.textContent = "🧠 Gemini ஆடியோவைக் கேட்டு முக்கியப் பாயிண்டுகளைத் தயாரிக்கிறேன்...";
+      try {
+        const model = cfg.model || "gemini-3.5-flash-lite";
+        const cleanMime = (mimeType || "audio/webm").split(";")[0];
+        const partSummaries = [];
+        for (let i = 0; i < blobs.length; i++) {
+          if (blobs[i].size < 500) continue;
+          statusEl.textContent = blobs.length > 1
+            ? `🧠 பகுதி ${i + 1}/${blobs.length} சுருக்கம் தயாரிக்கிறேன்...`
+            : "🧠 Gemini ஆடியோ சுருக்கம் தயாரிக்கிறேன்...";
+          const b64 = await blobToBase64Raw(blobs[i]);
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${cfg.apiKey}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{
+                parts: [
+                  { text: "Listen carefully to this meeting/lecture audio (may be Tamil, English, or Tanglish). Create a crisp, well-structured summary in clear Tamil with two short sections: 'முக்கியப் பாயிண்டுகள்:' (bullet points) and 'செய்ய வேண்டியவை (Action Items):'. Skip filler words. No markdown ** symbols." },
+                  { inline_data: { mime_type: cleanMime, data: b64 } }
+                ]
+              }]
+            })
+          });
+          const d = await res.json();
+          const t = (d?.candidates?.[0]?.content?.parts?.[0]?.text || "").trim();
+          if (t) partSummaries.push(t);
+        }
+        if (!partSummaries.length) throw new Error("No summary returned");
+        lastMeetingSummary = partSummaries.join("\n\n");
+        boxEl.textContent = lastMeetingSummary;
+        boxEl.style.display = "block";
+        actEl.style.display = "flex";
+        const nowStr = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+        await saveNote(`🎙️ Meeting (${nowStr}):\n${lastMeetingSummary}`);
+        statusEl.textContent = "✅ சுருக்கம் ரெடி & Notes-ல் தானாகச் சேமிச்சிட்டேன்!";
+        speak("மீட்டிங் சுருக்கம் தயாரிச்சு Notes-ல சேமிச்சிட்டேன் சார்!");
+      } catch (e) {
+        statusEl.textContent = "⚠️ ஆடியோ சுருக்கம் எடுக்க முடியல — நெட் & API Key செக் பண்ணுங்க.";
+      }
+    }
+
+    function startMeetingChunkRecorder(mime) {
+      if (!meetingStream) return;
+      meetingChunks = [];
+      meetingRecorder = mime
+        ? new MediaRecorder(meetingStream, { mimeType: mime, audioBitsPerSecond: 16000 })
+        : new MediaRecorder(meetingStream);
+      meetingRecorder.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) meetingChunks.push(ev.data); };
+      meetingRecorder.onstop = () => {
+        const chunkBlob = new Blob(meetingChunks, { type: meetingRecorder?.mimeType || mime || "audio/webm" });
+        if (chunkBlob.size >= 500) meetingSavedBlobs.push(chunkBlob);
+        if (!meetingStopping && meetingSavedBlobs.length < 3) {
+          startMeetingChunkRecorder(mime);
+        } else {
+          if (meetingTimerInt) { clearInterval(meetingTimerInt); meetingTimerInt = null; }
+          if (meetingChunkTimeout) { clearTimeout(meetingChunkTimeout); meetingChunkTimeout = null; }
+          if (meetingStream) { meetingStream.getTracks().forEach(t => t.stop()); meetingStream = null; }
+          meetingRecorder = null;
+          if (!deskModeOn && window.AndroidRobo?.setKeepScreenOn) {
+            try { window.AndroidRobo.setKeepScreenOn(false); } catch (e) {}
+          }
+          const btn = document.getElementById("btnMeetingToggle");
+          if (btn) {
+            btn.classList.remove("recording");
+            btn.textContent = "🎙️ Meeting ரெக்கார்டிங் தொடங்கு";
+          }
+          summarizeMeetingBlobs(meetingSavedBlobs, mime || "audio/webm");
+        }
+      };
+      meetingRecorder.start();
+      if (meetingChunkTimeout) clearTimeout(meetingChunkTimeout);
+      meetingChunkTimeout = setTimeout(() => {
+        if (meetingRecorder && meetingRecorder.state === "recording") meetingRecorder.stop();
+      }, 600000); // 10-minute auto-chunk
+    }
+
+    document.getElementById("btnMeetingToggle")?.addEventListener("click", async function() {
+      if (meetingRecorder && meetingRecorder.state === "recording") {
+        meetingStopping = true;
+        try { meetingRecorder.stop(); } catch (e) {}
+        return;
+      }
+      if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+        return showToast("⚠️ இந்த பிரவுசர்ல ஆடியோ ரெக்கார்டிங் சப்போர்ட் இல்லை.", 2500);
+      }
+      try {
+        if (isListening) stopListening();
+        stopSpeaking();
+        meetingStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        meetingSavedBlobs = [];
+        meetingStopping = false;
+        meetingStartMs = Date.now();
+        document.getElementById("meetingSummaryBox").style.display = "none";
+        document.getElementById("meetingActions").style.display = "none";
+        document.getElementById("meetingStatus").textContent = "🔴 தொடர்ச்சியாக ரெக்கார்ட் ஆகுது... (முடிந்ததும் Stop தட்டுங்க)";
+        this.classList.add("recording");
+        this.textContent = "⏹ Stop & AI சுருக்கம் எடு";
+        if (window.AndroidRobo?.setKeepScreenOn) {
+          try { window.AndroidRobo.setKeepScreenOn(true); } catch (e) {}
+        }
+        const mime = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
+          ? "audio/webm;codecs=opus"
+          : (MediaRecorder.isTypeSupported("audio/mp4") ? "audio/mp4" : "");
+        startMeetingChunkRecorder(mime);
+        meetingTimerInt = setInterval(() => {
+          const el = document.getElementById("meetingClock");
+          if (el) el.textContent = formatTimerClock((Date.now() - meetingStartMs) / 1000);
+        }, 500);
+      } catch (e) {
+        showToast("மைக் அனுமதி தேவை சார்.", 2200);
+      }
+    });
+
+    document.getElementById("btnMeetingSpeak")?.addEventListener("click", () => { if (lastMeetingSummary) speak(lastMeetingSummary); });
+    document.getElementById("btnMeetingSaveNote")?.addEventListener("click", async () => {
+      if (!lastMeetingSummary) return;
+      await saveNote("🎙️ Meeting சுருக்கம்:\n" + lastMeetingSummary);
+      showToast("💾 Notes-ல் சேமிச்சிட்டேன்!", 2000);
+    });
+
+    // --- 5. Voice Commands for v19.0 ---
+    function tryV18Command(raw) {
+      const q = (raw || "").trim();
+
+      // A. Stop Timer
+      if (/^(?:டைமர்|timer)\s*(?:நிறுத்து|stop|cancel|ஆஃப்|off)$/i.test(q) || /^(?:stop|cancel)\s*timer$/i.test(q)) {
+        window.stopCountdownTimer();
+        showToast("⏹ டைமர் நிறுத்தப்பட்டது", 1800);
+        return true;
+      }
+
+      // B. Start Voice Timer ("5 நிமிஷம் டைமர் வை", "குக்கருக்கு 10 நிமிஷம் டைமர்", "set timer for 5 minutes")
+      let tm = q.match(/(?:(.+?)(?:க்கு|கு)\s+)?(\d+)\s*(நிமிஷம்|நிமிடம்|நிமிடங்கள்|min|mins|minute|minutes|செகண்ட்|நொடி|sec|secs|second|seconds).*?(?:டைமர்|timer)/i);
+      if (!tm) tm = q.match(/(?:டைமர்|timer).*?(\d+)\s*(நிமிஷம்|நிமிடம்|நிமிடங்கள்|min|mins|minute|minutes|செகண்ட்|நொடி|sec|secs|second|seconds)/i);
+      if (tm) {
+        const hasLabel = tm.length === 4;
+        const label = hasLabel ? (tm[1] || "").trim() : "";
+        const num = parseInt(hasLabel ? tm[2] : tm[1], 10);
+        const unit = (hasLabel ? tm[3] : tm[2]).toLowerCase();
+        if (num > 0) {
+          const isSec = /செகண்ட்|நொடி|sec/.test(unit);
+          window.startCountdownTimer(isSec ? num : num * 60, label);
+          return true;
+        }
+      }
+
+      // C. Instant Camera Tamil Reader ("இதை தமிழில் படி", "மருந்து படி", "read this in tamil")
+      if (/(?:இதை|இத|மருந்து|மருந்தை|பில்|லெட்டர்|document|medicine).*(?:தமிழில்|தமிழ்ல|படி|வாசி|explain|read)/i.test(q) || /^read\s+this\s+in\s+tamil/i.test(q)) {
+        openModal("docReaderModal");
+        speak("கேமரா எடு பட்டனைத் தட்டி படத்தைக் காட்டுங்க சார், தமிழில் படித்துச் சொல்றேன்.");
+        return true;
+      }
+
+      // D. Open Meeting Recorder ("மீட்டிங் ரெக்கார்ட் பண்ணு", "start meeting recorder")
+      if (/(?:மீட்டிங்|meeting|லெக்சர்|class).*(?:ரெக்கார்ட்|record|குறிப்பு|notes)/i.test(q)) {
+        openModal("meetingModal");
+        speak("மீட்டிங் ரெக்கார்டர் திறந்திட்டேன் சார், தொடங்கு பட்டனைத் தட்டுங்க.");
+        return true;
+      }
+
+      // E. Voice Amma Medicine / Routine Reminder ("அம்மாவுக்கு மதியம் 2 மணிக்கு மாத்திரை போடச் சொல்லு")
+      const am = q.match(/^(?:அம்மாவுக்கு|அம்மா\s*கிட்ட).*?(காலை|மதியம்|மாலை|இரவு|ராத்திரி|morning|afternoon|evening|night)?\s*(\d{1,2})(?::(\d{2}))?\s*(?:மணிக்கு|மணி|am|pm)?\s+(.+?)(?:\s*(?:சொல்லு|சொல்லுங்க|ரிமைண்டர்|நினைவூட்டு|reminder))?$/i);
+      if (am && am[2] && am[4] && am[4].trim().length >= 3) {
+        let hh = parseInt(am[2], 10);
+        const mm = parseInt(am[3] || "0", 10);
+        const period = (am[1] || "").toLowerCase();
+        if (/(மதியம்|மாலை|இரவு|ராத்திரி|afternoon|evening|night)/.test(period) && hh < 12) hh += 12;
+        if (/(காலை|morning)/.test(period) && hh === 12) hh = 0;
+        if (hh >= 0 && hh <= 23 && mm >= 0 && mm <= 59) {
+          sendAmmaMedReminder(am[4].trim(), hh, mm, true);
+          return true;
+        }
+      }
+
       return false;
     }
 

@@ -62,8 +62,11 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
     private var sensorManager: SensorManager? = null
     private var accelSensor: Sensor? = null
     private var proxSensor: Sensor? = null
+    private var lightSensor: Sensor? = null
     private var gestureWakeEnabled: Boolean = false
     private var lastGestureWakeMs: Long = 0L
+    private var baselineLux: Float = -1f
+    private var lightDropMs: Long = 0L
 
     private var fallbackTriedForTurn: Boolean = false
 
@@ -469,6 +472,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         }
 
         webView = WebView(this)
+        webView.setLayerType(android.view.View.LAYER_TYPE_HARDWARE, null)
         setContentView(webView)
 
         webView.settings.apply {
@@ -543,6 +547,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         sensorManager = getSystemService(Context.SENSOR_SERVICE) as? SensorManager
         accelSensor = sensorManager?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
         proxSensor = sensorManager?.getDefaultSensor(Sensor.TYPE_PROXIMITY)
+        lightSensor = sensorManager?.getDefaultSensor(Sensor.TYPE_LIGHT)
         gestureWakeEnabled = getSharedPreferences("my_ai_robo_prefs", Context.MODE_PRIVATE)
             .getBoolean("gesture_wake_on", false)
 
@@ -581,8 +586,11 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
 
     private fun registerGestureSensors() {
         try {
-            accelSensor?.let { sensorManager?.registerListener(this, it, SensorManager.SENSOR_DELAY_UI) }
-            proxSensor?.let { sensorManager?.registerListener(this, it, SensorManager.SENSOR_DELAY_UI) }
+            baselineLux = -1f
+            lightDropMs = 0L
+            accelSensor?.let { sensorManager?.registerListener(this, it, SensorManager.SENSOR_DELAY_GAME) }
+            proxSensor?.let { sensorManager?.registerListener(this, it, SensorManager.SENSOR_DELAY_FASTEST) }
+            lightSensor?.let { sensorManager?.registerListener(this, it, SensorManager.SENSOR_DELAY_UI) }
         } catch (_: Exception) {}
     }
 
@@ -603,23 +611,49 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
     override fun onSensorChanged(event: SensorEvent?) {
         if (!gestureWakeEnabled || event == null) return
         val now = System.currentTimeMillis()
-        if (now - lastGestureWakeMs < 2500L) return
         when (event.sensor.type) {
             Sensor.TYPE_PROXIMITY -> {
+                if (now - lastGestureWakeMs < 2200L) return
                 val dist = event.values.firstOrNull() ?: return
                 val maxR = event.sensor.maximumRange
-                if (dist < maxR && dist < 4.0f) {
+                if (dist < maxR && (dist < 4.5f || dist == 0f)) {
                     lastGestureWakeMs = now
                     evalJs("window.__onNativeGestureWake && window.__onNativeGestureWake('wave')")
                 }
             }
+            Sensor.TYPE_LIGHT -> {
+                val lux = event.values.firstOrNull() ?: return
+                if (baselineLux < 0f) {
+                    baselineLux = lux
+                    return
+                }
+                if (now - lastGestureWakeMs < 2200L) {
+                    baselineLux = baselineLux * 0.85f + lux * 0.15f
+                    return
+                }
+                // Detect hand-wave shadow: sudden >45% light drop followed by recovery within 1.2s
+                if (baselineLux >= 12f && lux < baselineLux * 0.55f) {
+                    if (lightDropMs == 0L) lightDropMs = now
+                } else if (lightDropMs > 0L) {
+                    val elapsed = now - lightDropMs
+                    lightDropMs = 0L
+                    if (elapsed in 60L..1200L && lux > baselineLux * 0.70f) {
+                        lastGestureWakeMs = now
+                        evalJs("window.__onNativeGestureWake && window.__onNativeGestureWake('wave')")
+                        return
+                    }
+                } else {
+                    baselineLux = baselineLux * 0.90f + lux * 0.10f
+                }
+            }
             Sensor.TYPE_ACCELEROMETER -> {
+                if (now - lastGestureWakeMs < 2200L) return
                 if (event.values.size < 3) return
                 val x = event.values[0]
                 val y = event.values[1]
                 val z = event.values[2]
                 val mag = sqrt((x * x + y * y + z * z).toDouble()).toFloat()
-                if (abs(mag - 9.81f) > 8.5f) {
+                if (abs(mag - 9.81f) > 5.0f) {
                     lastGestureWakeMs = now
                     evalJs("window.__onNativeGestureWake && window.__onNativeGestureWake('shake')")
                 }

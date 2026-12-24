@@ -1,4 +1,4 @@
-const CACHE_NAME = "my-ai-robo-v16.0";
+const CACHE_NAME = "my-ai-robo-v19.0";
 const ASSETS = [
   "./",
   "./index.html",
@@ -24,18 +24,24 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+// Stale-While-Revalidate: open instantly from cache, refresh silently in background
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
   if (url.origin !== location.origin) return;
 
   event.respondWith(
-    fetch(event.request)
-      .then((res) => {
-        const copy = res.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-        return res;
-      })
-      .catch(() => caches.match(event.request))
+    caches.match(event.request).then((cached) => {
+      const networkFetch = fetch(event.request)
+        .then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          }
+          return res;
+        })
+        .catch(() => cached);
+      return cached || networkFetch;
+    })
   );
 });
