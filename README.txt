@@ -1,3 +1,18 @@
+=== My AI Robo v28.0 — Iron-Man HUD Bug-Fix Edition ===
+- Fix #1: Safe AudioContext unlock + never mute auto-play reminders/intercom when suspended
+- Fix #2: classic-robo theme no longer hides #hudCore (Avatar & Eyes stay visible)
+- Fix #3: Call detachAudioReactor() inside finishSpeaking()
+- Fix #4: Universal WebView gradient for 6s Hologram Scan Line (removed color-mix())
+- Fix #5: Fullscreen rounded-square corner clearance & viewport clamping for Radial Bars & Compass Ring
+
+=== My AI Robo v27.0 — Iron-Man HUD Edition ===
+- Real-Time Audio Reactor Visualizer (Web Audio API AnalyserNode + smooth fallback pulse)
+- Sci-Fi Hologram Particles & Rotating HUD Compass/Degree Ring (60fps GPU-smooth canvas)
+- 48 Radial Sound Bars (circular equalizer around the Avatar)
+- Subtle Hologram Scan Line across Avatar every 6 seconds
+- Theme-Synced Particles, Compass Ring, Sound Bars & Reactor Glow
+- Pure HTML/CSS/JS/SW update (no APK reinstall needed if already on v23.0+)
+
 MY AI ROBO v6.1 (Mobile Layout Fix + 2-Row HUD Header)
 ================================================================
 சரிசெய்யப்பட்டவை (v6.1):

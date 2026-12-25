@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#050816" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>My AI Robo v26.0 — Ultimate Jarvis HUD</title>
+  <title>My AI Robo v28.0 — Iron-Man HUD Edition</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icon-192.png" />
   <style>
@@ -138,7 +138,7 @@
       z-index: 1;
     }
     body[data-theme="classic-robo"] .hud-corners,
-    body[data-theme="classic-robo"] .hud-rings {
+    body[data-theme="classic-robo"] .hud-ring {
       display: none !important;
     }
     .hud-corner {
@@ -1414,7 +1414,7 @@
     }
 
 
-    /* v26.0: Amma Med Done Banner, Floating Voice Timer, Tamil Doc Reader & Meeting Recorder */
+    /* v28.0: Amma Med Done Banner, Floating Voice Timer, Tamil Doc Reader & Meeting Recorder */
     .floating-timer-pill {
       position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
       z-index: 122; display: none; align-items: center; gap: 10px;
@@ -1475,7 +1475,7 @@
       box-shadow: 0 0 18px rgba(239, 68, 68, 0.55);
     }
 
-    /* v26.0: Iron-Man Jarvis Hero Avatar + Toggle with Classic Robot Eyes */
+    /* v28.0: Iron-Man Jarvis Hero Avatar + Toggle with Classic Robot Eyes */
     .jarvis-hero-img {
       display: none;
       position: absolute;
@@ -1497,8 +1497,12 @@
       border-radius: 50%;
       overflow: hidden;
       padding: 0;
-      border: 2px solid rgba(0, 240, 255, 0.55);
-      box-shadow: 0 0 28px rgba(0, 240, 255, 0.55), inset 0 0 18px rgba(0, 240, 255, 0.35);
+      border: 2px solid var(--accent);
+      box-shadow:
+        0 0 calc(20px + var(--reactor-amp, 0) * 38px) var(--accent-glow),
+        inset 0 0 calc(14px + var(--reactor-amp, 0) * 20px) var(--accent-soft);
+      transform: scale(calc(1 + var(--reactor-amp, 0) * 0.05));
+      transition: transform 0.06s linear, box-shadow 0.08s linear, border-color 0.25s ease;
     }
     body.avatar-hero-mode .jarvis-hero-img { display: block; }
     body.avatar-hero-mode .eyes { display: none !important; }
@@ -1530,7 +1534,7 @@
     }
     body.robot-fullscreen.avatar-hero-mode .hud-core {
       border-radius: 28px;
-      border: 2px solid rgba(0, 240, 255, 0.65);
+      border: 2px solid var(--accent);
       width: min(78vw, 380px) !important;
       height: min(78vw, 380px) !important;
     }
@@ -1542,6 +1546,73 @@
         width: min(62vh, 360px) !important;
         height: min(62vh, 360px) !important;
       }
+    }
+
+    /* v28.0: Iron-Man HUD Edition — Audio Reactor Canvas, Compass Ring, Radial Bars & 6s Scan Line */
+    .hud-reactor-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      display: block;
+    }
+    .face-container .hud-rings {
+      position: relative;
+      z-index: 2;
+    }
+    .face-container .hud-label,
+    .face-container #waveCanvas,
+    .face-container .hud-meter,
+    .face-container .desk-hud-strip {
+      position: relative;
+      z-index: 2;
+    }
+    .jarvis-scan-line {
+      display: none;
+      position: absolute;
+      left: -6%;
+      width: 112%;
+      height: 16%;
+      top: -22%;
+      z-index: 3;
+      pointer-events: none;
+      background: linear-gradient(
+        to bottom,
+        transparent 0%,
+        var(--accent-soft) 32%,
+        var(--accent) 50%,
+        var(--accent-soft) 68%,
+        transparent 100%
+      );
+      opacity: 0;
+      filter: blur(0.4px);
+      animation: holoScanLine 6s ease-in-out infinite;
+    }
+    body.avatar-hero-mode .jarvis-scan-line {
+      display: block;
+    }
+    @keyframes holoScanLine {
+      0% { top: -22%; opacity: 0; }
+      6% { opacity: 0.55; }
+      28% { top: 104%; opacity: 0.55; }
+      34% { top: 112%; opacity: 0; }
+      100% { top: 112%; opacity: 0; }
+    }
+    /* Support .face-container as well as legacy .face-area */
+    body.avatar-hero-mode .face-container.speaking .jarvis-hero-img {
+      filter: brightness(calc(1.06 + var(--reactor-amp, 0) * 0.22)) contrast(1.06);
+    }
+    body.avatar-hero-mode .face-container.listening .jarvis-hero-img {
+      filter: brightness(1.15) saturate(1.18);
+      transform: scale(1.03);
+    }
+    body.avatar-hero-mode .face-container.thinking .jarvis-hero-img {
+      filter: brightness(1.08) hue-rotate(8deg);
+    }
+    body.avatar-hero-mode .face-container.speaking .ring-outer {
+      box-shadow: 0 0 calc(32px + var(--reactor-amp, 0) * 32px) var(--accent-glow), inset 0 0 26px var(--accent-glow);
     }
   </style>
 </head>
@@ -1605,11 +1676,12 @@
 
   <!-- Robot Face / Iron Man Arc Reactor HUD -->
   <div class="face-container" id="faceArea" title="பேச அல்லது நிறுத்த முகத்தைத் தட்டுங்க">
+    <canvas id="hudReactorCanvas" class="hud-reactor-canvas"></canvas>
     <div class="hud-rings">
       <div class="hud-ring ring-outer"></div>
       <div class="hud-ring ring-mid"></div>
       <div class="hud-ring ring-inner"></div>
-      <div class="hud-core" id="hudCore"><img id="jarvisHeroImg" class="jarvis-hero-img" src="jarvis-avatar.jpg" alt="J.A.R.V.I.S." /><div class="avatar-layer" id="avatarLayer"></div><div class="emotion-badge" id="emotionBadge"></div>
+      <div class="hud-core" id="hudCore"><img id="jarvisHeroImg" class="jarvis-hero-img" src="jarvis-avatar.jpg" alt="J.A.R.V.I.S." /><div class="jarvis-scan-line" aria-hidden="true"></div><div class="avatar-layer" id="avatarLayer"></div><div class="emotion-badge" id="emotionBadge"></div>
         <div class="eyes">
           <div class="eye"></div>
           <div class="eye"></div>
@@ -1655,7 +1727,7 @@
   <div class="action-bar" id="actionBar"></div>
 
   <!-- Live Caption -->
-  <div class="caption-box" id="caption">ஹாய் சார்! நான் உங்க ஜார்விஸ் v26.0. Eye Tracking, Touch Emotions, Live Translator, Focus Sounds, Tamil Quiz & System Diagnostics எல்லாம் ரெடியா இருக்கு!</div>
+  <div class="caption-box" id="caption">ஹாய் சார்! நான் உங்க ஜார்விஸ் v28.0. Eye Tracking, Touch Emotions, Live Translator, Focus Sounds, Tamil Quiz & System Diagnostics எல்லாம் ரெடியா இருக்கு!</div>
 
   <!-- Bottom Input Bar -->
   <div class="bottom-bar">
@@ -2063,7 +2135,7 @@
         </button>
       </div>
 
-      <div class="apps-section-title">🚀 v26.0 குடும்பம், டைமர் &amp; மீட்டிங்</div>
+      <div class="apps-section-title">🚀 v28.0 குடும்பம், டைமர் &amp; மீட்டிங்</div>
       <div class="apps-grid">
         <button class="app-tile" onclick="openAppTool('docReaderModal')">
           <span class="tile-ico">📄</span><span class="tile-lbl">தமிழ் வாசிப்பான்</span><span class="tile-sub">மருந்து / பில்</span>
@@ -2298,13 +2370,13 @@
     </div>
   </div>
 
-  <!-- v26.0: Floating Live Countdown Timer Pill -->
+  <!-- v28.0: Floating Live Countdown Timer Pill -->
   <div class="floating-timer-pill" id="floatingTimerPill">
     <span id="floatingTimerText">⏱️ 00:00</span>
     <button type="button" id="btnStopFloatingTimer">⏹ நிறுத்து</button>
   </div>
 
-  <!-- v26.0: Amma Medicine / Routine Confirmation Banner (Desk Robot) -->
+  <!-- v28.0: Amma Medicine / Routine Confirmation Banner (Desk Robot) -->
   <div class="amma-med-banner" id="ammaMedBanner">
     <div class="amma-med-title" id="ammaMedBannerMsg">💊 மாத்திரை நேரம் ஆச்சு அம்மா!</div>
     <button type="button" class="amma-med-done-btn" id="btnAmmaMedDone">✅ போட்டுட்டேன் / முடிஞ்சது</button>
@@ -2314,7 +2386,7 @@
     </div>
   </div>
 
-  <!-- v26.0: Instant Tamil Document / Medicine Camera Reader Modal -->
+  <!-- v28.0: Instant Tamil Document / Medicine Camera Reader Modal -->
   <div class="modal" id="docReaderModal">
     <div class="modal-card">
       <div class="modal-header">
@@ -2345,7 +2417,7 @@
     </div>
   </div>
 
-  <!-- v26.0: Cooking / Kitchen Voice Countdown Timer Modal -->
+  <!-- v28.0: Cooking / Kitchen Voice Countdown Timer Modal -->
   <div class="modal" id="timerModal">
     <div class="modal-card">
       <div class="modal-header">
@@ -2373,7 +2445,7 @@
     </div>
   </div>
 
-  <!-- v26.0: Continuous Meeting Recorder & AI Summary Modal -->
+  <!-- v28.0: Continuous Meeting Recorder & AI Summary Modal -->
   <div class="modal" id="meetingModal">
     <div class="modal-card">
       <div class="modal-header">
@@ -3898,11 +3970,13 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
         URL.revokeObjectURL(currentAudioUrl);
         currentAudioUrl = null;
       }
+      if (typeof detachAudioReactor === "function") detachAudioReactor();
     }
 
     function finishSpeaking(mySession, isTest) {
       if (mySession !== speechSessionId) return;
       isSpeaking = false;
+      if (typeof detachAudioReactor === "function") detachAudioReactor();
       setFaceState("happy");
       setTimeout(() => {
         if (mySession !== speechSessionId) return;
@@ -4003,7 +4077,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
       speakNext();
     }
 
-    // v26.0: Smart 2-Part Fast Voice Pipeline + Quick Audio Cache (max 2 API calls)
+    // v28.0: Smart 2-Part Fast Voice Pipeline + Quick Audio Cache (max 2 API calls)
     const quickTtsCache = new Map();
     function cacheQuickTtsBlob(key, blob) {
       if (quickTtsCache.size >= 16) {
@@ -4089,6 +4163,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
       const audio = new Audio(currentAudioUrl);
       audio.playbackRate = Math.min(Math.max(cfg.rate || 1.05, 0.75), 1.5);
       currentAudio = audio;
+      if (typeof attachAudioReactor === "function") attachAudioReactor(audio);
       audio.onplay = () => {
         if (mySession !== speechSessionId) return;
         const stEl = document.getElementById("voiceTestStatus");
@@ -7111,7 +7186,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
 
 
     // =========================================================================
-    // v26.0: Amma Medicine Reminder (+ Done Confirmation) + Instant Tamil Doc Reader
+    // v28.0: Amma Medicine Reminder (+ Done Confirmation) + Instant Tamil Doc Reader
     //        + Cooking Voice Countdown Timer + Continuous Meeting Recorder & AI Summary
     // =========================================================================
 
@@ -7577,7 +7652,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
       showToast("💾 Notes-ல் சேமிச்சிட்டேன்!", 2000);
     });
 
-    // --- 5. Voice Commands for v26.0 ---
+    // --- 5. Voice Commands for v28.0 ---
     function tryV18Command(raw) {
       const q = (raw || "").trim();
 
@@ -7636,7 +7711,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
 
 
     // =========================================================================
-    // v26.0: Iron-Man Jarvis Hero Avatar Mode (Default ON, 1-Tap Switch to Eyes)
+    // v28.0: Iron-Man Jarvis Hero Avatar Mode (Default ON, 1-Tap Switch to Eyes)
     // =========================================================================
     let heroAvatarOn = localStorage.getItem("robo_hero_avatar") !== "false";
 
@@ -7658,6 +7733,322 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
     applyHeroAvatarMode();
     document.getElementById("btnAppsMenu")?.addEventListener("click", applyHeroAvatarMode);
 
+  </script>
+
+  <script>
+    // v28.0: Iron-Man HUD Edition — Real-Time Audio Reactor, Hologram Particles,
+    // Rotating Compass/Degree Ring, Radial Sound Bars & Theme-Synced Engine
+    (function initHudReactorV27() {
+      const canvas = document.getElementById("hudReactorCanvas");
+      const faceEl = document.getElementById("faceArea");
+      const coreEl = document.getElementById("hudCore");
+      if (!canvas || !faceEl || !coreEl) return;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+
+      let audioCtx = null;
+      let analyser = null;
+      let freqData = null;
+      let connectedMediaNodes = new WeakMap();
+      let reactorActive = false;
+
+      function ensureAudioCtx() {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        if (!audioCtx) {
+          audioCtx = new AC();
+          analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 128;
+          analyser.smoothingTimeConstant = 0.78;
+          freqData = new Uint8Array(analyser.frequencyBinCount);
+          analyser.connect(audioCtx.destination);
+        }
+        return audioCtx;
+      }
+
+      // Unlock AudioContext cleanly on first user gesture so live FFT activates without muting autoplay
+      function unlockAudioReactorOnce() {
+        try {
+          const ac = ensureAudioCtx();
+          if (ac && ac.state === "suspended") {
+            ac.resume().catch(() => {});
+          }
+        } catch (e) {}
+      }
+      document.addEventListener("pointerdown", unlockAudioReactorOnce, { passive: true, once: true });
+      document.addEventListener("click", unlockAudioReactorOnce, { passive: true, once: true });
+
+      window.attachAudioReactor = function (audioEl) {
+        try {
+          if (!audioEl) return;
+          const ac = ensureAudioCtx();
+          if (!ac) { reactorActive = false; return; }
+          // CRITICAL: Never route <audio> through a suspended AudioContext (mutes auto-play reminders/intercom!)
+          if (ac.state !== "running") {
+            ac.resume().catch(() => {});
+            reactorActive = false;
+            return;
+          }
+          if (!connectedMediaNodes.has(audioEl)) {
+            const src = ac.createMediaElementSource(audioEl);
+            src.connect(analyser);
+            connectedMediaNodes.set(audioEl, src);
+          }
+          reactorActive = true;
+        } catch (e) {
+          reactorActive = false;
+        }
+      };
+
+      window.detachAudioReactor = function () {
+        reactorActive = false;
+        if (coreEl) coreEl.style.setProperty("--reactor-amp", "0");
+      };
+
+      // Hologram particles pool
+      const PARTICLE_COUNT = 38;
+      const particles = Array.from({ length: PARTICLE_COUNT }, () => ({
+        angle: Math.random() * Math.PI * 2,
+        dist: 0.72 + Math.random() * 0.95,
+        speed: (Math.random() > 0.5 ? 1 : -1) * (0.0016 + Math.random() * 0.0038),
+        size: 1.0 + Math.random() * 2.1,
+        alpha: 0.25 + Math.random() * 0.65,
+        drift: Math.random() * Math.PI * 2,
+        driftAmp: 3 + Math.random() * 9
+      }));
+
+      let width = 320;
+      let height = 320;
+      let dpr = 1;
+      let cachedAccent = "#00f0ff";
+      let cachedAccent2 = "#3b82f6";
+      let frameCount = 0;
+      let smoothedAmp = 0;
+      let compassAngle = 0;
+      let arcAngle = 0;
+      let rafId = null;
+
+      function hexToRgba(color, alpha) {
+        const c = (color || "").trim();
+        if (c.startsWith("#")) {
+          let h = c.slice(1);
+          if (h.length === 3) h = h.split("").map(ch => ch + ch).join("");
+          const num = parseInt(h, 16);
+          if (!isNaN(num) && h.length === 6) {
+            return `rgba(${(num >> 16) & 255}, ${(num >> 8) & 255}, ${num & 255}, ${alpha})`;
+          }
+        }
+        const m = c.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/i);
+        if (m) return `rgba(${m[1]}, ${m[2]}, ${m[3]}, ${alpha})`;
+        return `rgba(0, 240, 255, ${alpha})`;
+      }
+
+      function refreshThemeColors() {
+        const cs = getComputedStyle(document.body);
+        const a1 = cs.getPropertyValue("--accent").trim();
+        const a2 = cs.getPropertyValue("--accent-2").trim();
+        if (a1) cachedAccent = a1;
+        if (a2) cachedAccent2 = a2;
+      }
+
+      function resizeCanvas() {
+        const rect = faceEl.getBoundingClientRect();
+        width = Math.max(120, Math.round(rect.width));
+        height = Math.max(120, Math.round(rect.height));
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        canvas.style.width = width + "px";
+        canvas.style.height = height + "px";
+      }
+
+      window.addEventListener("resize", resizeCanvas);
+      const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(resizeCanvas) : null;
+      if (ro) ro.observe(faceEl);
+      resizeCanvas();
+      refreshThemeColors();
+
+      function render(now) {
+        if (document.hidden) {
+          rafId = null;
+          return;
+        }
+        frameCount++;
+        if (frameCount % 15 === 0) refreshThemeColors();
+
+        const t = now * 0.001;
+        const isSpeakingNow = faceEl.classList.contains("speaking");
+        const isListeningNow = faceEl.classList.contains("listening");
+        const isThinkingNow = faceEl.classList.contains("thinking");
+
+        // Calculate real-time or fallback amplitude
+        let rawAmp = 0;
+        let hasLiveBins = false;
+        if (isSpeakingNow && reactorActive && analyser && freqData) {
+          analyser.getByteFrequencyData(freqData);
+          let sum = 0;
+          const bins = Math.min(36, freqData.length);
+          for (let i = 0; i < bins; i++) sum += freqData[i];
+          const avg = sum / (bins * 255);
+          if (avg > 0.01) {
+            rawAmp = Math.min(1, avg * 2.15);
+            hasLiveBins = true;
+          }
+        }
+        if (!hasLiveBins) {
+          if (isSpeakingNow) {
+            // Smooth organic fallback pulse for Native/Device TTS
+            rawAmp = 0.28 + 0.34 * Math.abs(Math.sin(t * 7.2)) * (0.65 + 0.35 * Math.sin(t * 3.1));
+          } else if (isListeningNow) {
+            rawAmp = 0.16 + 0.12 * Math.sin(t * 4.5);
+          } else if (isThinkingNow) {
+            rawAmp = 0.14 + 0.09 * Math.sin(t * 6.0);
+          } else {
+            rawAmp = 0.03 + 0.025 * Math.sin(t * 1.4);
+          }
+        }
+
+        smoothedAmp += (rawAmp - smoothedAmp) * 0.24;
+        coreEl.style.setProperty("--reactor-amp", smoothedAmp.toFixed(3));
+
+        // Center directly behind #hudCore
+        const faceRect = faceEl.getBoundingClientRect();
+        const coreRect = coreEl.getBoundingClientRect();
+        const cx = (coreRect.left - faceRect.left) + coreRect.width / 2;
+        const cy = (coreRect.top - faceRect.top) + coreRect.height / 2;
+        const coreR = Math.max(54, Math.min(coreRect.width, coreRect.height) / 2);
+
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, width, height);
+
+        const stateColor = isListeningNow ? "#22c55e" : (isThinkingNow ? "#f59e0b" : cachedAccent);
+        const speedBoost = isSpeakingNow ? 2.4 : (isThinkingNow ? 2.9 : (isListeningNow ? 1.8 : 1.0));
+        compassAngle += 0.0022 * speedBoost;
+        arcAngle -= 0.0046 * speedBoost;
+
+        // 1. Subtle Ambient Reactor Glow Halo
+        const glowGrad = ctx.createRadialGradient(cx, cy, coreR * 0.65, cx, cy, coreR * (1.72 + smoothedAmp * 0.38));
+        glowGrad.addColorStop(0, hexToRgba(stateColor, 0.14 + smoothedAmp * 0.22));
+        glowGrad.addColorStop(0.55, hexToRgba(cachedAccent2, 0.05 + smoothedAmp * 0.08));
+        glowGrad.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = glowGrad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, coreR * (1.72 + smoothedAmp * 0.38), 0, Math.PI * 2);
+        ctx.fill();
+
+        // 2. Rotating HUD Compass / Degree Ring (fullscreen corner clearance & viewport clamp)
+        const isFsHero = document.body.classList.contains("robot-fullscreen") && document.body.classList.contains("avatar-hero-mode");
+        const maxFitR = Math.max(80, Math.min(cx, width - cx, cy, height - cy) - 18);
+        const visualBaseR = isFsHero ? Math.min(coreR * 1.18, maxFitR - 26) : coreR;
+        const compassR = Math.min(visualBaseR + 28, maxFitR - 14);
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(compassAngle);
+        for (let deg = 0; deg < 360; deg += 5) {
+          const rad = (deg * Math.PI) / 180;
+          const isMajor = deg % 30 === 0;
+          const isMid = deg % 15 === 0;
+          const len = isMajor ? 10 : (isMid ? 6 : 3.2);
+          ctx.strokeStyle = hexToRgba(stateColor, isMajor ? 0.58 : (isMid ? 0.32 : 0.18));
+          ctx.lineWidth = isMajor ? 1.5 : 1;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(rad) * compassR, Math.sin(rad) * compassR);
+          ctx.lineTo(Math.cos(rad) * (compassR + len), Math.sin(rad) * (compassR + len));
+          ctx.stroke();
+
+          if (deg % 90 === 0) {
+            ctx.save();
+            ctx.rotate(rad + Math.PI / 2);
+            ctx.fillStyle = hexToRgba(stateColor, 0.65);
+            ctx.font = "700 8px system-ui, sans-serif";
+            ctx.textAlign = "center";
+            const label = String(deg).padStart(3, "0") + "°";
+            ctx.fillText(label, 0, -(compassR + 14));
+            ctx.restore();
+          }
+        }
+        ctx.restore();
+
+        // Dual counter-rotating segmented arcs
+        const arcR = Math.min(compassR + 18, maxFitR);
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(arcAngle);
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = hexToRgba(stateColor, 0.25 + smoothedAmp * 0.35);
+        for (let s = 0; s < 3; s++) {
+          const start = s * ((Math.PI * 2) / 3);
+          ctx.beginPath();
+          ctx.arc(0, 0, arcR, start, start + 0.85);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 3. Radial Sound Bars (48-bar Circular Equalizer around Avatar)
+        const BAR_COUNT = 48;
+        const barBaseR = Math.min(visualBaseR + 7, Math.max(60, compassR - 12));
+        const maxBarLen = Math.min(isSpeakingNow ? 26 : (isListeningNow ? 15 : 8), Math.max(6, maxFitR - barBaseR));
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.lineCap = "round";
+        for (let i = 0; i < BAR_COUNT; i++) {
+          const angle = (i / BAR_COUNT) * Math.PI * 2 - Math.PI / 2;
+          let mag = 0.08;
+          if (hasLiveBins && freqData) {
+            // Mirror symmetrically for balanced Iron-Man ring look
+            const half = BAR_COUNT / 2;
+            const symIdx = i < half ? i : BAR_COUNT - 1 - i;
+            const binIdx = Math.min(freqData.length - 1, Math.floor((symIdx / half) * 26));
+            mag = Math.max(0.08, freqData[binIdx] / 255);
+          } else if (isSpeakingNow) {
+            mag = 0.2 + 0.72 * Math.abs(Math.sin(t * 9.5 + i * 0.45)) * (0.55 + 0.45 * Math.sin(t * 3.8 + i * 0.18));
+          } else if (isListeningNow) {
+            mag = 0.16 + 0.38 * Math.abs(Math.sin(t * 5.0 + i * 0.35));
+          } else if (isThinkingNow) {
+            const wave = Math.sin(t * 7.0 - i * 0.28);
+            mag = 0.1 + 0.32 * Math.max(0, wave);
+          } else {
+            mag = 0.06 + 0.07 * Math.sin(t * 1.8 + i * 0.4);
+          }
+          const len = 3 + mag * maxBarLen;
+          const x1 = Math.cos(angle) * barBaseR;
+          const y1 = Math.sin(angle) * barBaseR;
+          const x2 = Math.cos(angle) * (barBaseR + len);
+          const y2 = Math.sin(angle) * (barBaseR + len);
+          ctx.strokeStyle = hexToRgba(stateColor, 0.3 + mag * 0.65);
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 4. Floating Hologram Particles
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          p.angle += p.speed * speedBoost;
+          const radius = coreR * p.dist + Math.sin(t * 1.1 + p.drift) * p.driftAmp + smoothedAmp * 14;
+          const px = cx + Math.cos(p.angle) * radius;
+          const py = cy + Math.sin(p.angle) * radius;
+          const pAlpha = Math.min(0.95, p.alpha * (0.55 + smoothedAmp * 0.85));
+          ctx.fillStyle = hexToRgba(i % 4 === 0 ? cachedAccent2 : stateColor, pAlpha);
+          ctx.beginPath();
+          ctx.arc(px, py, p.size * (1 + smoothedAmp * 0.35), 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        rafId = requestAnimationFrame(render);
+      }
+
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden && !rafId) {
+          rafId = requestAnimationFrame(render);
+        }
+      });
+
+      rafId = requestAnimationFrame(render);
+    })();
   </script>
 </body>
 </html>
