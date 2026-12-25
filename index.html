@@ -2490,7 +2490,7 @@
       query, orderBy, limit, serverTimestamp, onSnapshot
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const APP_VERSION = "26.0";
+    const APP_VERSION = "28.0";
     // One-time v7.1 Turbo Voice migration: switch to instant Device Voice for zero-delay replies (reversible in Settings)
     if (!localStorage.getItem("robo_v71_fast_voice")) {
       localStorage.setItem("robo_voice_engine", "device");
