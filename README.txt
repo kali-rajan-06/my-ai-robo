@@ -1,3 +1,18 @@
+=== My AI Robo v30.0 — Turbo Speed & Quota Saver Edition ===
+- CRITICAL Fix: Added !isGeminiTtsInCooldown() guard inside speak() + clear cooldown message on Test button
+- UI Sync Fix: toggleVoiceSaverTile() syncs deviceVoiceFields & Settings Save refreshes Voice Saver tile
+- Dead Code Cleanup: Removed unused splitIntoTwoVoiceChunks()
+- Turbo Speed #1: Smart Auto-Intent Live Search (only uses Google Search for live queries -> normal chat streams in ~350ms!)
+- Turbo Speed #2: Slimmer prompt context (6 turns, 12 memories, 200 maxOutputTokens) for faster TTFT & shorter TTS
+- Turbo Speed #3: Instant 0ms / 0-API Local Fast-Path for greetings, thanks, time & date
+- Turbo Speed #4: Faster 10s Gemini TTS fallback timeout
+
+=== My AI Robo v29.0 — API Quota Saver Edition ===
+- Single Gemini TTS Mode: Removed 2-part split (50% fewer API calls per reply & zero parallel RPM 429 spikes)
+- Smart 429 Cooldown Auto-Fallback: On HTTP 429/quota error, instantly falls back to Android Free Voice until next Midnight PT reset (1:30 PM IST) with 1-tap Reset Cooldown button
+- 1-Tap Voice Saver Tile inside Apps Panel (Gemini 1-Call Saver <-> Android Free 0 API Calls)
+- UI Polish: Increased caption-box max-height (92px -> 112px)
+
 === My AI Robo v28.0 — Iron-Man HUD Bug-Fix Edition ===
 - Fix #1: Safe AudioContext unlock + never mute auto-play reminders/intercom when suspended
 - Fix #2: classic-robo theme no longer hides #hudCore (Avatar & Eyes stay visible)

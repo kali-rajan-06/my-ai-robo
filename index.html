@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#050816" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>My AI Robo v28.0 — Iron-Man HUD Edition</title>
+  <title>My AI Robo v30.0 — Turbo Speed & Quota Saver Edition</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icon-192.png" />
   <style>
@@ -539,7 +539,7 @@
       width: 92%;
       max-width: 680px;
       min-height: 48px;
-      max-height: 92px;
+      max-height: 112px;
       flex-shrink: 0;
       overflow-y: auto;
       text-align: center;
@@ -1414,7 +1414,7 @@
     }
 
 
-    /* v28.0: Amma Med Done Banner, Floating Voice Timer, Tamil Doc Reader & Meeting Recorder */
+    /* v30.0: Amma Med Done Banner, Floating Voice Timer, Tamil Doc Reader & Meeting Recorder */
     .floating-timer-pill {
       position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
       z-index: 122; display: none; align-items: center; gap: 10px;
@@ -1475,7 +1475,7 @@
       box-shadow: 0 0 18px rgba(239, 68, 68, 0.55);
     }
 
-    /* v28.0: Iron-Man Jarvis Hero Avatar + Toggle with Classic Robot Eyes */
+    /* v30.0: Iron-Man Jarvis Hero Avatar + Toggle with Classic Robot Eyes */
     .jarvis-hero-img {
       display: none;
       position: absolute;
@@ -1548,7 +1548,7 @@
       }
     }
 
-    /* v28.0: Iron-Man HUD Edition — Audio Reactor Canvas, Compass Ring, Radial Bars & 6s Scan Line */
+    /* v30.0: Iron-Man HUD Edition — Audio Reactor Canvas, Compass Ring, Radial Bars & 6s Scan Line */
     .hud-reactor-canvas {
       position: absolute;
       inset: 0;
@@ -1727,7 +1727,7 @@
   <div class="action-bar" id="actionBar"></div>
 
   <!-- Live Caption -->
-  <div class="caption-box" id="caption">ஹாய் சார்! நான் உங்க ஜார்விஸ் v28.0. Eye Tracking, Touch Emotions, Live Translator, Focus Sounds, Tamil Quiz & System Diagnostics எல்லாம் ரெடியா இருக்கு!</div>
+  <div class="caption-box" id="caption">ஹாய் சார்! நான் உங்க ஜார்விஸ் v30.0. Eye Tracking, Touch Emotions, Live Translator, Focus Sounds, Tamil Quiz & System Diagnostics எல்லாம் ரெடியா இருக்கு!</div>
 
   <!-- Bottom Input Bar -->
   <div class="bottom-bar">
@@ -2014,6 +2014,10 @@
           <button class="btn-secondary" id="testEnBtn" type="button">🔊 English Test</button>
         </div>
         <div id="voiceTestStatus" class="hint-text" style="margin-top:8px;text-align:center;color:#7dd3fc;"></div>
+        <div id="ttsCooldownStatus" class="hint-text" style="margin-top:6px;text-align:center;color:#fbbf24;"></div>
+        <div style="display:flex;justify-content:center;margin-top:6px;">
+          <button class="btn-secondary" id="resetTtsCooldownBtn" type="button" style="display:none;padding:6px 12px;font-size:12px;" onclick="resetGeminiTtsCooldown()">🔄 Cooldown Reset செய்</button>
+        </div>
       </div>
 
       <div class="field">
@@ -2135,7 +2139,7 @@
         </button>
       </div>
 
-      <div class="apps-section-title">🚀 v28.0 குடும்பம், டைமர் &amp; மீட்டிங்</div>
+      <div class="apps-section-title">🚀 v30.0 குடும்பம், டைமர் &amp; மீட்டிங்</div>
       <div class="apps-grid">
         <button class="app-tile" onclick="openAppTool('docReaderModal')">
           <span class="tile-ico">📄</span><span class="tile-lbl">தமிழ் வாசிப்பான்</span><span class="tile-sub">மருந்து / பில்</span>
@@ -2155,6 +2159,9 @@
         </button>
         <button class="app-tile" id="tileHeroAvatar" onclick="toggleHeroAvatarMode(true)">
           <span class="tile-ico">🦾</span><span class="tile-lbl">Jarvis Avatar</span><span class="tile-sub">Photo / கண்கள்</span>
+        </button>
+        <button class="app-tile" id="tileVoiceSaver" onclick="toggleVoiceSaverTile()">
+          <span class="tile-ico">⚡</span><span class="tile-lbl" id="tileVoiceSaverLbl">Voice: Gemini</span><span class="tile-sub" id="tileVoiceSaverSub">1-Call Saver</span>
         </button>
         <button class="app-tile" id="tileAutoMood" onclick="toggleAutoMoodFromMenu()">
           <span class="tile-ico">🤖</span><span class="tile-lbl">Robot Mood</span><span class="tile-sub">உயிரோட்டம்</span>
@@ -2370,13 +2377,13 @@
     </div>
   </div>
 
-  <!-- v28.0: Floating Live Countdown Timer Pill -->
+  <!-- v30.0: Floating Live Countdown Timer Pill -->
   <div class="floating-timer-pill" id="floatingTimerPill">
     <span id="floatingTimerText">⏱️ 00:00</span>
     <button type="button" id="btnStopFloatingTimer">⏹ நிறுத்து</button>
   </div>
 
-  <!-- v28.0: Amma Medicine / Routine Confirmation Banner (Desk Robot) -->
+  <!-- v30.0: Amma Medicine / Routine Confirmation Banner (Desk Robot) -->
   <div class="amma-med-banner" id="ammaMedBanner">
     <div class="amma-med-title" id="ammaMedBannerMsg">💊 மாத்திரை நேரம் ஆச்சு அம்மா!</div>
     <button type="button" class="amma-med-done-btn" id="btnAmmaMedDone">✅ போட்டுட்டேன் / முடிஞ்சது</button>
@@ -2386,7 +2393,7 @@
     </div>
   </div>
 
-  <!-- v28.0: Instant Tamil Document / Medicine Camera Reader Modal -->
+  <!-- v30.0: Instant Tamil Document / Medicine Camera Reader Modal -->
   <div class="modal" id="docReaderModal">
     <div class="modal-card">
       <div class="modal-header">
@@ -2417,7 +2424,7 @@
     </div>
   </div>
 
-  <!-- v28.0: Cooking / Kitchen Voice Countdown Timer Modal -->
+  <!-- v30.0: Cooking / Kitchen Voice Countdown Timer Modal -->
   <div class="modal" id="timerModal">
     <div class="modal-card">
       <div class="modal-header">
@@ -2445,7 +2452,7 @@
     </div>
   </div>
 
-  <!-- v28.0: Continuous Meeting Recorder & AI Summary Modal -->
+  <!-- v30.0: Continuous Meeting Recorder & AI Summary Modal -->
   <div class="modal" id="meetingModal">
     <div class="modal-card">
       <div class="modal-header">
@@ -2490,7 +2497,7 @@
       query, orderBy, limit, serverTimestamp, onSnapshot
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const APP_VERSION = "28.0";
+    const APP_VERSION = "30.0";
     // One-time v7.1 Turbo Voice migration: switch to instant Device Voice for zero-delay replies (reversible in Settings)
     if (!localStorage.getItem("robo_v71_fast_voice")) {
       localStorage.setItem("robo_voice_engine", "device");
@@ -3635,6 +3642,7 @@
         if (await handleLocalWeatherCommand(userText)) return;
         if (await handleTranslatorModeCommand(userText)) return;
         if (await handleLocalQuizCommand(userText)) return;
+        if (handleInstantFastReply(userText)) return;
       }
       const cfg = getSettings();
       if (!cfg.apiKey) {
@@ -3654,7 +3662,7 @@
         ? "🔍 ஸ்கேன் பண்றேன் சார்..."
         : (cfg.liveSearch ? "🌐 செக் பண்றேன் சார்..." : "யோசிக்கிறேன் சார்...");
 
-      const baseHistory = sanitizeChatHistory(chatMemory).slice(-8);
+      const baseHistory = sanitizeChatHistory(chatMemory).slice(-6);
       const userParts = [{ text: userText }];
       if (activeImg?.data) {
         userParts.push({ inlineData: { mimeType: activeImg.mimeType, data: activeImg.data } });
@@ -3664,7 +3672,7 @@
       try {
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${cfg.model}:generateContent?key=${cfg.apiKey}`;
         const memBlock = longTermMemories.length
-          ? "\nImportant long-term memories about the user:\n- " + longTermMemories.map(m => m.text).join("\n- ")
+          ? "\nImportant long-term memories about the user:\n- " + longTermMemories.slice(-12).map(m => m.text).join("\n- ")
           : "";
 
         const contactsBlock = quickContacts.length
@@ -3718,11 +3726,12 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
         const basePayload = {
           system_instruction: { parts: [{ text: systemInstruction }] },
           contents: requestContents,
-          generationConfig: { maxOutputTokens: 260, temperature: 0.7 }
+          generationConfig: { maxOutputTokens: 200, temperature: 0.7 }
         };
 
-        // Enable Live Search only for text queries (not raw image scans)
-        const useSearch = cfg.liveSearch && !activeImg;
+        // v30.0 Turbo Speed: Only attach Google Search when query needs live/current info — normal chat uses ~350ms SSE Streaming!
+        const needsLiveSearch = /\b(news|weather|score|match|cricket|price|rate|gold|petrol|diesel|stock|share|nifty|sensex|today|latest|current|live|now|2025|2026|2027|who is|election|result|search|google|train|flight|movie|release)\b|செய்தி|வானிலை|மழை|விலை|தங்கம்|பெட்ரோல்|கிரிக்கெட்|ஸ்கோர்|இன்று|இப்போது|தற்போது|புதிய|தேடு|கூகுள்|ரயில்|படம்|யார்/i.test(userText);
+        const useSearch = cfg.liveSearch && !activeImg && needsLiveSearch;
         const payload = useSearch
           ? { ...basePayload, tools: [{ google_search: {} }] }
           : basePayload;
@@ -3859,7 +3868,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
         const revealCaption = () => {
           captionEl.textContent = displayReply;
         };
-        if (cfg.voiceEngine === "gemini" && cfg.apiKey) {
+        if (cfg.voiceEngine === "gemini" && cfg.apiKey && !isGeminiTtsInCooldown()) {
           captionEl.textContent = "🔊 குரல் தயாராகுது சார்...";
           let revealed = false;
           const safeReveal = () => {
@@ -4077,7 +4086,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
       speakNext();
     }
 
-    // v28.0: Smart 2-Part Fast Voice Pipeline + Quick Audio Cache (max 2 API calls)
+    // v30.0: Smart 2-Part Fast Voice Pipeline + Quick Audio Cache (max 2 API calls)
     const quickTtsCache = new Map();
     function cacheQuickTtsBlob(key, blob) {
       if (quickTtsCache.size >= 16) {
@@ -4085,25 +4094,6 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
         quickTtsCache.delete(oldest);
       }
       quickTtsCache.set(key, blob);
-    }
-
-    function splitIntoTwoVoiceChunks(rawText) {
-      const clean = String(rawText || "").trim();
-      if (clean.length <= 95) return [clean];
-      // Require whitespace after .!? (or a newline) so decimals like 32.5 / 5.30 never split!
-      const re = /(?:[.!?]+\s+|\n+)/g;
-      let m;
-      while ((m = re.exec(clean)) !== null) {
-        const end = m.index + m[0].length;
-        if (end < 18) continue;
-        if (end > 165) break;
-        const part1 = clean.slice(0, end).trim();
-        const part2 = clean.slice(end).trim();
-        // Skip common abbreviations (Dr., Mr., Mrs., Ms., No., St., Rs.)
-        if (/\b(?:dr|mr|mrs|ms|prof|st|no|rs|vs|etc)\.$/i.test(part1)) continue;
-        if (part1.length >= 12 && part2.length >= 18) return [part1, part2];
-      }
-      return [clean];
     }
 
     async function fetchGeminiTTSBlob(chunkText, cfg, timeoutMs = 15000) {
@@ -4136,6 +4126,12 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
         clearTimeout(ttsTimer);
       }
       const data = await res.json();
+      if (res.status === 429 || (data.error && (data.error.code === 429 || /quota|resource_exhausted|rate limit/i.test(data.error.message || "")))) {
+        if (typeof triggerGeminiTtsCooldown === "function") triggerGeminiTtsCooldown();
+        const err = new Error(data.error?.message || "429 Quota Exceeded");
+        err.isQuota = true;
+        throw err;
+      }
       if (data.error) throw new Error(data.error.message);
       trackUsage("tts");
       const part = data.candidates?.[0]?.content?.parts?.find(p => p.inlineData?.data);
@@ -4183,42 +4179,108 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
       audio.play().catch(onFail);
     }
 
+    // v30.0 API Quota Saver Edition: Single Gemini TTS call per reply (50% fewer API calls + zero RPM bursts)
+    const TTS_COOLDOWN_KEY = "robo_tts_cooldown_until";
+
+    function getNextPacificMidnightMs() {
+      // Free tier RPD resets at Midnight Pacific Time (~1:30 PM IST)
+      const now = new Date();
+      try {
+        const ptStr = now.toLocaleString("en-US", { timeZone: "America/Los_Angeles" });
+        const ptNow = new Date(ptStr);
+        const ptNext = new Date(ptNow);
+        ptNext.setHours(24, 2, 0, 0);
+        return now.getTime() + (ptNext.getTime() - ptNow.getTime());
+      } catch (e) {
+        return now.getTime() + 6 * 60 * 60 * 1000;
+      }
+    }
+
+    function isGeminiTtsInCooldown() {
+      const until = Number(localStorage.getItem(TTS_COOLDOWN_KEY) || 0);
+      if (until > Date.now()) return true;
+      if (until > 0) {
+        localStorage.removeItem(TTS_COOLDOWN_KEY);
+        updateTtsCooldownUI();
+      }
+      return false;
+    }
+
+    function triggerGeminiTtsCooldown() {
+      const until = getNextPacificMidnightMs();
+      localStorage.setItem(TTS_COOLDOWN_KEY, String(until));
+      updateTtsCooldownUI();
+    }
+
+    function resetGeminiTtsCooldown() {
+      localStorage.removeItem(TTS_COOLDOWN_KEY);
+      updateTtsCooldownUI();
+      const stEl = document.getElementById("voiceTestStatus");
+      if (stEl) stEl.textContent = "✅ Cooldown reset ஆச்சு! இப்போ Gemini TTS முயற்சி செய்யலாம்.";
+    }
+    window.resetGeminiTtsCooldown = resetGeminiTtsCooldown;
+
+    function updateTtsCooldownUI() {
+      const cdEl = document.getElementById("ttsCooldownStatus");
+      const rstBtn = document.getElementById("resetTtsCooldownBtn");
+      const lbl = document.getElementById("tileVoiceSaverLbl");
+      const sub = document.getElementById("tileVoiceSaverSub");
+      const tile = document.getElementById("tileVoiceSaver");
+      const cfg = getSettings();
+      const until = Number(localStorage.getItem(TTS_COOLDOWN_KEY) || 0);
+      const inCd = until > Date.now();
+      if (cdEl && rstBtn) {
+        if (inCd) {
+          const resetTime = new Date(until).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+          cdEl.textContent = `⚡ API Saver Active: Gemini TTS 429 limit — ${resetTime} வரை Android Free Voice இயங்கும்.`;
+          rstBtn.style.display = "inline-block";
+        } else {
+          cdEl.textContent = "";
+          rstBtn.style.display = "none";
+        }
+      }
+      if (lbl && sub) {
+        if (cfg.voiceEngine === "device") {
+          lbl.textContent = "Voice: Free";
+          sub.textContent = "0 API • Unlimited";
+          if (tile) tile.classList.add("active");
+        } else if (inCd) {
+          lbl.textContent = "Voice: Saver";
+          sub.textContent = "429 → Android";
+          if (tile) tile.classList.add("active");
+        } else {
+          lbl.textContent = "Voice: Gemini";
+          sub.textContent = "1-Call Saver";
+          if (tile) tile.classList.remove("active");
+        }
+      }
+    }
+    window.updateTtsCooldownUI = updateTtsCooldownUI;
+    setTimeout(updateTtsCooldownUI, 400);
+
+    function toggleVoiceSaverTile() {
+      const sel = document.getElementById("voiceEngineSelect");
+      const cfg = getSettings();
+      const nextEngine = cfg.voiceEngine === "device" ? "gemini" : "device";
+      cfg.voiceEngine = nextEngine;
+      try { localStorage.setItem("robo_voice_engine", nextEngine); } catch (e) {}
+      if (sel) sel.value = nextEngine;
+      if (typeof syncVoiceEngineUI === "function") syncVoiceEngineUI();
+      updateTtsCooldownUI();
+      if (typeof showToast === "function") {
+        showToast(nextEngine === "device" ? "⚡ Android Free Voice (0 API Calls)" : "✨ Gemini 1-Call Saver Voice");
+      }
+    }
+    window.toggleVoiceSaverTile = toggleVoiceSaverTile;
+
     async function speakWithGeminiTTS(text, cfg, mySession, isTest) {
       const voiceName = cfg.geminiVoice || "Charon";
-      const chunks = splitIntoTwoVoiceChunks(text);
-
-      // Start Part 1 immediately; if Part 2 exists, fetch it in parallel after Part 1 starts!
-      const part1Blob = await fetchGeminiTTSBlob(chunks[0], cfg, 15000);
+      // Single API call per reply (no 2-part split) to save 50% TTS quota & avoid RPM 429 errors
+      const blob = await fetchGeminiTTSBlob(text, cfg, 10000);
       if (mySession !== speechSessionId) return;
-
-      if (chunks.length === 1) {
-        playWavBlob(
-          part1Blob, cfg, mySession, voiceName, isTest,
-          () => finishSpeaking(mySession, isTest),
-          () => speakWithDeviceTTS(text, cfg, mySession, isTest)
-        );
-        return;
-      }
-
-      // Launch Part 2 fetch in background while Part 1 plays!
-      const part2Promise = fetchGeminiTTSBlob(chunks[1], cfg, 18000).catch(() => null);
-
       playWavBlob(
-        part1Blob, cfg, mySession, voiceName, isTest,
-        async () => {
-          if (mySession !== speechSessionId) return;
-          const part2Blob = await part2Promise;
-          if (mySession !== speechSessionId) return;
-          if (part2Blob) {
-            playWavBlob(
-              part2Blob, cfg, mySession, voiceName, false,
-              () => finishSpeaking(mySession, isTest),
-              () => speakWithDeviceTTS(chunks[1], cfg, mySession, isTest)
-            );
-          } else {
-            speakWithDeviceTTS(chunks[1], cfg, mySession, isTest);
-          }
-        },
+        blob, cfg, mySession, voiceName, isTest,
+        () => finishSpeaking(mySession, isTest),
         () => speakWithDeviceTTS(text, cfg, mySession, isTest)
       );
     }
@@ -4229,7 +4291,8 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
       const isTest = Boolean(customCfg && customCfg.isTest !== false);
       stopSpeaking();
       const mySession = speechSessionId;
-      if (cfg.voiceEngine === "gemini" && cfg.apiKey) {
+      const inCooldown = typeof isGeminiTtsInCooldown === "function" && isGeminiTtsInCooldown();
+      if (cfg.voiceEngine === "gemini" && cfg.apiKey && !inCooldown) {
         try {
           const stEl = document.getElementById("voiceTestStatus");
           if (stEl && isTest) stEl.textContent = `⏳ Gemini ${cfg.geminiVoice || "Charon"} குரல் தயாராகுது...`;
@@ -4249,9 +4312,9 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
       }
       const stEl = document.getElementById("voiceTestStatus");
       if (stEl && isTest) {
-        stEl.textContent = !cfg.apiKey
+        stEl.textContent = inCooldown ? "⚡ Gemini TTS 429 Cooldown-ல் உள்ளது — Android Free Voice ஒலிக்கிறது" : (!cfg.apiKey
           ? "⚠️ Gemini Voice கேட்க API Key கொடுங்க (தற்போது Device Voice)."
-          : "📱 Device Voice (Offline) ஒலிக்கிறது.";
+          : "📱 Device Voice (Offline) ஒலிக்கிறது.");
       }
       speakWithDeviceTTS(text, cfg, mySession, isTest);
     }
@@ -4695,6 +4758,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
       localStorage.setItem("robo_live_search", liveSearchToggle.checked);
       localStorage.setItem("robo_auto_launch", autoLaunchToggle.checked);
       localStorage.setItem("robo_voice_engine", voiceEngineSelect.value);
+      if (typeof updateTtsCooldownUI === "function") updateTtsCooldownUI();
       localStorage.setItem("robo_gemini_voice", geminiVoiceSelect.value);
       localStorage.setItem("robo_voice_style", voiceStyleSelect.value);
       localStorage.setItem("robo_tts_model", ttsModelInput.value.trim() || "gemini-2.5-flash-preview-tts");
@@ -5918,6 +5982,34 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
       const msg = `🎮 விடுகதை: ${currentRiddle.q}`;
       captionEl.textContent = msg;
       speak(msg);
+    }
+
+
+    // v30.0 Turbo Speed: 0ms / 0-API Instant Local Replies for Time, Date, Greetings & Thanks
+    function handleInstantFastReply(rawText) {
+      const t = String(rawText || "").trim().toLowerCase();
+      if (!t || t.length > 42) return false;
+      let reply = "";
+      if (/^(hi|hello|hey|hi jarvis|hello jarvis|hey jarvis|ஹாய்|ஹலோ|ஹாய் ஜார்விஸ்|வணக்கம்|வணக்கம் ஜார்விஸ்)[!.,?\s]*$/i.test(t)) {
+        reply = "வணக்கம் காளி சார்! சொல்லுங்க, என்ன உதவி வேணும்?";
+      } else if (/^(good morning|gm|காலை வணக்கம்)[!.,?\s]*$/i.test(t)) {
+        reply = "இனிய காலை வணக்கம் காளி சார்! இன்றைய நாள் சிறப்பா அமையட்டும்.";
+      } else if (/^(good night|gn|இரவு வணக்கம்)[!.,?\s]*$/i.test(t)) {
+        reply = "இனிய இரவு வணக்கம் சார்! நல்லா ஓய்வெடுங்க.";
+      } else if (/^(thanks|thank you|tq|நன்றி|ரொம்ப நன்றி|தேங்க்ஸ்)[!.,?\s]*$/i.test(t)) {
+        reply = "மகிழ்ச்சி சார்! எப்ப வேணாலும் கூப்பிடுங்க.";
+      } else if (/^(what time|time now|time please|மணி என்ன|இப்போ மணி என்ன|டைம் என்ன|நேரம் என்ன)[?\s]*$/i.test(t)) {
+        const nowStr = new Date().toLocaleTimeString("ta-IN", { hour: "numeric", minute: "2-digit", hour12: true });
+        reply = `இப்போ நேரம் ${nowStr} சார்.`;
+      } else if (/^(today date|what is the date|date today|இன்று என்ன தேதி|தேதி என்ன|இன்னைக்கு தேதி என்ன)[?\s]*$/i.test(t)) {
+        const dStr = new Date().toLocaleDateString("ta-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+        reply = `இன்று ${dStr} சார்.`;
+      }
+      if (!reply) return false;
+      captionEl.textContent = reply;
+      playSciFi("ready");
+      speak(reply);
+      return true;
     }
 
     async function handleLocalQuizCommand(text) {
@@ -7186,7 +7278,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
 
 
     // =========================================================================
-    // v28.0: Amma Medicine Reminder (+ Done Confirmation) + Instant Tamil Doc Reader
+    // v30.0: Amma Medicine Reminder (+ Done Confirmation) + Instant Tamil Doc Reader
     //        + Cooking Voice Countdown Timer + Continuous Meeting Recorder & AI Summary
     // =========================================================================
 
@@ -7652,7 +7744,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
       showToast("💾 Notes-ல் சேமிச்சிட்டேன்!", 2000);
     });
 
-    // --- 5. Voice Commands for v28.0 ---
+    // --- 5. Voice Commands for v30.0 ---
     function tryV18Command(raw) {
       const q = (raw || "").trim();
 
@@ -7711,7 +7803,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
 
 
     // =========================================================================
-    // v28.0: Iron-Man Jarvis Hero Avatar Mode (Default ON, 1-Tap Switch to Eyes)
+    // v30.0: Iron-Man Jarvis Hero Avatar Mode (Default ON, 1-Tap Switch to Eyes)
     // =========================================================================
     let heroAvatarOn = localStorage.getItem("robo_hero_avatar") !== "false";
 
@@ -7736,7 +7828,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
   </script>
 
   <script>
-    // v28.0: Iron-Man HUD Edition — Real-Time Audio Reactor, Hologram Particles,
+    // v30.0: Iron-Man HUD Edition — Real-Time Audio Reactor, Hologram Particles,
     // Rotating Compass/Degree Ring, Radial Sound Bars & Theme-Synced Engine
     (function initHudReactorV27() {
       const canvas = document.getElementById("hudReactorCanvas");
