@@ -1,3 +1,28 @@
+=== v37.0 (Cute Mouse Eye + Pink Nose OLED Face Theme — 4-in-1 Face Cycle) ===
+- Added 4th Face Theme: 🐭 Cute Mouse Face (#mouseBuddyFace) with glowing mouse ears, expressive glossy oval eyes + curved blinking arcs, twitching pink button nose, glowing whiskers, cute talking mouth, rosy cheeks, and Fullscreen Desk Robot scaling.
+- 4-in-1 Face Cycle: 🦾 Jarvis Avatar -> 🥺 Cute Desk Buddy -> 🐭 Cute Mouse -> 🤖 Classic Eyes.
+- Pure HTML/CSS/JS/SW update (no APK reinstall required if already on v36.0 APK).
+
+=== v36.0 (Deep Bug-Fix Edition — 6 Critical/Medium Fixes) ===
+1. Ordered Firestore REST polling (orderBy=createdMs desc) + auto-delete of 1-to-1 commands so new messages are never missed.
+2. Zero Double-Speak on "Both (all)" broadcasts via markIntercomHandled() bridge between WebView and FamilyIntercomService.
+3. Sequential Playback Queue + Automatic Volume Restoration (no cut-off Voice Notes, restores original phone volume after speaking).
+4. Persistent SharedPreferences handledIds & lastSeenMs so Android service restarts never skip or replay messages.
+5. Fixed Parent/Primary default target button highlight order in refreshHubTargetButtons().
+6. Cleaned all remaining v14 Remote modal labels to use Parent / Primary / Life Partner consistently.
+
+=== v35.0 (10-Min Eco Lock-Screen Sync + Firebase Quota Saver) ===
+- App ON (Foreground): Instant (< 1 sec) 3-Way Voice Intercom via live Firestore listener.
+- App OFF / Lock Screen (Background): Polls Firestore once every 10 minutes (600s) -> only ~432 reads/day across all 3 phones (0.86% of Firebase 50,000 daily free limit!) & near-zero battery drain.
+- Chronological Playback: Multiple messages received during a 10-minute off window are sorted by timestamp and spoken in exact order.
+
+=== My AI Robo v35.0 — 3-Way Family Intercom Hub & Lock-Screen Voice APK ===
+- 3 Clean Device Roles: Primary Phone (Admin), Life Partner (Dedicated Split Family App), Parent (Home Desk Robot)
+- Native Lock-Screen Voice Service (FamilyIntercomService.kt): Speaks incoming Text->Voice, Voice Notes & Family List alerts aloud even when the phone is locked (100% Play Protect Safe)
+- 3-Way Intercom: Send Text->Voice or Voice Notes to Primary, Life Partner, Parent, or Both
+- Live Shared Family List (Firestore family_lists): Add items, auto-announce to Primary, live Tick/Done sync across all 3 phones
+- 0 Gemini API calls for all Family Intercom & Shared List actions
+
 === My AI Robo v33.0 — Clean Voice + Cute Desk Buddy Face Edition ===
 - Removed Cartoon/Mice pitch voices completely (auto-migrates to Android System Voice)
 - Kept ONLY 2 clean voice engines: Gemini API Male (Charon & Orus) + Android System Voice (0 API)

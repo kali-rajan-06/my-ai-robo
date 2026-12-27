@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#050816" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>My AI Robo v33.0 — Cute Desk Buddy & Clean Voice Edition</title>
+  <title>My AI Robo v37.0 — 3-Way Family Intercom (10-Min Eco Sync)</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icon-192.png" />
   <style>
@@ -1414,7 +1414,7 @@
     }
 
 
-    /* v33.0: Amma Med Done Banner, Floating Voice Timer, Tamil Doc Reader & Meeting Recorder */
+    /* v37.0: Amma Med Done Banner, Floating Voice Timer, Tamil Doc Reader & Meeting Recorder */
     .floating-timer-pill {
       position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
       z-index: 122; display: none; align-items: center; gap: 10px;
@@ -1475,7 +1475,7 @@
       box-shadow: 0 0 18px rgba(239, 68, 68, 0.55);
     }
 
-    /* v33.0: Iron-Man Jarvis Hero Avatar + Toggle with Classic Robot Eyes */
+    /* v37.0: Iron-Man Jarvis Hero Avatar + Toggle with Classic Robot Eyes */
     .jarvis-hero-img {
       display: none;
       position: absolute;
@@ -1548,7 +1548,7 @@
       }
     }
 
-    /* v33.0: Iron-Man HUD Edition — Audio Reactor Canvas, Compass Ring, Radial Bars & 6s Scan Line */
+    /* v37.0: Iron-Man HUD Edition — Audio Reactor Canvas, Compass Ring, Radial Bars & 6s Scan Line */
     .hud-reactor-canvas {
       position: absolute;
       inset: 0;
@@ -1615,7 +1615,7 @@
       box-shadow: 0 0 calc(32px + var(--reactor-amp, 0) * 32px) var(--accent-glow), inset 0 0 26px var(--accent-glow);
     }
 
-    /* v33.0: Ortomi-Style Cute Desk Buddy Face (3rd Face Mode alongside Jarvis Avatar & Classic Eyes) */
+    /* v37.0: Ortomi-Style Cute Desk Buddy Face (3rd Face Mode alongside Jarvis Avatar & Classic Eyes) */
     .desk-buddy-face {
       display: none;
       position: relative;
@@ -1807,6 +1807,449 @@
         height: min(48vh, 285px) !important;
       }
     }
+
+
+    /* v37.0: Cute Mouse Eye + Pink Nose + Whiskers OLED Face (4th Face Mode) */
+    .mouse-buddy-face {
+      display: none;
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 50% 38%, #151226 0%, #06060d 70%, #020206 100%);
+      border-radius: inherit;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      overflow: hidden;
+      user-select: none;
+      pointer-events: none;
+    }
+    body.mouse-face-mode .hud-core,
+    body[data-theme="classic-robo"].mouse-face-mode .hud-core {
+      position: relative !important;
+      width: 224px;
+      height: 152px;
+      border-radius: 34px;
+      overflow: hidden;
+      padding: 0;
+      border: 3px solid #f472b6;
+      box-shadow:
+        0 0 calc(22px + var(--reactor-amp, 0) * 32px) rgba(244, 114, 182, 0.5),
+        inset 0 0 18px rgba(0, 0, 0, 0.85);
+      transform: scale(calc(1 + var(--reactor-amp, 0) * 0.04));
+      transition: transform 0.07s linear, box-shadow 0.1s linear;
+    }
+    body.mouse-face-mode .mouse-buddy-face { display: flex; }
+    body.mouse-face-mode .hud-ring,
+    body.mouse-face-mode .jarvis-hero-img,
+    body.mouse-face-mode .jarvis-scan-line,
+    body.mouse-face-mode .desk-buddy-face,
+    body.mouse-face-mode .eyes,
+    body.mouse-face-mode .mouth { display: none !important; }
+
+    .mouse-ears {
+      position: absolute;
+      top: 6px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+    .mouse-ear {
+      width: 34px;
+      height: 22px;
+      border-radius: 50% 50% 30% 30%;
+      border: 2.5px solid rgba(244, 114, 182, 0.72);
+      background: radial-gradient(circle at 50% 60%, rgba(251, 113, 133, 0.36) 0%, rgba(244, 114, 182, 0.06) 72%);
+      box-shadow: 0 0 10px rgba(244, 114, 182, 0.35);
+      transform: rotate(-16deg);
+    }
+    .mouse-ear.right { transform: rotate(16deg); }
+
+    .mouse-face-rig {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin-top: 8px;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .mouse-eyes-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 32px;
+      margin-bottom: 4px;
+    }
+    .mouse-eye {
+      position: relative;
+      width: 36px;
+      height: 48px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 45%, #111827 0%, #030408 82%);
+      border: 3.5px solid #e0f2fe;
+      box-shadow:
+        0 0 14px rgba(103, 232, 249, 0.55),
+        inset 0 -9px 0 1px #f472b6,
+        inset 0 2px 6px rgba(186, 230, 253, 0.5);
+      overflow: hidden;
+      transition: transform 0.14s ease;
+    }
+    .mouse-eye::before {
+      content: "";
+      position: absolute;
+      top: 7px;
+      left: 7px;
+      width: 10px;
+      height: 13px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.92);
+      transform: rotate(-18deg);
+    }
+    .mouse-eye::after {
+      content: "";
+      position: absolute;
+      bottom: 11px;
+      right: 7px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.78);
+    }
+    .mouse-eye-arc {
+      display: none;
+      width: 36px;
+      height: 16px;
+      border-top: 4.5px solid #f9a8d4;
+      border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+      filter: drop-shadow(0 0 8px rgba(244, 114, 182, 0.8));
+      transform: rotate(-5deg);
+    }
+    .mouse-eye-arc.right { transform: rotate(5deg); }
+
+    .mouse-buddy-face.blinking .mouse-eye,
+    body.mouse-face-mode .face-container.happy .mouse-eye { display: none; }
+    .mouse-buddy-face.blinking .mouse-eye-arc,
+    body.mouse-face-mode .face-container.happy .mouse-eye-arc { display: block; }
+
+    .mouse-snout-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      position: relative;
+      margin-top: 1px;
+    }
+    .mouse-whiskers {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      width: 34px;
+    }
+    .mouse-whisker {
+      height: 2px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, rgba(165, 243, 252, 0.15), rgba(249, 168, 212, 0.85));
+      transform-origin: right center;
+    }
+    .mouse-whiskers.right .mouse-whisker {
+      background: linear-gradient(90deg, rgba(249, 168, 212, 0.85), rgba(165, 243, 252, 0.15));
+      transform-origin: left center;
+    }
+    .mouse-whiskers.left .mouse-whisker:nth-child(1) { transform: rotate(12deg); }
+    .mouse-whiskers.left .mouse-whisker:nth-child(3) { transform: rotate(-12deg); }
+    .mouse-whiskers.right .mouse-whisker:nth-child(1) { transform: rotate(-12deg); }
+    .mouse-whiskers.right .mouse-whisker:nth-child(3) { transform: rotate(12deg); }
+
+    .mouse-nose-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+    .mouse-nose {
+      position: relative;
+      width: 22px;
+      height: 15px;
+      border-radius: 50% 50% 60% 60% / 42% 42% 68% 68%;
+      background: radial-gradient(circle at 38% 30%, #fda4af 0%, #fb7185 52%, #e11d48 100%);
+      box-shadow: 0 0 12px rgba(251, 113, 133, 0.8);
+      animation: mouseNoseTwitch 3.4s ease-in-out infinite;
+    }
+    .mouse-nose::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 5px;
+      width: 6px;
+      height: 3.5px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.78);
+    }
+    .mouse-mouth {
+      width: 18px;
+      height: 7px;
+      border-bottom: 2.5px solid #f9a8d4;
+      border-radius: 0 0 50% 50%;
+      opacity: 0.9;
+      transition: all 0.14s ease;
+    }
+    .mouse-cheeks {
+      position: absolute;
+      bottom: 20px;
+      width: 146px;
+      display: flex;
+      justify-content: space-between;
+      opacity: 0.45;
+      transition: opacity 0.25s ease;
+    }
+    .mouse-cheek {
+      width: 22px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(251, 113, 133, 0.62);
+      filter: blur(3px);
+    }
+    body.mouse-face-mode .face-container.happy .mouse-cheeks,
+    body.mouse-face-mode .face-container.speaking .mouse-cheeks,
+    .mouse-buddy-face.blinking .mouse-cheeks { opacity: 1; }
+
+    body.mouse-face-mode .face-container.speaking .mouse-face-rig {
+      animation: buddySpeakBounce 0.32s ease-in-out infinite alternate;
+    }
+    body.mouse-face-mode .face-container.speaking .mouse-mouth {
+      width: 15px;
+      height: 11px;
+      border-radius: 50%;
+      background: rgba(251, 113, 133, 0.35);
+      border: 2px solid #f9a8d4;
+    }
+    body.mouse-face-mode .face-container.speaking .mouse-nose {
+      animation: mouseNoseFast 0.28s ease-in-out infinite alternate;
+    }
+    body.mouse-face-mode .face-container.listening .mouse-eye {
+      transform: scale(1.1);
+      box-shadow:
+        0 0 18px rgba(34, 197, 94, 0.75),
+        inset 0 -9px 0 1px #34d399,
+        inset 0 2px 6px rgba(167, 243, 208, 0.6);
+    }
+    body.mouse-face-mode .face-container.thinking .mouse-face-rig {
+      transform: translateY(-4px) scale(0.96);
+    }
+    @keyframes mouseNoseTwitch {
+      0%, 84%, 100% { transform: translateY(0) scale(1); }
+      88% { transform: translateY(-1.5px) scale(1.1, 0.92); }
+      92% { transform: translateY(0.5px) scale(0.96, 1.06); }
+      96% { transform: translateY(-1px) scale(1.06, 0.95); }
+    }
+    @keyframes mouseNoseFast {
+      from { transform: translateY(0) scale(1); }
+      to { transform: translateY(-2px) scale(1.12, 0.92); }
+    }
+
+    /* Fullscreen Cute Mouse Face sizing */
+    body.robot-fullscreen.mouse-face-mode .hud-core {
+      width: min(84vw, 420px) !important;
+      height: min(56vw, 280px) !important;
+      border-radius: 46px;
+    }
+    body.robot-fullscreen.mouse-face-mode .mouse-ears { top: 12px; left: 28px; right: 28px; }
+    body.robot-fullscreen.mouse-face-mode .mouse-ear { width: 58px; height: 36px; border-width: 3.5px; }
+    body.robot-fullscreen.mouse-face-mode .mouse-eyes-row { gap: 54px; margin-bottom: 10px; }
+    body.robot-fullscreen.mouse-face-mode .mouse-eye {
+      width: 64px;
+      height: 86px;
+      border-width: 5px;
+      box-shadow:
+        0 0 22px rgba(103, 232, 249, 0.6),
+        inset 0 -16px 0 2px #f472b6,
+        inset 0 3px 10px rgba(186, 230, 253, 0.55);
+    }
+    body.robot-fullscreen.mouse-face-mode .mouse-eye::before { width: 16px; height: 22px; top: 12px; left: 12px; }
+    body.robot-fullscreen.mouse-face-mode .mouse-eye::after { width: 9px; height: 9px; bottom: 18px; right: 12px; }
+    body.robot-fullscreen.mouse-face-mode .mouse-eye-arc { width: 64px; height: 26px; border-top-width: 7px; }
+    body.robot-fullscreen.mouse-face-mode .mouse-snout-row { gap: 20px; }
+    body.robot-fullscreen.mouse-face-mode .mouse-whiskers { width: 64px; gap: 7px; }
+    body.robot-fullscreen.mouse-face-mode .mouse-whisker { height: 3px; }
+    body.robot-fullscreen.mouse-face-mode .mouse-nose { width: 38px; height: 26px; }
+    body.robot-fullscreen.mouse-face-mode .mouse-nose::after { width: 11px; height: 6px; top: 5px; left: 9px; }
+    body.robot-fullscreen.mouse-face-mode .mouse-mouth { width: 32px; height: 12px; border-bottom-width: 4px; }
+    body.robot-fullscreen.mouse-face-mode .mouse-cheeks { width: 250px; bottom: 34px; }
+    body.robot-fullscreen.mouse-face-mode .mouse-cheek { width: 36px; height: 16px; }
+
+    /* v37.0: 3-Way Family Intercom Hub & Dedicated Life Partner Split App */
+    #partnerSplitView {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: linear-gradient(165deg, #07111f 0%, #0b192c 55%, #07101c 100%);
+      color: #f8fafc;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: max(14px, env(safe-area-inset-top, 14px)) 16px max(22px, env(safe-area-inset-bottom, 22px));
+      gap: 14px;
+    }
+    body.partner-split-mode #partnerSplitView { display: flex; }
+    body.partner-split-mode .top-bar,
+    body.partner-split-mode .face-container,
+    body.partner-split-mode .caption-box,
+    body.partner-split-mode .input-bar,
+    body.partner-split-mode .fs-controls { display: none !important; }
+
+    .fhub-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 16px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+    .fhub-card {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .fhub-card-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: #7dd3fc;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .fhub-targets {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .fhub-target-btn {
+      flex: 1 1 auto;
+      padding: 9px 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(30, 41, 59, 0.75);
+      color: #e2e8f0;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .fhub-target-btn.active {
+      background: rgba(14, 165, 233, 0.24);
+      border-color: #38bdf8;
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.3);
+    }
+    .fhub-input-row {
+      display: flex;
+      gap: 8px;
+    }
+    .fhub-input-row input {
+      flex: 1;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: rgba(2, 6, 23, 0.75);
+      color: #f8fafc;
+      font-size: 14px;
+    }
+    .fhub-btn-primary {
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .fhub-btn-voice {
+      width: 100%;
+      padding: 13px;
+      border-radius: 14px;
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      background: linear-gradient(135deg, rgba(22, 163, 74, 0.3), rgba(16, 185, 129, 0.18));
+      color: #dcfce7;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .fhub-btn-voice.recording {
+      border-color: #ef4444;
+      background: rgba(239, 68, 68, 0.32);
+      color: #fee2e2;
+    }
+    .fhub-quick-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .fhub-quick-btn {
+      padding: 9px 10px;
+      border-radius: 11px;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(30, 41, 59, 0.65);
+      color: #f1f5f9;
+      font-size: 12.5px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .fhub-list-items {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+    .fhub-list-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 11px;
+      border-radius: 11px;
+      background: rgba(2, 6, 23, 0.6);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      font-size: 13.5px;
+    }
+    .fhub-list-row.done {
+      opacity: 0.55;
+      text-decoration: line-through;
+    }
+    .fhub-badge {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.18);
+      color: #7dd3fc;
+      white-space: nowrap;
+    }
+    .fhub-log {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 150px;
+      overflow-y: auto;
+      font-size: 12.5px;
+    }
+    .fhub-log-item {
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(30, 41, 59, 0.65);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
   </style>
 </head>
 <body data-theme="mark85-cyan">
@@ -1874,7 +2317,7 @@
       <div class="hud-ring ring-outer"></div>
       <div class="hud-ring ring-mid"></div>
       <div class="hud-ring ring-inner"></div>
-      <div class="hud-core" id="hudCore"><img id="jarvisHeroImg" class="jarvis-hero-img" src="jarvis-avatar.jpg" alt="J.A.R.V.I.S." /><div class="jarvis-scan-line" aria-hidden="true"></div><div class="desk-buddy-face" id="deskBuddyFace" aria-hidden="true"><div class="buddy-mini-bat">✓</div><div class="buddy-eyes-wrap" id="buddyEyesWrap"><div class="buddy-eye"></div><div class="buddy-eye-arc"></div><div class="buddy-eye"></div><div class="buddy-eye-arc right"></div></div><div class="buddy-cheeks"><div class="buddy-cheek"></div><div class="buddy-cheek"></div></div><div class="buddy-sprout" id="buddySprout">🌱</div></div><div class="avatar-layer" id="avatarLayer"></div><div class="emotion-badge" id="emotionBadge"></div>
+      <div class="hud-core" id="hudCore"><img id="jarvisHeroImg" class="jarvis-hero-img" src="jarvis-avatar.jpg" alt="J.A.R.V.I.S." /><div class="jarvis-scan-line" aria-hidden="true"></div><div class="desk-buddy-face" id="deskBuddyFace" aria-hidden="true"><div class="buddy-mini-bat">✓</div><div class="buddy-eyes-wrap" id="buddyEyesWrap"><div class="buddy-eye"></div><div class="buddy-eye-arc"></div><div class="buddy-eye"></div><div class="buddy-eye-arc right"></div></div><div class="buddy-cheeks"><div class="buddy-cheek"></div><div class="buddy-cheek"></div></div><div class="buddy-sprout" id="buddySprout">🌱</div></div><div class="mouse-buddy-face" id="mouseBuddyFace" aria-hidden="true"><div class="mouse-ears"><div class="mouse-ear"></div><div class="mouse-ear right"></div></div><div class="mouse-face-rig" id="mouseFaceRig"><div class="mouse-eyes-row"><div class="mouse-eye"></div><div class="mouse-eye-arc"></div><div class="mouse-eye"></div><div class="mouse-eye-arc right"></div></div><div class="mouse-snout-row"><div class="mouse-whiskers left"><div class="mouse-whisker"></div><div class="mouse-whisker"></div><div class="mouse-whisker"></div></div><div class="mouse-nose-wrap"><div class="mouse-nose" id="mouseNose"></div><div class="mouse-mouth"></div></div><div class="mouse-whiskers right"><div class="mouse-whisker"></div><div class="mouse-whisker"></div><div class="mouse-whisker"></div></div></div></div><div class="mouse-cheeks"><div class="mouse-cheek"></div><div class="mouse-cheek"></div></div></div><div class="avatar-layer" id="avatarLayer"></div><div class="emotion-badge" id="emotionBadge"></div>
         <div class="eyes">
           <div class="eye"></div>
           <div class="eye"></div>
@@ -1920,7 +2363,7 @@
   <div class="action-bar" id="actionBar"></div>
 
   <!-- Live Caption -->
-  <div class="caption-box" id="caption">ஹாய் சார்! நான் உங்க ஜார்விஸ் v33.0. Eye Tracking, Touch Emotions, Live Translator, Focus Sounds, Tamil Quiz & System Diagnostics எல்லாம் ரெடியா இருக்கு!</div>
+  <div class="caption-box" id="caption">ஹாய் சார்! நான் உங்க ஜார்விஸ் v37.0. Eye Tracking, Touch Emotions, Live Translator, Focus Sounds, Tamil Quiz & System Diagnostics எல்லாம் ரெடியா இருக்கு!</div>
 
   <!-- Bottom Input Bar -->
   <div class="bottom-bar">
@@ -2083,13 +2526,18 @@
         <div class="field">
           <label>இந்த போன் வகை (Device Role)</label>
           <select id="deviceRoleSelect">
-            <option value="main">📱 Main Phone (Controller — உங்க போன்)</option>
-            <option value="desk">🤖 Home Desk Robot (வீட்டு 5G போன்)</option>
+            <option value="main">📱 Primary Phone (Admin — முழு ஜார்விஸ்)</option>
+            <option value="partner">💑 Life Partner (Split Family App)</option>
+            <option value="desk">🏡 Parent (Home Desk Robot)</option>
           </select>
         </div>
         <div class="field">
-          <label>Family Secret PIN (ரெண்டு போன்லயும் ஒரே PIN)</label>
+          <label>Family Secret PIN (3 போன்களிலும் ஒரே PIN)</label>
           <input type="text" id="remotePinInput" maxlength="6" placeholder="1234" value="1234" />
+        </div>
+        <div class="toggle-row" style="margin-top:6px;">
+          <span>🔒 Lock-Screen Voice (App ON: உடனடி | OFF: 10 நிமிடம்)</span>
+          <input type="checkbox" id="intercomBgToggle" checked />
         </div>
       </div>
 
@@ -2332,7 +2780,7 @@
         </button>
       </div>
 
-      <div class="apps-section-title">🚀 v33.0 குடும்பம், டைமர் &amp; மீட்டிங்</div>
+      <div class="apps-section-title">🚀 v37.0 குடும்பம், டைமர் &amp; மீட்டிங்</div>
       <div class="apps-grid">
         <button class="app-tile" onclick="openAppTool('docReaderModal')">
           <span class="tile-ico">📄</span><span class="tile-lbl">தமிழ் வாசிப்பான்</span><span class="tile-sub">மருந்து / பில்</span>
@@ -2348,13 +2796,16 @@
       <div class="apps-section-title">📡 v14.0 Intercom, Mood &amp; AI Art</div>
       <div class="apps-grid">
         <button class="app-tile" onclick="openAppTool('remoteModal')">
-          <span class="tile-ico">📡</span><span class="tile-lbl">Remote/அம்மா</span><span class="tile-sub">2-Phone Speak</span>
+          <span class="tile-ico">📡</span><span class="tile-lbl">Remote/Parent</span><span class="tile-sub">2-Phone Speak</span>
         </button>
         <button class="app-tile" id="tileHeroAvatar" onclick="toggleHeroAvatarMode(true)">
           <span class="tile-ico">🦾</span><span class="tile-lbl">Jarvis Avatar</span><span class="tile-sub">Photo / கண்கள்</span>
         </button>
         <button class="app-tile" id="tileVoiceSaver" onclick="toggleVoiceSaverTile()">
           <span class="tile-ico">⚡</span><span class="tile-lbl" id="tileVoiceSaverLbl">Voice: Gemini</span><span class="tile-sub" id="tileVoiceSaverSub">1-Call Saver</span>
+        </button>
+        <button class="app-tile" id="tileFamilyHub" onclick="openFamilyHubModal()">
+          <span class="tile-ico">👨‍👩‍👦</span><span class="tile-lbl">Family Hub</span><span class="tile-sub">3-Way &amp; List</span>
         </button>
         <button class="app-tile" id="tileAutoMood" onclick="toggleAutoMoodFromMenu()">
           <span class="tile-ico">🤖</span><span class="tile-lbl">Robot Mood</span><span class="tile-sub">உயிரோட்டம்</span>
@@ -2503,7 +2954,7 @@
   <div class="modal" id="remoteModal">
     <div class="modal-card">
       <div class="modal-header">
-        <h3>📡 2-Phone Remote &amp; அம்மா Intercom</h3>
+        <h3>📡 2-Phone Remote &amp; Parent Intercom</h3>
         <button class="icon-btn" onclick="closeModal('remoteModal')">✕</button>
       </div>
 
@@ -2525,7 +2976,7 @@
       <small id="walkieStatus" style="display:block;opacity:0.75;margin:5px 0 8px;text-align:center;">15 நொடி வரை ரெக்கார்ட் பண்ணி வீட்டு போன்ல சத்தமா ப்ளே பண்ணலாம்.</small>
 
       <div class="field" style="display:flex;gap:6px;">
-        <input type="text" id="remoteSpeakText" placeholder="உதா: அம்மா நான் 7 மணிக்கு வர்றேன்" style="flex:1;" />
+        <input type="text" id="remoteSpeakText" placeholder="உதா: நான் 7 மணிக்கு வீட்டுக்கு வர்றேன்" style="flex:1;" />
         <button class="btn-primary" id="btnRemoteSpeak" type="button" style="width:auto;padding:0 14px;">🔊 பேசு</button>
       </div>
 
@@ -2570,13 +3021,13 @@
     </div>
   </div>
 
-  <!-- v33.0: Floating Live Countdown Timer Pill -->
+  <!-- v37.0: Floating Live Countdown Timer Pill -->
   <div class="floating-timer-pill" id="floatingTimerPill">
     <span id="floatingTimerText">⏱️ 00:00</span>
     <button type="button" id="btnStopFloatingTimer">⏹ நிறுத்து</button>
   </div>
 
-  <!-- v33.0: Amma Medicine / Routine Confirmation Banner (Desk Robot) -->
+  <!-- v37.0: Amma Medicine / Routine Confirmation Banner (Desk Robot) -->
   <div class="amma-med-banner" id="ammaMedBanner">
     <div class="amma-med-title" id="ammaMedBannerMsg">💊 மாத்திரை நேரம் ஆச்சு அம்மா!</div>
     <button type="button" class="amma-med-done-btn" id="btnAmmaMedDone">✅ போட்டுட்டேன் / முடிஞ்சது</button>
@@ -2586,7 +3037,7 @@
     </div>
   </div>
 
-  <!-- v33.0: Instant Tamil Document / Medicine Camera Reader Modal -->
+  <!-- v37.0: Instant Tamil Document / Medicine Camera Reader Modal -->
   <div class="modal" id="docReaderModal">
     <div class="modal-card">
       <div class="modal-header">
@@ -2617,7 +3068,7 @@
     </div>
   </div>
 
-  <!-- v33.0: Cooking / Kitchen Voice Countdown Timer Modal -->
+  <!-- v37.0: Cooking / Kitchen Voice Countdown Timer Modal -->
   <div class="modal" id="timerModal">
     <div class="modal-card">
       <div class="modal-header">
@@ -2645,7 +3096,7 @@
     </div>
   </div>
 
-  <!-- v33.0: Continuous Meeting Recorder & AI Summary Modal -->
+  <!-- v37.0: Continuous Meeting Recorder & AI Summary Modal -->
   <div class="modal" id="meetingModal">
     <div class="modal-card">
       <div class="modal-header">
@@ -2690,7 +3141,7 @@
       query, orderBy, limit, serverTimestamp, onSnapshot
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const APP_VERSION = "33.0";
+    const APP_VERSION = "37.0";
     // One-time v7.1 Turbo Voice migration: switch to instant Device Voice for zero-delay replies (reversible in Settings)
     if (!localStorage.getItem("robo_v71_fast_voice")) {
       localStorage.setItem("robo_voice_engine", "device");
@@ -3885,7 +4336,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
           generationConfig: { maxOutputTokens: 200, temperature: 0.7 }
         };
 
-        // v33.0 Turbo Speed: Only attach Google Search when query needs live/current info — normal chat uses ~350ms SSE Streaming!
+        // v37.0 Turbo Speed: Only attach Google Search when query needs live/current info — normal chat uses ~350ms SSE Streaming!
         const needsLiveSearch = /\b(news|weather|score|match|cricket|price|rate|gold|petrol|diesel|stock|share|nifty|sensex|today|latest|current|live|now|2025|2026|2027|who is|election|result|search|google|train|flight|movie|release)\b|செய்தி|வானிலை|மழை|விலை|தங்கம்|பெட்ரோல்|கிரிக்கெட்|ஸ்கோர்|இன்று|இப்போது|தற்போது|புதிய|தேடு|கூகுள்|ரயில்|படம்|யார்/i.test(userText);
         const useSearch = cfg.liveSearch && !activeImg && needsLiveSearch;
         const payload = useSearch
@@ -4245,7 +4696,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
       speakNext();
     }
 
-    // v33.0: Smart 2-Part Fast Voice Pipeline + Quick Audio Cache (max 2 API calls)
+    // v37.0: Smart 2-Part Fast Voice Pipeline + Quick Audio Cache (max 2 API calls)
     const quickTtsCache = new Map();
     function cacheQuickTtsBlob(key, blob) {
       if (quickTtsCache.size >= 16) {
@@ -4338,7 +4789,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
       audio.play().catch(onFail);
     }
 
-    // v33.0 API Quota Saver Edition: Single Gemini TTS call per reply (50% fewer API calls + zero RPM bursts)
+    // v37.0 API Quota Saver Edition: Single Gemini TTS call per reply (50% fewer API calls + zero RPM bursts)
     const TTS_COOLDOWN_KEY = "robo_tts_cooldown_until";
 
     function getNextPacificMidnightMs() {
@@ -6147,10 +6598,10 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
     }
 
 
-    // v33.0 Turbo Speed: 0ms / 0-API Instant Local Replies for Time, Date, Greetings & Thanks
+    // v37.0 Turbo Speed: 0ms / 0-API Instant Local Replies for Time, Date, Greetings & Thanks
     function handleInstantFastReply(rawText) {
       const t = String(rawText || "").trim().toLowerCase();
-      if (!t || t.length > 42) return false;
+      if (!t || t.length > 160) return false;
       let reply = "";
       if (/^(hi|hello|hey|hi jarvis|hello jarvis|hey jarvis|ஹாய்|ஹலோ|ஹாய் ஜார்விஸ்|வணக்கம்|வணக்கம் ஜார்விஸ்)[!.,?\s]*$/i.test(t)) {
         reply = "வணக்கம் காளி சார்! சொல்லுங்க, என்ன உதவி வேணும்?";
@@ -6166,6 +6617,31 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
       } else if (/^(today date|what is the date|date today|இன்று என்ன தேதி|தேதி என்ன|இன்னைக்கு தேதி என்ன)[?\s]*$/i.test(t)) {
         const dStr = new Date().toLocaleDateString("ta-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
         reply = `இன்று ${dStr} சார்.`;
+      }
+      // v37.0: 3-Way Voice Intercom shortcuts (Life Partner / Parent / Both)
+      const pMatch = rawText.match(/(?:life\s*partner|partner|பார்ட்னர்)(?:க்கு|க்குக்|-க்கு|ku|\s+to)?\s+(.+?)(?:னு சொல்லு|ன்னு சொல்லு|என்று சொல்லு|சொல்லு|sollu|anuppu|அனுப்பு)?$/i);
+      if (pMatch && pMatch[1] && pMatch[1].trim().length > 1 && getDeviceRole() !== "partner") {
+        const msg = pMatch[1].trim();
+        sendThreeWayCommand("partner", "speak", msg);
+        captionEl.textContent = `📡 Life Partner-க்கு அனுப்பியாச்சு: ${msg}`;
+        speak("Life Partner-க்கு அனுப்பிட்டேன் சார்.");
+        return true;
+      }
+      const parMatch = rawText.match(/(?:parent|பேரண்ட்)(?:க்கு|க்குக்|-க்கு|ku|\s+to)?\s+(.+?)(?:னு சொல்லு|ன்னு சொல்லு|என்று சொல்லு|சொல்லு|sollu|anuppu|அனுப்பு)?$/i);
+      if (parMatch && parMatch[1] && parMatch[1].trim().length > 1 && getDeviceRole() !== "desk") {
+        const msg = parMatch[1].trim();
+        sendThreeWayCommand("desk", "speak", msg);
+        captionEl.textContent = `📡 Parent-க்கு அனுப்பியாச்சு: ${msg}`;
+        speak("Parent-க்கு அனுப்பிட்டேன் சார்.");
+        return true;
+      }
+      const allMatch = rawText.match(/(?:ரெண்டு பேருக்கும்|இருவருக்கும்|எல்லாருக்கும்|both|everyone)(?:\s+)(.+?)(?:னு சொல்லு|ன்னு சொல்லு|என்று சொல்லு|சொல்லு|sollu)?$/i);
+      if (allMatch && allMatch[1] && allMatch[1].trim().length > 1) {
+        const msg = allMatch[1].trim();
+        sendThreeWayCommand("all", "speak", msg);
+        captionEl.textContent = `📡 இருவருக்கும் அனுப்பியாச்சு: ${msg}`;
+        speak("இருவருக்கும் அனுப்பிட்டேன் சார்.");
+        return true;
       }
       if (!reply) return false;
       captionEl.textContent = reply;
@@ -7124,7 +7600,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
               showToast("குரல் ஃபைல் பெரிசா இருக்கு — 10 நொடிக்குள்ள பேசுங்க.", 2500);
               return;
             }
-            const ok = await window.sendRemoteCmd("voice_note", getDeviceRole() === "desk" ? "அம்மா பதில்" : "வீட்டுக்கு குரல் மெசேஜ்", dataUrl);
+            const ok = await window.sendRemoteCmd("voice_note", getDeviceRole() === "desk" ? "Parent பதில்" : "வீட்டுக்கு குரல் மெசேஜ்", dataUrl);
             if (statusLabelEl) statusLabelEl.textContent = ok ? "✅ குரல் மெசேஜ் அனுப்பியாச்சு!" : "⚠️ அனுப்ப முடியல.";
             if (ok && btnEl.id === "btnAmmaVoiceReply") {
               document.getElementById("ammaReplyBanner")?.classList.remove("show");
@@ -7180,15 +7656,29 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
     }
 
     // --- Real-Time Remote Command Executor ---
+    function getFamilyRoleLabel(role) {
+      if (role === "partner") return "💑 Life Partner";
+      if (role === "desk") return "🏡 Parent";
+      return "📱 Primary";
+    }
+    function getFamilyRoleSpeechName(role) {
+      if (role === "partner") return "Life Partner";
+      if (role === "desk") return "Parent";
+      return "Primary";
+    }
+
     function executeRemoteCommand(cmd) {
       const t = cmd.type, v = cmd.value || "";
+      const senderLabel = getFamilyRoleLabel(cmd.fromRole);
+      const senderSpeech = getFamilyRoleSpeechName(cmd.fromRole);
       if (t === "voice_note" && cmd.audio) {
         if (isListening) stopListening();
         stopSpeaking();
         playSciFi("alert");
-        const who = cmd.fromRole === "desk" ? "🏠 வீட்டுல இருந்து பதில் குரல்!" : "📱 மெயின் போன்ல இருந்து குரல் மெசேஜ்!";
+        const who = `${senderLabel} குரல் மெசேஜ்!`;
         captionEl.textContent = "📡 " + who;
         showIncomingIntercomBanner("📡 " + who, cmd.audio, "");
+        if (typeof appendFamilyIncomingLog === "function") appendFamilyIncomingLog(senderLabel, "🎤 Voice Message", cmd.audio);
         setTimeout(() => {
           try {
             const a = new Audio(cmd.audio);
@@ -7197,12 +7687,16 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
         }, 350);
         return;
       }
-      if (t === "speak" && v) {
+      if ((t === "speak" || t === "family_list_alert") && v) {
         if (isListening) stopListening();
         playSciFi("alert");
-        captionEl.textContent = "📡 " + v;
-        showIncomingIntercomBanner("📡 " + v, "", v);
-        speak(v);
+        const spoken = t === "family_list_alert"
+          ? `${senderSpeech} பட்டியலில் சேர்த்துள்ளார்கள்: ${v}`
+          : `${senderSpeech} சொல்றாங்க: ${v}`;
+        captionEl.textContent = `📡 ${senderLabel}: ${v}`;
+        showIncomingIntercomBanner(`📡 ${senderLabel}: ${v}`, "", spoken);
+        if (typeof appendFamilyIncomingLog === "function") appendFamilyIncomingLog(senderLabel, v, "");
+        speak(spoken);
         return;
       }
       if (t === "play_music" && v) {
@@ -7261,12 +7755,17 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
           snap.forEach((d) => {
             if (handledRemoteIds.has(d.id)) return;
             const c = d.data();
-            if (!c || c.toRole !== myRole) return;
+            if (!c) return;
+            if (c.fromRole === myRole) return;
+            if (c.toRole !== myRole && c.toRole !== "all") return;
             if ((c.pin || "1234") !== myPin) return;
             if ((c.createdMs || 0) < v14BootMs - 60000) return;
             handledRemoteIds.add(d.id);
+            try { window.AndroidRobo?.markIntercomHandled?.(d.id); } catch (e) {}
             executeRemoteCommand(c);
-            deleteDoc(doc(db, "remote_commands", d.id)).catch(() => {});
+            if (c.toRole !== "all") {
+              deleteDoc(doc(db, "remote_commands", d.id)).catch(() => {});
+            }
           });
         }, () => {});
       } catch (e) {}
@@ -7440,7 +7939,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
 
 
     // =========================================================================
-    // v33.0: Amma Medicine Reminder (+ Done Confirmation) + Instant Tamil Doc Reader
+    // v37.0: Amma Medicine Reminder (+ Done Confirmation) + Instant Tamil Doc Reader
     //        + Cooking Voice Countdown Timer + Continuous Meeting Recorder & AI Summary
     // =========================================================================
 
@@ -7906,7 +8405,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
       showToast("💾 Notes-ல் சேமிச்சிட்டேன்!", 2000);
     });
 
-    // --- 5. Voice Commands for v33.0 ---
+    // --- 5. Voice Commands for v37.0 ---
     function tryV18Command(raw) {
       const q = (raw || "").trim();
 
@@ -7965,9 +8464,9 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
 
 
     // =========================================================================
-    // v33.0: Iron-Man Jarvis Hero Avatar Mode (Default ON, 1-Tap Switch to Eyes)
+    // v37.0: Iron-Man Jarvis Hero Avatar Mode (Default ON, 1-Tap Switch to Eyes)
     // =========================================================================
-    // v33.0: 3-in-1 Face Mode: "jarvis" (Iron-Man) -> "buddy" (Cute Ortomi Desk Buddy) -> "classic" (Robot Eyes)
+    // v37.0: 3-in-1 Face Mode: "jarvis" (Iron-Man) -> "buddy" (Cute Ortomi Desk Buddy) -> "classic" (Robot Eyes)
     let faceStyleMode = localStorage.getItem("robo_face_style") || (localStorage.getItem("robo_hero_avatar") === "false" ? "classic" : "jarvis");
 
     function playCuteChirp(kind = "buddy") {
@@ -8007,6 +8506,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
     function applyHeroAvatarMode() {
       document.body.classList.toggle("avatar-hero-mode", faceStyleMode === "jarvis");
       document.body.classList.toggle("desk-buddy-mode", faceStyleMode === "buddy");
+      document.body.classList.toggle("mouse-face-mode", faceStyleMode === "mouse");
       const tile = document.getElementById("tileHeroAvatar");
       if (tile) {
         tile.classList.toggle("active-tile", faceStyleMode !== "classic");
@@ -8014,32 +8514,331 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
         const lbl = tile.querySelector(".tile-lbl");
         const sub = tile.querySelector(".tile-sub");
         if (ico && lbl && sub) {
-          if (faceStyleMode === "buddy") {
-            ico.textContent = "🥺"; lbl.textContent = "Desk Buddy"; sub.textContent = "Cute Eyes ON";
+          if (faceStyleMode === "mouse") {
+            ico.textContent = "🐭"; lbl.textContent = "Cute Mouse"; sub.textContent = "Eyes + Nose ON";
+          } else if (faceStyleMode === "buddy") {
+            ico.textContent = "🥺"; lbl.textContent = "Desk Buddy"; sub.textContent = "Next: Mouse";
           } else if (faceStyleMode === "jarvis") {
-            ico.textContent = "🦾"; lbl.textContent = "Jarvis Avatar"; sub.textContent = "Buddy / Eyes";
+            ico.textContent = "🦾"; lbl.textContent = "Jarvis Avatar"; sub.textContent = "Buddy / Mouse";
           } else {
-            ico.textContent = "🤖"; lbl.textContent = "Classic Eyes"; sub.textContent = "Jarvis / Buddy";
+            ico.textContent = "🤖"; lbl.textContent = "Classic Eyes"; sub.textContent = "Jarvis / Mouse";
           }
         }
       }
       const fsBtn = document.getElementById("fsAvatarBtn");
-      if (fsBtn) fsBtn.textContent = faceStyleMode === "jarvis" ? "🥺" : (faceStyleMode === "buddy" ? "🤖" : "🦾");
+      if (fsBtn) {
+        fsBtn.textContent = faceStyleMode === "jarvis"
+          ? "🥺"
+          : (faceStyleMode === "buddy" ? "🐭" : (faceStyleMode === "mouse" ? "🤖" : "🦾"));
+      }
     }
 
     window.toggleHeroAvatarMode = (fromMenu = false) => {
       if (fromMenu) closeModal("appsModal");
-      const order = ["jarvis", "buddy", "classic"];
+      const order = ["jarvis", "buddy", "mouse", "classic"];
       faceStyleMode = order[(order.indexOf(faceStyleMode) + 1) % order.length];
       localStorage.setItem("robo_face_style", faceStyleMode);
       localStorage.setItem("robo_hero_avatar", faceStyleMode === "jarvis");
       applyHeroAvatarMode();
-      if (faceStyleMode === "buddy") playCuteChirp("buddy");
-      const msg = faceStyleMode === "buddy"
-        ? "🥺 Cute Desk Buddy Face ON!"
-        : (faceStyleMode === "jarvis" ? "🦾 Iron-Man Jarvis Avatar ON!" : "🤖 Classic Robot Eyes ON!");
+      if (faceStyleMode === "buddy" || faceStyleMode === "mouse") playCuteChirp("buddy");
+      const msg = faceStyleMode === "mouse"
+        ? "🐭 Cute Mouse Face (Eyes + Nose) ON!"
+        : (faceStyleMode === "buddy"
+          ? "🥺 Cute Desk Buddy Face ON!"
+          : (faceStyleMode === "jarvis" ? "🦾 Iron-Man Jarvis Avatar ON!" : "🤖 Classic Robot Eyes ON!"));
       showToast(msg, 1800);
     };
+
+
+    // =========================================================================
+    // v37.0: 3-Way Family Intercom Hub (Primary / Life Partner / Parent) +
+    //        Shared Live Family List + Native Lock-Screen Service Sync
+    // =========================================================================
+    const familyTargets = { partner: "main", hub: "partner" };
+    let familyListCache = [];
+    let familyIncomingItems = [];
+    let familyMediaRecorder = null;
+    let familyAudioChunks = [];
+    let familyRecContext = null;
+
+    try {
+      const urlRole = new URLSearchParams(location.search).get("role");
+      if (urlRole && ["main", "partner", "desk"].includes(urlRole)) {
+        localStorage.setItem("robo_device_role", urlRole);
+      }
+    } catch (e) {}
+
+    function isIntercomBgEnabled() {
+      return localStorage.getItem("robo_intercom_bg") !== "false";
+    }
+
+    function syncNativeFamilyIntercom() {
+      const role = getDeviceRole();
+      const pin = getRemotePin();
+      const enabled = isIntercomBgEnabled();
+      document.body.classList.toggle("partner-split-mode", role === "partner");
+      const bgTog = document.getElementById("intercomBgToggle");
+      if (bgTog) bgTog.checked = enabled;
+      const pBadge = document.getElementById("partnerLockBadge");
+      if (pBadge) {
+        pBadge.textContent = window.AndroidRobo?.syncFamilyIntercom
+          ? (enabled ? "🔒 Lock-Screen Voice Intercom இணைப்பில் (APK)" : "⚠️ Lock-Screen Voice OFF (Settings-ல் ON பண்ணலாம்)")
+          : "🌐 Web Mode (போன் Lock-இல் பேச APK Install பண்ணுங்க)";
+      }
+      if (window.AndroidRobo?.syncFamilyIntercom) {
+        try { window.AndroidRobo.syncFamilyIntercom(role, pin, enabled); } catch (e) {}
+      }
+      refreshHubTargetButtons();
+    }
+    window.syncNativeFamilyIntercom = syncNativeFamilyIntercom;
+
+    function refreshHubTargetButtons() {
+      const myRole = getDeviceRole();
+      const row = document.getElementById("hubTargetRow");
+      if (!row) return;
+      if (myRole === "desk") {
+        if (familyTargets.hub === "desk" || !["main", "partner", "all"].includes(familyTargets.hub)) {
+          familyTargets.hub = "main";
+        }
+        row.innerHTML = `
+          <button class="fhub-target-btn ${familyTargets.hub === "main" ? "active" : ""}" type="button" data-target="main" onclick="setFamilyTarget('hub','main')">📱 Primary</button>
+          <button class="fhub-target-btn ${familyTargets.hub === "partner" ? "active" : ""}" type="button" data-target="partner" onclick="setFamilyTarget('hub','partner')">💑 Life Partner</button>
+          <button class="fhub-target-btn ${familyTargets.hub === "all" ? "active" : ""}" type="button" data-target="all" onclick="setFamilyTarget('hub','all')">👨‍👩‍👦 Both</button>
+        `;
+      } else {
+        if (familyTargets.hub === "main" || !["partner", "desk", "all"].includes(familyTargets.hub)) {
+          familyTargets.hub = "partner";
+        }
+        row.innerHTML = `
+          <button class="fhub-target-btn ${familyTargets.hub === "partner" ? "active" : ""}" type="button" data-target="partner" onclick="setFamilyTarget('hub','partner')">💑 Life Partner</button>
+          <button class="fhub-target-btn ${familyTargets.hub === "desk" ? "active" : ""}" type="button" data-target="desk" onclick="setFamilyTarget('hub','desk')">🏡 Parent</button>
+          <button class="fhub-target-btn ${familyTargets.hub === "all" ? "active" : ""}" type="button" data-target="all" onclick="setFamilyTarget('hub','all')">👨‍👩‍👦 Both</button>
+        `;
+      }
+    }
+
+    window.setFamilyTarget = (ctx, target) => {
+      familyTargets[ctx] = target;
+      const rowId = ctx === "partner" ? "partnerTargetRow" : "hubTargetRow";
+      const row = document.getElementById(rowId);
+      if (row) {
+        row.querySelectorAll(".fhub-target-btn").forEach(btn => {
+          btn.classList.toggle("active", btn.getAttribute("data-target") === target);
+        });
+      }
+    };
+
+    window.openFamilyHubModal = () => {
+      closeModal("appsModal");
+      refreshHubTargetButtons();
+      renderFamilyListUI();
+      renderFamilyIncomingLog();
+      openModal("familyHubModal");
+    };
+
+    async function sendThreeWayCommand(toRole, type, value, extraAudio = "") {
+      const myRole = getDeviceRole();
+      try {
+        await addDoc(collection(db, "remote_commands"), {
+          type,
+          value: String(value || ""),
+          audio: extraAudio || "",
+          fromRole: myRole,
+          toRole,
+          pin: getRemotePin(),
+          createdMs: Date.now(),
+          createdAt: serverTimestamp()
+        });
+        const tLabel = toRole === "all" ? "இருவருக்கும்" : getFamilyRoleLabel(toRole) + "-க்கு";
+        showToast(`📡 ${tLabel} அனுப்பியாச்சு!`, 2000);
+        return true;
+      } catch (e) {
+        showToast("❌ அனுப்ப முடியல (இணையம் செக் பண்ணுங்க)", 2500);
+        return false;
+      }
+    }
+    window.sendThreeWayCommand = sendThreeWayCommand;
+
+    window.sendFamilyTextVoice = async (ctx) => {
+      const input = document.getElementById(ctx === "partner" ? "partnerMsgInput" : "hubMsgInput");
+      const text = (input?.value || "").trim();
+      if (!text) { showToast("முதலில் மெசேஜ் டைப் பண்ணுங்க!", 1800); return; }
+      const target = familyTargets[ctx] || (getDeviceRole() === "partner" ? "main" : "partner");
+      const ok = await sendThreeWayCommand(target, "speak", text);
+      if (ok && input) input.value = "";
+    };
+
+    window.sendFamilyQuickMsg = async (ctx, text) => {
+      const target = familyTargets[ctx] || "main";
+      await sendThreeWayCommand(target, "speak", text);
+    };
+
+    window.toggleFamilyVoiceNote = async (ctx) => {
+      const btn = document.getElementById(ctx === "partner" ? "partnerVoiceRecBtn" : "hubVoiceRecBtn");
+      if (familyMediaRecorder && familyMediaRecorder.state === "recording") {
+        familyMediaRecorder.stop();
+        return;
+      }
+      try {
+        if (isListening) stopListening();
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        familyAudioChunks = [];
+        familyRecContext = ctx;
+        const mime = MediaRecorder.isTypeSupported("audio/webm;codecs=opus") ? "audio/webm;codecs=opus" : "";
+        familyMediaRecorder = mime ? new MediaRecorder(stream, { mimeType: mime, audioBitsPerSecond: 24000 }) : new MediaRecorder(stream);
+        familyMediaRecorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) familyAudioChunks.push(e.data); };
+        familyMediaRecorder.onstop = async () => {
+          stream.getTracks().forEach(t => t.stop());
+          if (btn) {
+            btn.classList.remove("recording");
+            btn.textContent = "🎤 குரல் மெசேஜ் அனுப்பு (Voice Note)";
+          }
+          const blob = new Blob(familyAudioChunks, { type: familyMediaRecorder.mimeType || "audio/webm" });
+          const reader = new FileReader();
+          reader.onloadend = async () => {
+            const target = familyTargets[familyRecContext] || (getDeviceRole() === "partner" ? "main" : "partner");
+            await sendThreeWayCommand(target, "voice_note", "Voice Note", String(reader.result || ""));
+          };
+          reader.readAsDataURL(blob);
+        };
+        familyMediaRecorder.start();
+        if (btn) {
+          btn.classList.add("recording");
+          btn.textContent = "⏹️ பதிவு நடக்குது... தட்டி அனுப்புங்க";
+        }
+        setTimeout(() => {
+          if (familyMediaRecorder && familyMediaRecorder.state === "recording") familyMediaRecorder.stop();
+        }, 18000);
+      } catch (e) {
+        showToast("🎤 மைக் அனுமதி தேவை!", 2200);
+      }
+    };
+
+    function startFamilyListListener() {
+      try {
+        const q = query(collection(db, "family_lists"), orderBy("createdMs", "desc"), limit(40));
+        onSnapshot(q, (snap) => {
+          const myPin = getRemotePin();
+          familyListCache = [];
+          snap.forEach((d) => {
+            const it = d.data();
+            if (it && (it.pin || "1234") === myPin) {
+              familyListCache.push({ id: d.id, ...it });
+            }
+          });
+          renderFamilyListUI();
+        }, () => {});
+      } catch (e) {}
+    }
+
+    function renderFamilyListUI() {
+      const containers = [
+        document.getElementById("partnerFamilyListBox"),
+        document.getElementById("hubFamilyListBox")
+      ].filter(Boolean);
+      const htmlItems = familyListCache.length
+        ? familyListCache.map(it => {
+            const who = getFamilyRoleLabel(it.fromRole || "main");
+            const safeText = String(it.text || "").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+            return `<div class="fhub-list-row ${it.done ? "done" : ""}">
+              <div style="display:flex;align-items:center;gap:8px;flex:1;cursor:pointer;" onclick="toggleFamilyListItem('${it.id}', ${!it.done})">
+                <span>${it.done ? "✅" : "⬜"}</span>
+                <span>${safeText}</span>
+              </div>
+              <span class="fhub-badge">${who}</span>
+            </div>`;
+          }).join("")
+        : '<div style="color:#94a3b8;font-size:12.5px;">பட்டியல் காலியாக உள்ளது.</div>';
+      containers.forEach(c => { c.innerHTML = htmlItems; });
+    }
+
+    window.addFamilyListItem = async (ctx) => {
+      const input = document.getElementById(ctx === "partner" ? "partnerListInput" : "hubListInput");
+      const text = (input?.value || "").trim();
+      if (!text) return;
+      const myRole = getDeviceRole();
+      try {
+        await addDoc(collection(db, "family_lists"), {
+          text,
+          done: false,
+          fromRole: myRole,
+          pin: getRemotePin(),
+          createdMs: Date.now(),
+          createdAt: serverTimestamp()
+        });
+        if (input) input.value = "";
+        showToast("🛒 பட்டியலில் சேர்க்கப்பட்டது!", 1600);
+        if (myRole !== "main") {
+          await sendThreeWayCommand("main", "family_list_alert", text);
+        }
+      } catch (e) {
+        showToast("❌ சேர்க்க முடியல", 2000);
+      }
+    };
+
+    window.toggleFamilyListItem = async (docId, nextDone) => {
+      try {
+        await updateDoc(doc(db, "family_lists", docId), { done: Boolean(nextDone) });
+      } catch (e) {}
+    };
+
+    window.clearDoneFamilyList = async () => {
+      const doneItems = familyListCache.filter(it => it.done);
+      if (!doneItems.length) { showToast("முடிந்த பொருட்கள் எதுவும் இல்லை", 1600); return; }
+      for (const it of doneItems) {
+        try { await deleteDoc(doc(db, "family_lists", it.id)); } catch (e) {}
+      }
+      showToast("🧹 முடிந்த பொருட்கள் நீக்கப்பட்டன!", 1800);
+    };
+
+    function appendFamilyIncomingLog(senderLabel, text, audioUrl) {
+      familyIncomingItems.unshift({
+        sender: senderLabel,
+        text,
+        audio: audioUrl || "",
+        time: new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })
+      });
+      if (familyIncomingItems.length > 8) familyIncomingItems.pop();
+      renderFamilyIncomingLog();
+    }
+
+    function renderFamilyIncomingLog() {
+      const boxes = [
+        document.getElementById("partnerIncomingLog"),
+        document.getElementById("hubIncomingLog")
+      ].filter(Boolean);
+      const htmlLog = familyIncomingItems.length
+        ? familyIncomingItems.map((m, idx) => {
+            const safeT = String(m.text || "").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+            return `<div class="fhub-log-item">
+              <div><b>${m.sender}</b> <span style="color:#94a3b8;font-size:11px;">(${m.time})</span><br/>${safeT}</div>
+              <button class="fhub-quick-btn" type="button" style="padding:5px 9px;" onclick="replayFamilyIncoming(${idx})">🔊</button>
+            </div>`;
+          }).join("")
+        : '<div style="color:#94a3b8;">இன்னும் புதிய செய்திகள் இல்லை.</div>';
+      boxes.forEach(b => { b.innerHTML = htmlLog; });
+    }
+
+    window.replayFamilyIncoming = (idx) => {
+      const item = familyIncomingItems[idx];
+      if (!item) return;
+      if (item.audio) {
+        try { new Audio(item.audio).play().catch(() => {}); } catch (e) {}
+      } else if (item.text) {
+        speak(item.text);
+      }
+    };
+
+    document.getElementById("saveSettingsBtn")?.addEventListener("click", () => {
+      const bgTog = document.getElementById("intercomBgToggle");
+      if (bgTog) localStorage.setItem("robo_intercom_bg", String(bgTog.checked));
+      setTimeout(syncNativeFamilyIntercom, 120);
+    });
+
+    setTimeout(() => {
+      syncNativeFamilyIntercom();
+      startFamilyListListener();
+    }, 600);
 
     applyHeroAvatarMode();
     document.getElementById("btnAppsMenu")?.addEventListener("click", applyHeroAvatarMode);
@@ -8079,12 +8878,42 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
           eyesWrap.style.transform = "";
         }
       }, 1900);
+
+      // Cute Mouse Face autonomous blinking & curious look-around
+      const mouseEl = document.getElementById("mouseBuddyFace");
+      const mouseRig = document.getElementById("mouseFaceRig");
+      if (mouseEl && mouseRig) {
+        function scheduleMouseBlink() {
+          const delay = 2400 + Math.random() * 2600;
+          setTimeout(() => {
+            if (!document.hidden && document.body.classList.contains("mouse-face-mode")) {
+              mouseEl.classList.add("blinking");
+              setTimeout(() => mouseEl.classList.remove("blinking"), 200);
+            }
+            scheduleMouseBlink();
+          }, delay);
+        }
+        scheduleMouseBlink();
+
+        setInterval(() => {
+          if (document.hidden || !document.body.classList.contains("mouse-face-mode")) return;
+          const isSpeaking = faceEl.classList.contains("speaking");
+          const isThinking = faceEl.classList.contains("thinking");
+          if (!isSpeaking && !isThinking) {
+            const dx = Math.round((Math.random() - 0.5) * 12);
+            const dy = Math.round((Math.random() - 0.5) * 5);
+            mouseRig.style.transform = `translate(${dx}px, ${dy}px)`;
+          } else {
+            mouseRig.style.transform = "";
+          }
+        }, 2100);
+      }
     })();
 
   </script>
 
   <script>
-    // v33.0: Iron-Man HUD Edition — Real-Time Audio Reactor, Hologram Particles,
+    // v37.0: Iron-Man HUD Edition — Real-Time Audio Reactor, Hologram Particles,
     // Rotating Compass/Degree Ring, Radial Sound Bars & Theme-Synced Engine
     (function initHudReactorV27() {
       const canvas = document.getElementById("hudReactorCanvas");
@@ -8264,7 +9093,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
         const coreRect = coreEl.getBoundingClientRect();
         const cx = (coreRect.left - faceRect.left) + coreRect.width / 2;
         const cy = (coreRect.top - faceRect.top) + coreRect.height / 2;
-        const isBuddyMode = document.body.classList.contains("desk-buddy-mode");
+        const isBuddyMode = document.body.classList.contains("desk-buddy-mode") || document.body.classList.contains("mouse-face-mode");
         const coreR = isBuddyMode
           ? Math.max(82, Math.max(coreRect.width, coreRect.height) / 2)
           : Math.max(54, Math.min(coreRect.width, coreRect.height) / 2);
@@ -8404,5 +9233,95 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
       rafId = requestAnimationFrame(render);
     })();
   </script>
+
+  <!-- v37.0: Dedicated Life Partner Split App UI (Shown automatically when Device Role = partner) -->
+  <div id="partnerSplitView">
+    <div class="fhub-header">
+      <div>
+        <div style="font-size:16px;font-weight:800;color:#38bdf8;">💑 Life Partner • Family Hub</div>
+        <div id="partnerLockBadge" style="font-size:11.5px;color:#94a3b8;">🔒 Lock-Screen Voice Intercom இணைப்பில்</div>
+      </div>
+      <button class="fhub-btn-primary" type="button" onclick="openModal('settingsModal')" style="padding:8px 12px;">⚙️ Settings</button>
+    </div>
+
+    <div class="fhub-card">
+      <div class="fhub-card-title"><span>📢 3-Way Voice Intercom (Text → Voice)</span></div>
+      <div class="fhub-targets" id="partnerTargetRow">
+        <button class="fhub-target-btn active" type="button" data-target="main" onclick="setFamilyTarget('partner','main')">📱 Primary</button>
+        <button class="fhub-target-btn" type="button" data-target="desk" onclick="setFamilyTarget('partner','desk')">🏡 Parent</button>
+        <button class="fhub-target-btn" type="button" data-target="all" onclick="setFamilyTarget('partner','all')">👨‍👩‍👦 Both</button>
+      </div>
+      <div class="fhub-input-row">
+        <input type="text" id="partnerMsgInput" placeholder="மெசேஜ் டைப் பண்ணுங்க (அங்கே குரலாகப் பேசும்)..." />
+        <button class="fhub-btn-primary" type="button" onclick="sendFamilyTextVoice('partner')">🔊 அனுப்பு</button>
+      </div>
+      <button class="fhub-btn-voice" id="partnerVoiceRecBtn" type="button" onclick="toggleFamilyVoiceNote('partner')">🎤 குரல் மெசேஜ் அனுப்பு (Voice Note)</button>
+      <div class="fhub-quick-grid">
+        <button class="fhub-quick-btn" type="button" onclick="sendFamilyQuickMsg('partner','சாப்பாடு ரெடியா இருக்கு')">🍽️ சாப்பாடு ரெடி</button>
+        <button class="fhub-quick-btn" type="button" onclick="sendFamilyQuickMsg('partner','எப்போ வீட்டுக்கு வர்றீங்க?')">🏠 எப்போ வர்றீங்க?</button>
+        <button class="fhub-quick-btn" type="button" onclick="sendFamilyQuickMsg('partner','கொஞ்சம் கால் பண்ணுங்க')">📞 கால் பண்ணுங்க</button>
+        <button class="fhub-quick-btn" type="button" onclick="sendFamilyQuickMsg('partner','சரிங்க, பார்த்துக்கிறேன்')">✅ சரிங்க</button>
+      </div>
+    </div>
+
+    <div class="fhub-card">
+      <div class="fhub-card-title">
+        <span>🛒 Shared Family List (தேவைப் பட்டியல்)</span>
+        <button class="fhub-quick-btn" type="button" style="padding:4px 9px;font-size:11px;" onclick="clearDoneFamilyList()">🧹 முடிந்ததை நீக்கு</button>
+      </div>
+      <div class="fhub-input-row">
+        <input type="text" id="partnerListInput" placeholder="பொருள் சேர்க்க (எ.கா. பால், தக்காளி)..." />
+        <button class="fhub-btn-primary" type="button" onclick="addFamilyListItem('partner')">➕ சேர்</button>
+      </div>
+      <div class="fhub-list-items" id="partnerFamilyListBox"></div>
+    </div>
+
+    <div class="fhub-card">
+      <div class="fhub-card-title"><span>📥 வந்த செய்திகள் (Recent Intercom)</span></div>
+      <div class="fhub-log" id="partnerIncomingLog"><div style="color:#94a3b8;">இன்னும் புதிய செய்திகள் இல்லை.</div></div>
+    </div>
+  </div>
+
+  <!-- v37.0: 3-Way Family Hub Modal (For Primary & Parent Devices) -->
+  <div class="modal-backdrop" id="familyHubModal">
+    <div class="modal" style="max-width:460px;">
+      <div class="modal-header">
+        <h3 id="fhubModalTitle">👨‍👩‍👦 3-Way Family Hub</h3>
+        <button class="close-btn" type="button" onclick="closeModal('familyHubModal')">✕</button>
+      </div>
+      <div class="modal-body" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="fhub-card" style="padding:12px;">
+          <div class="fhub-card-title"><span>📢 Text → Instant Voice Intercom</span></div>
+          <div class="fhub-targets" id="hubTargetRow">
+            <button class="fhub-target-btn active" type="button" data-target="partner" onclick="setFamilyTarget('hub','partner')">💑 Life Partner</button>
+            <button class="fhub-target-btn" type="button" data-target="desk" onclick="setFamilyTarget('hub','desk')">🏡 Parent</button>
+            <button class="fhub-target-btn" type="button" data-target="all" onclick="setFamilyTarget('hub','all')">👨‍👩‍👦 Both</button>
+          </div>
+          <div class="fhub-input-row">
+            <input type="text" id="hubMsgInput" placeholder="யாருக்கு அனுப்புறீங்களோ அங்கே குரலாகப் பேசும்..." />
+            <button class="fhub-btn-primary" type="button" onclick="sendFamilyTextVoice('hub')">🔊 அனுப்பு</button>
+          </div>
+          <button class="fhub-btn-voice" id="hubVoiceRecBtn" type="button" onclick="toggleFamilyVoiceNote('hub')">🎤 குரல் மெசேஜ் அனுப்பு (Voice Note)</button>
+        </div>
+
+        <div class="fhub-card" style="padding:12px;">
+          <div class="fhub-card-title">
+            <span>🛒 Shared Family List</span>
+            <button class="fhub-quick-btn" type="button" style="padding:4px 9px;font-size:11px;" onclick="clearDoneFamilyList()">🧹 முடிந்ததை நீக்கு</button>
+          </div>
+          <div class="fhub-input-row">
+            <input type="text" id="hubListInput" placeholder="புதிய பொருள் சேர்க்க..." />
+            <button class="fhub-btn-primary" type="button" onclick="addFamilyListItem('hub')">➕ சேர்</button>
+          </div>
+          <div class="fhub-list-items" id="hubFamilyListBox"></div>
+        </div>
+
+        <div class="fhub-card" style="padding:12px;">
+          <div class="fhub-card-title"><span>📥 வந்த செய்திகள்</span></div>
+          <div class="fhub-log" id="hubIncomingLog"><div style="color:#94a3b8;">இன்னும் புதிய செய்திகள் இல்லை.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
 </body>
 </html>

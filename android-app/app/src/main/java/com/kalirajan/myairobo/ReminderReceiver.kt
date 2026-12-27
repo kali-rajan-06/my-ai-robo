@@ -15,6 +15,7 @@ class ReminderReceiver : BroadcastReceiver() {
         when (intent.action) {
             Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_LOCKED_BOOT_COMPLETED -> {
                 ReminderStorage.rescheduleAll(context)
+                FamilyIntercomService.startIfEnabled(context)
                 return
             }
         }

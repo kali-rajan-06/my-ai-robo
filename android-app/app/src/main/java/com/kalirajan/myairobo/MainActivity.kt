@@ -49,6 +49,11 @@ import androidx.core.view.WindowInsetsControllerCompat
 import org.json.JSONObject
 
 class MainActivity : AppCompatActivity(), SensorEventListener {
+
+    companion object {
+        @Volatile
+        var isForegroundActive: Boolean = false
+    }
     private lateinit var webView: WebView
     private val appUrl = "https://kali-rajan-06.github.io/my-ai-robo/"
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
@@ -432,6 +437,32 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         }
 
         @JavascriptInterface
+        fun markIntercomHandled(docId: String) {
+            try {
+                FamilyIntercomService.markHandled(applicationContext, docId)
+            } catch (_: Exception) {}
+        }
+
+        @JavascriptInterface
+        fun syncFamilyIntercom(role: String, pin: String, enabled: Boolean) {
+            runOnUiThread {
+                try {
+                    val prefs = getSharedPreferences(FamilyIntercomService.PREFS_NAME, Context.MODE_PRIVATE)
+                    prefs.edit()
+                        .putString(FamilyIntercomService.KEY_ROLE, role.ifBlank { "main" })
+                        .putString(FamilyIntercomService.KEY_PIN, pin.ifBlank { "1234" })
+                        .putBoolean(FamilyIntercomService.KEY_ENABLED, enabled)
+                        .apply()
+                    if (enabled) {
+                        FamilyIntercomService.startIfEnabled(this@MainActivity)
+                    } else {
+                        FamilyIntercomService.stopService(this@MainActivity)
+                    }
+                } catch (_: Exception) {}
+            }
+        }
+
+        @JavascriptInterface
         fun setKeepScreenOn(enabled: Boolean) {
             runOnUiThread {
                 keepScreenOnFlag = enabled
@@ -600,10 +631,12 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
 
     override fun onResume() {
         super.onResume()
+        isForegroundActive = true
         if (gestureWakeEnabled) registerGestureSensors()
     }
 
     override fun onPause() {
+        isForegroundActive = false
         unregisterGestureSensors()
         super.onPause()
     }
