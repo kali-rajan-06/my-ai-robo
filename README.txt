@@ -1,3 +1,8 @@
+=== My AI Robo v33.0 — Clean Voice + Cute Desk Buddy Face Edition ===
+- Removed Cartoon/Mice pitch voices completely (auto-migrates to Android System Voice)
+- Kept ONLY 2 clean voice engines: Gemini API Male (Charon & Orus) + Android System Voice (0 API)
+- Kept all 3 faces: Iron-Man Jarvis Avatar, Cute Desk Buddy OLED Face, and Classic Robot Eyes
+
 === My AI Robo v32.0 — Cute Desk Buddy Polish Edition ===
 - Fix #1: Raised MainActivity.kt TTS pitch clamp (1.6f -> 2.0f) & separated 3 Cartoon Voice pitch/rate profiles so all 3 sound distinct even without APK reinstall
 - Fix #2: Clean Ortomi OLED look in desk-buddy-mode (hid overlapping circular HUD rings & radial bars; kept ambient glow & floating particles outside the OLED screen)

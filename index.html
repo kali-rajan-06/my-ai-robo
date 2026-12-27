@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#050816" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>My AI Robo v32.0 — Cute Desk Buddy Polish Edition</title>
+  <title>My AI Robo v33.0 — Cute Desk Buddy & Clean Voice Edition</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icon-192.png" />
   <style>
@@ -1414,7 +1414,7 @@
     }
 
 
-    /* v32.0: Amma Med Done Banner, Floating Voice Timer, Tamil Doc Reader & Meeting Recorder */
+    /* v33.0: Amma Med Done Banner, Floating Voice Timer, Tamil Doc Reader & Meeting Recorder */
     .floating-timer-pill {
       position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
       z-index: 122; display: none; align-items: center; gap: 10px;
@@ -1475,7 +1475,7 @@
       box-shadow: 0 0 18px rgba(239, 68, 68, 0.55);
     }
 
-    /* v32.0: Iron-Man Jarvis Hero Avatar + Toggle with Classic Robot Eyes */
+    /* v33.0: Iron-Man Jarvis Hero Avatar + Toggle with Classic Robot Eyes */
     .jarvis-hero-img {
       display: none;
       position: absolute;
@@ -1548,7 +1548,7 @@
       }
     }
 
-    /* v32.0: Iron-Man HUD Edition — Audio Reactor Canvas, Compass Ring, Radial Bars & 6s Scan Line */
+    /* v33.0: Iron-Man HUD Edition — Audio Reactor Canvas, Compass Ring, Radial Bars & 6s Scan Line */
     .hud-reactor-canvas {
       position: absolute;
       inset: 0;
@@ -1615,7 +1615,7 @@
       box-shadow: 0 0 calc(32px + var(--reactor-amp, 0) * 32px) var(--accent-glow), inset 0 0 26px var(--accent-glow);
     }
 
-    /* v32.0: Ortomi-Style Cute Desk Buddy Face (3rd Face Mode alongside Jarvis Avatar & Classic Eyes) */
+    /* v33.0: Ortomi-Style Cute Desk Buddy Face (3rd Face Mode alongside Jarvis Avatar & Classic Eyes) */
     .desk-buddy-face {
       display: none;
       position: relative;
@@ -1920,7 +1920,7 @@
   <div class="action-bar" id="actionBar"></div>
 
   <!-- Live Caption -->
-  <div class="caption-box" id="caption">ஹாய் சார்! நான் உங்க ஜார்விஸ் v32.0. Eye Tracking, Touch Emotions, Live Translator, Focus Sounds, Tamil Quiz & System Diagnostics எல்லாம் ரெடியா இருக்கு!</div>
+  <div class="caption-box" id="caption">ஹாய் சார்! நான் உங்க ஜார்விஸ் v33.0. Eye Tracking, Touch Emotions, Live Translator, Focus Sounds, Tamil Quiz & System Diagnostics எல்லாம் ரெடியா இருக்கு!</div>
 
   <!-- Bottom Input Bar -->
   <div class="bottom-bar">
@@ -2156,22 +2156,9 @@
         <div class="field">
           <label>குரல் எஞ்சின் (Voice Engine)</label>
           <select id="voiceEngineSelect">
-            <option value="cartoon">🐭 Cartoon / Cute Buddy Voice (3 Voices • 0 API)</option>
             <option value="gemini">✨ Gemini API Male Voice (2 Voices)</option>
             <option value="device">📱 Android System Voice (Offline • 0 API)</option>
           </select>
-        </div>
-
-        <div id="cartoonVoiceFields" style="display:none;">
-          <div class="field">
-            <label>🐭 Cartoon / Cute குரலைத் தேர்வு செய் (3 Voices)</label>
-            <select id="cartoonVoiceSelect">
-              <option value="mouse">🐭 Squeaky Mouse (குட்டி எலி — High &amp; Cute)</option>
-              <option value="buddy">🐣 Cute Desk Buddy (கியூட் பட்டி — Ortomi Style)</option>
-              <option value="chibi">🤖 Mini Chibi Robo (மினி ரோபோ — Playful)</option>
-            </select>
-            <div class="hint-text">⚡ 0 API Calls • உடனடி வேகம் • Cute cartoon chirp ஒலிகளுடன்!</div>
-          </div>
         </div>
 
         <div id="geminiVoiceFields">
@@ -2207,7 +2194,7 @@
           </div>
           <div class="field">
             <label><span>Device குரல் ஆழம் (Pitch)</span><span id="pitchVal">0.78</span></label>
-            <input type="range" id="pitchInput" min="0.55" max="2.0" step="0.02" value="0.78" />
+            <input type="range" id="pitchInput" min="0.55" max="1.25" step="0.02" value="0.78" />
           </div>
         </div>
 
@@ -2345,7 +2332,7 @@
         </button>
       </div>
 
-      <div class="apps-section-title">🚀 v32.0 குடும்பம், டைமர் &amp; மீட்டிங்</div>
+      <div class="apps-section-title">🚀 v33.0 குடும்பம், டைமர் &amp; மீட்டிங்</div>
       <div class="apps-grid">
         <button class="app-tile" onclick="openAppTool('docReaderModal')">
           <span class="tile-ico">📄</span><span class="tile-lbl">தமிழ் வாசிப்பான்</span><span class="tile-sub">மருந்து / பில்</span>
@@ -2583,13 +2570,13 @@
     </div>
   </div>
 
-  <!-- v32.0: Floating Live Countdown Timer Pill -->
+  <!-- v33.0: Floating Live Countdown Timer Pill -->
   <div class="floating-timer-pill" id="floatingTimerPill">
     <span id="floatingTimerText">⏱️ 00:00</span>
     <button type="button" id="btnStopFloatingTimer">⏹ நிறுத்து</button>
   </div>
 
-  <!-- v32.0: Amma Medicine / Routine Confirmation Banner (Desk Robot) -->
+  <!-- v33.0: Amma Medicine / Routine Confirmation Banner (Desk Robot) -->
   <div class="amma-med-banner" id="ammaMedBanner">
     <div class="amma-med-title" id="ammaMedBannerMsg">💊 மாத்திரை நேரம் ஆச்சு அம்மா!</div>
     <button type="button" class="amma-med-done-btn" id="btnAmmaMedDone">✅ போட்டுட்டேன் / முடிஞ்சது</button>
@@ -2599,7 +2586,7 @@
     </div>
   </div>
 
-  <!-- v32.0: Instant Tamil Document / Medicine Camera Reader Modal -->
+  <!-- v33.0: Instant Tamil Document / Medicine Camera Reader Modal -->
   <div class="modal" id="docReaderModal">
     <div class="modal-card">
       <div class="modal-header">
@@ -2630,7 +2617,7 @@
     </div>
   </div>
 
-  <!-- v32.0: Cooking / Kitchen Voice Countdown Timer Modal -->
+  <!-- v33.0: Cooking / Kitchen Voice Countdown Timer Modal -->
   <div class="modal" id="timerModal">
     <div class="modal-card">
       <div class="modal-header">
@@ -2658,7 +2645,7 @@
     </div>
   </div>
 
-  <!-- v32.0: Continuous Meeting Recorder & AI Summary Modal -->
+  <!-- v33.0: Continuous Meeting Recorder & AI Summary Modal -->
   <div class="modal" id="meetingModal">
     <div class="modal-card">
       <div class="modal-header">
@@ -2703,7 +2690,7 @@
       query, orderBy, limit, serverTimestamp, onSnapshot
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const APP_VERSION = "32.0";
+    const APP_VERSION = "33.0";
     // One-time v7.1 Turbo Voice migration: switch to instant Device Voice for zero-delay replies (reversible in Settings)
     if (!localStorage.getItem("robo_v71_fast_voice")) {
       localStorage.setItem("robo_voice_engine", "device");
@@ -2753,12 +2740,6 @@
       }
     ];
 
-    // v32.0: 3 Offline Cute Cartoon / Mice Voices (0 API calls, works natively on Android + Browser)
-    const CARTOON_VOICE_PRESETS = {
-      mouse: { label: "🐭 Squeaky Mouse", pitch: 1.92, rate: 1.28, chirp: "mouse" },
-      buddy: { label: "🐣 Cute Desk Buddy", pitch: 1.44, rate: 1.14, chirp: "buddy" },
-      chibi: { label: "🤖 Mini Chibi Robo", pitch: 1.26, rate: 1.22, chirp: "chibi" }
-    };
 
     const VOICE_STYLE_PROMPTS = {
       jarvis: "Speak like J.A.R.V.I.S. from Iron Man — sleek, stylish, calm, intelligent, confident, slightly witty, with smooth natural pacing",
@@ -2956,8 +2937,6 @@
     const liveSearchToggle = document.getElementById("liveSearchToggle");
     const autoLaunchToggle = document.getElementById("autoLaunchToggle");
     const voiceEngineSelect = document.getElementById("voiceEngineSelect");
-    const cartoonVoiceSelect = document.getElementById("cartoonVoiceSelect");
-    const cartoonVoiceFields = document.getElementById("cartoonVoiceFields");
     const geminiVoiceSelect = document.getElementById("geminiVoiceSelect");
     const voiceStyleSelect = document.getElementById("voiceStyleSelect");
     const ttsModelInput = document.getElementById("ttsModelInput");
@@ -3038,9 +3017,8 @@
       sfxEnabled: localStorage.getItem("robo_sfx") !== "false",
       liveSearch: localStorage.getItem("robo_live_search") === "true",
       autoLaunch: localStorage.getItem("robo_auto_launch") !== "false",
-      voiceEngine: localStorage.getItem("robo_voice_engine") || "device",
+      voiceEngine: (localStorage.getItem("robo_voice_engine") === "gemini" ? "gemini" : "device"),
       geminiVoice: (["Charon", "Orus"].includes(localStorage.getItem("robo_gemini_voice")) ? localStorage.getItem("robo_gemini_voice") : "Charon"),
-      cartoonVoice: localStorage.getItem("robo_cartoon_voice") || "mouse",
       voiceStyle: localStorage.getItem("robo_voice_style") || "jarvis",
       ttsModel: localStorage.getItem("robo_tts_model") || "gemini-2.5-flash-preview-tts",
       taVoice: localStorage.getItem("robo_ta_voice") || "",
@@ -3076,10 +3054,9 @@
     }
 
     function syncVoiceEngineUI() {
-      const v = voiceEngineSelect.value;
-      geminiVoiceFields.style.display = v === "gemini" ? "block" : "none";
-      if (cartoonVoiceFields) cartoonVoiceFields.style.display = v === "cartoon" ? "block" : "none";
-      deviceVoiceFields.style.display = v === "device" ? "block" : "none";
+      const isGemini = voiceEngineSelect.value === "gemini";
+      geminiVoiceFields.style.display = isGemini ? "block" : "none";
+      deviceVoiceFields.style.display = isGemini ? "none" : "block";
     }
     voiceEngineSelect.addEventListener("change", syncVoiceEngineUI);
 
@@ -3908,7 +3885,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
           generationConfig: { maxOutputTokens: 200, temperature: 0.7 }
         };
 
-        // v32.0 Turbo Speed: Only attach Google Search when query needs live/current info — normal chat uses ~350ms SSE Streaming!
+        // v33.0 Turbo Speed: Only attach Google Search when query needs live/current info — normal chat uses ~350ms SSE Streaming!
         const needsLiveSearch = /\b(news|weather|score|match|cricket|price|rate|gold|petrol|diesel|stock|share|nifty|sensex|today|latest|current|live|now|2025|2026|2027|who is|election|result|search|google|train|flight|movie|release)\b|செய்தி|வானிலை|மழை|விலை|தங்கம்|பெட்ரோல்|கிரிக்கெட்|ஸ்கோர்|இன்று|இப்போது|தற்போது|புதிய|தேடு|கூகுள்|ரயில்|படம்|யார்/i.test(userText);
         const useSearch = cfg.liveSearch && !activeImg && needsLiveSearch;
         const payload = useSearch
@@ -4215,13 +4192,8 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
       let targetLang = cfg.lang;
       if (targetLang === "auto") targetLang = isTamilText(text) ? "ta-IN" : "en-GB";
 
-      const isCartoon = cfg.voiceEngine === "cartoon";
-      const cPreset = isCartoon ? (CARTOON_VOICE_PRESETS[cfg.cartoonVoice] || CARTOON_VOICE_PRESETS.mouse) : null;
-      const effPitch = cPreset ? cPreset.pitch : Number(cfg.pitch || 1.0);
-      const effRate = cPreset ? cPreset.rate : Number(cfg.rate || 1.05);
-      if (isCartoon && typeof playCuteChirp === "function") playCuteChirp(cPreset.chirp);
-      const stElDev = document.getElementById("voiceTestStatus");
-      if (stElDev && isTest && isCartoon) stElDev.textContent = `✅ ${cPreset.label} குரல் ஒலிக்கிறது! (0 API)`;
+      const effPitch = Number(cfg.pitch || 1.0);
+      const effRate = Number(cfg.rate || 1.05);
 
       // Use Native Android TTS inside APK (Android WebView has no window.speechSynthesis)
       if (window.AndroidRobo?.speakText) {
@@ -4273,7 +4245,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
       speakNext();
     }
 
-    // v32.0: Smart 2-Part Fast Voice Pipeline + Quick Audio Cache (max 2 API calls)
+    // v33.0: Smart 2-Part Fast Voice Pipeline + Quick Audio Cache (max 2 API calls)
     const quickTtsCache = new Map();
     function cacheQuickTtsBlob(key, blob) {
       if (quickTtsCache.size >= 16) {
@@ -4366,7 +4338,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
       audio.play().catch(onFail);
     }
 
-    // v32.0 API Quota Saver Edition: Single Gemini TTS call per reply (50% fewer API calls + zero RPM bursts)
+    // v33.0 API Quota Saver Edition: Single Gemini TTS call per reply (50% fewer API calls + zero RPM bursts)
     const TTS_COOLDOWN_KEY = "robo_tts_cooldown_until";
 
     function getNextPacificMidnightMs() {
@@ -4427,12 +4399,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
         }
       }
       if (lbl && sub) {
-        if (cfg.voiceEngine === "cartoon") {
-          const cp = CARTOON_VOICE_PRESETS[cfg.cartoonVoice] || CARTOON_VOICE_PRESETS.mouse;
-          lbl.textContent = "Voice: Cute";
-          sub.textContent = cp.label.replace(/^[^ ]+ /, "") + " • 0 API";
-          if (tile) tile.classList.add("active");
-        } else if (cfg.voiceEngine === "device") {
+        if (cfg.voiceEngine === "device") {
           lbl.textContent = "Voice: Android";
           sub.textContent = "0 API • Unlimited";
           if (tile) tile.classList.add("active");
@@ -4453,18 +4420,13 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
     function toggleVoiceSaverTile() {
       const sel = document.getElementById("voiceEngineSelect");
       const cfg = getSettings();
-      const order = ["cartoon", "device", "gemini"];
-      const nextEngine = order[(order.indexOf(cfg.voiceEngine) + 1) % order.length];
+      const nextEngine = cfg.voiceEngine === "device" ? "gemini" : "device";
       try { localStorage.setItem("robo_voice_engine", nextEngine); } catch (e) {}
       if (sel) sel.value = nextEngine;
       if (typeof syncVoiceEngineUI === "function") syncVoiceEngineUI();
       updateTtsCooldownUI();
-      if (nextEngine === "cartoon" && typeof playCuteChirp === "function") playCuteChirp("buddy");
       if (typeof showToast === "function") {
-        const msg = nextEngine === "cartoon"
-          ? "🐭 Cute Cartoon Buddy Voice (0 API Calls!)"
-          : (nextEngine === "device" ? "📱 Android System Voice (0 API Calls)" : "✨ Gemini Male Voice (1-Call Saver)");
-        showToast(msg, 2000);
+        showToast(nextEngine === "device" ? "📱 Android System Voice (0 API Calls)" : "✨ Gemini Male Voice (1-Call Saver)", 2000);
       }
     }
     window.toggleVoiceSaverTile = toggleVoiceSaverTile;
@@ -4881,7 +4843,6 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
       liveSearchToggle.checked = cfg.liveSearch;
       autoLaunchToggle.checked = cfg.autoLaunch;
       voiceEngineSelect.value = cfg.voiceEngine;
-      if (cartoonVoiceSelect) cartoonVoiceSelect.value = cfg.cartoonVoice || "mouse";
       populateGeminiVoices(cfg.geminiVoice);
       voiceStyleSelect.value = cfg.voiceStyle;
       ttsModelInput.value = cfg.ttsModel;
@@ -4910,7 +4871,6 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
         lang: "ta-IN",
         voiceEngine: voiceEngineSelect.value,
         geminiVoice: geminiVoiceSelect.value,
-        cartoonVoice: cartoonVoiceSelect ? cartoonVoiceSelect.value : "mouse",
         voiceStyle: voiceStyleSelect.value,
         ttsModel: ttsModelInput.value.trim() || "gemini-2.5-flash-preview-tts",
         taVoice: taVoiceSelect.value,
@@ -4927,7 +4887,6 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
         lang: "en-GB",
         voiceEngine: voiceEngineSelect.value,
         geminiVoice: geminiVoiceSelect.value,
-        cartoonVoice: cartoonVoiceSelect ? cartoonVoiceSelect.value : "mouse",
         voiceStyle: voiceStyleSelect.value,
         ttsModel: ttsModelInput.value.trim() || "gemini-2.5-flash-preview-tts",
         taVoice: taVoiceSelect.value,
@@ -4963,7 +4922,6 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
       localStorage.setItem("robo_voice_engine", voiceEngineSelect.value);
       if (typeof updateTtsCooldownUI === "function") updateTtsCooldownUI();
       localStorage.setItem("robo_gemini_voice", geminiVoiceSelect.value);
-      if (cartoonVoiceSelect) localStorage.setItem("robo_cartoon_voice", cartoonVoiceSelect.value);
       localStorage.setItem("robo_voice_style", voiceStyleSelect.value);
       localStorage.setItem("robo_tts_model", ttsModelInput.value.trim() || "gemini-2.5-flash-preview-tts");
       localStorage.setItem("robo_ta_voice", taVoiceSelect.value);
@@ -6189,7 +6147,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
     }
 
 
-    // v32.0 Turbo Speed: 0ms / 0-API Instant Local Replies for Time, Date, Greetings & Thanks
+    // v33.0 Turbo Speed: 0ms / 0-API Instant Local Replies for Time, Date, Greetings & Thanks
     function handleInstantFastReply(rawText) {
       const t = String(rawText || "").trim().toLowerCase();
       if (!t || t.length > 42) return false;
@@ -7482,7 +7440,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
 
 
     // =========================================================================
-    // v32.0: Amma Medicine Reminder (+ Done Confirmation) + Instant Tamil Doc Reader
+    // v33.0: Amma Medicine Reminder (+ Done Confirmation) + Instant Tamil Doc Reader
     //        + Cooking Voice Countdown Timer + Continuous Meeting Recorder & AI Summary
     // =========================================================================
 
@@ -7948,7 +7906,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
       showToast("💾 Notes-ல் சேமிச்சிட்டேன்!", 2000);
     });
 
-    // --- 5. Voice Commands for v32.0 ---
+    // --- 5. Voice Commands for v33.0 ---
     function tryV18Command(raw) {
       const q = (raw || "").trim();
 
@@ -8007,9 +7965,9 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
 
 
     // =========================================================================
-    // v32.0: Iron-Man Jarvis Hero Avatar Mode (Default ON, 1-Tap Switch to Eyes)
+    // v33.0: Iron-Man Jarvis Hero Avatar Mode (Default ON, 1-Tap Switch to Eyes)
     // =========================================================================
-    // v32.0: 3-in-1 Face Mode: "jarvis" (Iron-Man) -> "buddy" (Cute Ortomi Desk Buddy) -> "classic" (Robot Eyes)
+    // v33.0: 3-in-1 Face Mode: "jarvis" (Iron-Man) -> "buddy" (Cute Ortomi Desk Buddy) -> "classic" (Robot Eyes)
     let faceStyleMode = localStorage.getItem("robo_face_style") || (localStorage.getItem("robo_hero_avatar") === "false" ? "classic" : "jarvis");
 
     function playCuteChirp(kind = "buddy") {
@@ -8126,7 +8084,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
   </script>
 
   <script>
-    // v32.0: Iron-Man HUD Edition — Real-Time Audio Reactor, Hologram Particles,
+    // v33.0: Iron-Man HUD Edition — Real-Time Audio Reactor, Hologram Particles,
     // Rotating Compass/Degree Ring, Radial Sound Bars & Theme-Synced Engine
     (function initHudReactorV27() {
       const canvas = document.getElementById("hudReactorCanvas");
