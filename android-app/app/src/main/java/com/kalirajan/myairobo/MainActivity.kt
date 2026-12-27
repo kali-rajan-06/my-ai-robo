@@ -291,7 +291,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
                     val locale = if (lang.startsWith("ta")) Locale("ta", "IN") else Locale("en", "IN")
                     nativeTts?.language = locale
                     nativeTts?.setSpeechRate(rate.coerceIn(0.6f, 1.6f))
-                    nativeTts?.setPitch(pitch.coerceIn(0.6f, 1.6f))
+                    nativeTts?.setPitch(pitch.coerceIn(0.6f, 2.0f))
                     val safeText = if (text.length > 3800) text.substring(0, 3800) else text
                     val res = nativeTts?.speak(safeText, TextToSpeech.QUEUE_FLUSH, null, "robo_tts_${System.currentTimeMillis()}")
                     if (res != TextToSpeech.SUCCESS) {

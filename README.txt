@@ -1,3 +1,16 @@
+=== My AI Robo v32.0 — Cute Desk Buddy Polish Edition ===
+- Fix #1: Raised MainActivity.kt TTS pitch clamp (1.6f -> 2.0f) & separated 3 Cartoon Voice pitch/rate profiles so all 3 sound distinct even without APK reinstall
+- Fix #2: Clean Ortomi OLED look in desk-buddy-mode (hid overlapping circular HUD rings & radial bars; kept ambient glow & floating particles outside the OLED screen)
+- Fix #3: Fixed Settings Test button status so Android/Cartoon voice never shows Gemini 429 cooldown warnings
+
+=== My AI Robo v31.0 — Cute Desk Buddy & Clean Voice Edition ===
+- Cute Ortomi-style Desk Buddy Face (3-in-1 cycle: Jarvis Avatar -> Cute Desk Buddy -> Classic Robot Eyes)
+- Adorable blinking crescent eyes (⌒ ⌒), pink/cyan glowing oval eyes, curious look-around & live sprout/heart emotions
+- Clean Voice Picker:
+  * 3 Cartoon / Cute Voices (0 API): Squeaky Mouse, Cute Desk Buddy, Mini Chibi Robo + cute chirp SFX
+  * 2 Gemini API Male Voices ONLY: Charon & Orus (removed all 28 extra voices)
+  * Android System Voice (0 API Offline)
+
 === My AI Robo v30.0 — Turbo Speed & Quota Saver Edition ===
 - CRITICAL Fix: Added !isGeminiTtsInCooldown() guard inside speak() + clear cooldown message on Test button
 - UI Sync Fix: toggleVoiceSaverTile() syncs deviceVoiceFields & Settings Save refreshes Voice Saver tile
