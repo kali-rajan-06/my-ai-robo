@@ -296,7 +296,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
                     val locale = if (lang.startsWith("ta")) Locale("ta", "IN") else Locale("en", "IN")
                     nativeTts?.language = locale
                     nativeTts?.setSpeechRate(rate.coerceIn(0.6f, 1.6f))
-                    nativeTts?.setPitch(pitch.coerceIn(0.6f, 1.6f))
+                    nativeTts?.setPitch(pitch.coerceIn(0.6f, 2.0f))
                     val safeText = if (text.length > 3800) text.substring(0, 3800) else text
                     val res = nativeTts?.speak(safeText, TextToSpeech.QUEUE_FLUSH, null, "robo_tts_${System.currentTimeMillis()}")
                     if (res != TextToSpeech.SUCCESS) {
@@ -511,7 +511,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             domStorageEnabled = true
             databaseEnabled = true
             mediaPlaybackRequiresUserGesture = false
-            allowFileAccess = true
+            allowFileAccess = false
             setGeolocationEnabled(true)
             cacheMode = WebSettings.LOAD_DEFAULT
             mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
@@ -519,10 +519,21 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
 
         webView.addJavascriptInterface(AndroidRoboBridge(), "AndroidRobo")
 
+        fun isTrustedOrigin(uri: Uri?): Boolean {
+            if (uri == null) return false
+            val scheme = uri.scheme?.lowercase() ?: return false
+            val host = uri.host?.lowercase() ?: return false
+            return scheme == "https" && host == "kali-rajan-06.github.io"
+        }
+
         webView.webChromeClient = object : WebChromeClient() {
             override fun onPermissionRequest(request: PermissionRequest) {
                 runOnUiThread {
-                    request.grant(request.resources)
+                    if (isTrustedOrigin(request.origin)) {
+                        request.grant(request.resources)
+                    } else {
+                        request.deny()
+                    }
                 }
             }
 
@@ -530,7 +541,8 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
                 origin: String?,
                 callback: GeolocationPermissions.Callback?
             ) {
-                callback?.invoke(origin, true, false)
+                val trusted = try { origin?.let { isTrustedOrigin(Uri.parse(it)) } ?: false } catch (_: Exception) { false }
+                callback?.invoke(origin, trusted, false)
             }
 
             override fun onShowFileChooser(
@@ -557,21 +569,18 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
                 val uri = request?.url ?: return false
                 val scheme = uri.scheme?.lowercase() ?: ""
-                val host = uri.host?.lowercase() ?: ""
-                if (scheme in listOf("tel", "sms", "mailto", "geo") ||
-                    host.contains("wa.me") ||
-                    host.contains("youtube.com") ||
-                    host.contains("youtu.be") ||
-                    host.contains("maps.google")
-                ) {
+                if (scheme == "https" && isTrustedOrigin(uri)) {
+                    return false
+                }
+                if (scheme in listOf("tel", "sms", "mailto", "geo", "http", "https")) {
                     return try {
                         startActivity(Intent(Intent.ACTION_VIEW, uri))
                         true
                     } catch (_: Exception) {
-                        false
+                        true
                     }
                 }
-                return false
+                return true
             }
         }
 

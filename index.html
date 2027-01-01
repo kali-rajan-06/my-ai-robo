@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#050816" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>My AI Robo v37.0 — 3-Way Family Intercom (10-Min Eco Sync)</title>
+  <title>My AI Robo v38.0 — 3-Way Family Intercom (Eco Sync &amp; Bug-Fix)</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icon-192.png" />
   <style>
@@ -2363,7 +2363,7 @@
   <div class="action-bar" id="actionBar"></div>
 
   <!-- Live Caption -->
-  <div class="caption-box" id="caption">ஹாய் சார்! நான் உங்க ஜார்விஸ் v37.0. Eye Tracking, Touch Emotions, Live Translator, Focus Sounds, Tamil Quiz & System Diagnostics எல்லாம் ரெடியா இருக்கு!</div>
+  <div class="caption-box" id="caption">ஹாய் சார்! நான் உங்க ஜார்விஸ் v38.0. Eye Tracking, Touch Emotions, Live Translator, Focus Sounds, Tamil Quiz & System Diagnostics எல்லாம் ரெடியா இருக்கு!</div>
 
   <!-- Bottom Input Bar -->
   <div class="bottom-bar">
@@ -2780,7 +2780,7 @@
         </button>
       </div>
 
-      <div class="apps-section-title">🚀 v37.0 குடும்பம், டைமர் &amp; மீட்டிங்</div>
+      <div class="apps-section-title">🚀 v38.0 குடும்பம், டைமர் &amp; மீட்டிங்</div>
       <div class="apps-grid">
         <button class="app-tile" onclick="openAppTool('docReaderModal')">
           <span class="tile-ico">📄</span><span class="tile-lbl">தமிழ் வாசிப்பான்</span><span class="tile-sub">மருந்து / பில்</span>
@@ -3137,11 +3137,20 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
-      getFirestore, collection, addDoc, getDocs, deleteDoc, doc, setDoc,
+      getFirestore, collection, addDoc, getDocs, deleteDoc, doc, setDoc, updateDoc,
       query, orderBy, limit, serverTimestamp, onSnapshot
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const APP_VERSION = "37.0";
+    const APP_VERSION = "38.0";
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
     // One-time v7.1 Turbo Voice migration: switch to instant Device Voice for zero-delay replies (reversible in Settings)
     if (!localStorage.getItem("robo_v71_fast_voice")) {
       localStorage.setItem("robo_voice_engine", "device");
@@ -4112,14 +4121,30 @@
     }
 
     async function refreshMemories() {
-      const memSnap = await getDocs(collection(db, "memories"));
+      const memSnap = await getDocs(query(collection(db, "memories"), limit(100)));
       longTermMemories = [];
       memSnap.forEach(d => longTermMemories.push({ id: d.id, text: d.data().text || "" }));
     }
 
+    async function pruneOldChats() {
+      try {
+        const lastPrune = Number(localStorage.getItem("robo_last_chat_prune_ms") || "0");
+        if (Date.now() - lastPrune < 24 * 60 * 60 * 1000) return;
+        localStorage.setItem("robo_last_chat_prune_ms", String(Date.now()));
+        const snap = await getDocs(query(collection(db, "chats"), orderBy("createdAt", "desc"), limit(100)));
+        const docs = snap.docs;
+        if (docs.length > 60) {
+          const old = docs.slice(60);
+          await Promise.allSettled(old.map(d => deleteDoc(doc(db, "chats", d.id))));
+        }
+      } catch (e) {}
+    }
+
     initDB();
+    setTimeout(() => { pruneOldChats(); }, 15000);
 
     async function saveChat(role, text) {
+      if (!String(text || "").trim()) return;
       try { await addDoc(collection(db, "chats"), { role, text, createdAt: serverTimestamp() }); } catch (e) {}
     }
 
@@ -7051,8 +7076,8 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
         cb.checked = it.done;
         cb.onchange = async () => {
           try {
-            await deleteDoc(doc(db, "todos", it.id));
-            await addDoc(collection(db, "todos"), { text: it.text, done: cb.checked, createdAt: serverTimestamp() });
+            await updateDoc(doc(db, "todos", it.id), { done: cb.checked });
+            it.done = cb.checked;
             renderTodosUI();
           } catch (e) {}
         };
@@ -7084,9 +7109,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
 
     document.getElementById("btnClearDoneTodos")?.addEventListener("click", async () => {
       const doneOnes = todoItems.filter(t => t.done);
-      for (const d of doneOnes) {
-        try { await deleteDoc(doc(db, "todos", d.id)); } catch (e) {}
-      }
+      await Promise.allSettled(doneOnes.map(d => deleteDoc(doc(db, "todos", d.id))));
       showToast(`🧹 ${doneOnes.length} முடிஞ்ச To-Do நீக்கப்பட்டது!`);
       renderTodosUI();
     });
@@ -7523,17 +7546,18 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
       const myRole = getDeviceRole();
       const targetRole = myRole === "main" ? "desk" : "main";
       try {
-        await addDoc(collection(db, "remote_commands"), {
+        const payload = {
           type,
           value: String(value || ""),
-          audio: extraAudio || "",
           fromRole: myRole,
           toRole: targetRole,
           pin: getRemotePin(),
           createdMs: Date.now(),
           createdAt: serverTimestamp()
-        });
-        const label = targetRole === "desk" ? "வீட்டு Desk Robot-க்கு" : "Main Phone-க்கு";
+        };
+        if (extraAudio) payload.audio = extraAudio;
+        await addDoc(collection(db, "remote_commands"), payload);
+        const label = targetRole === "desk" ? "Parent-க்கு" : "Primary Phone-க்கு";
         showToast(`📡 ${label} அனுப்பியாச்சு!`, 1800);
         return true;
       } catch (e) {
@@ -7682,6 +7706,9 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
         setTimeout(() => {
           try {
             const a = new Audio(cmd.audio);
+            a.onended = () => { try { window.detachAudioReactor?.(); } catch (e) {} };
+            a.onerror = () => { try { window.detachAudioReactor?.(); } catch (e) {} };
+            try { window.attachAudioReactor?.(a); } catch (e) {}
             a.play().catch(() => showToast("🔊 'மறுபடி கேள்' தட்டி கேளுங்க!", 3000));
           } catch (e) {}
         }, 350);
@@ -7746,7 +7773,22 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
       }
     }
 
+    async function pruneStaleRemoteCommands() {
+      try {
+        const lastPrune = Number(localStorage.getItem("robo_last_rc_prune_ms") || "0");
+        if (Date.now() - lastPrune < 6 * 60 * 60 * 1000) return;
+        localStorage.setItem("robo_last_rc_prune_ms", String(Date.now()));
+        const cutoff = Date.now() - 24 * 60 * 60 * 1000;
+        const snap = await getDocs(query(collection(db, "remote_commands"), orderBy("createdMs", "asc"), limit(40)));
+        const stale = snap.docs.filter(d => (d.data()?.createdMs || 0) < cutoff);
+        if (stale.length) {
+          await Promise.allSettled(stale.map(d => deleteDoc(doc(db, "remote_commands", d.id))));
+        }
+      } catch (e) {}
+    }
+
     function startRemoteControlListener() {
+      setTimeout(() => { pruneStaleRemoteCommands(); }, 10000);
       try {
         const q = query(collection(db, "remote_commands"), orderBy("createdMs", "desc"), limit(8));
         onSnapshot(q, (snap) => {
@@ -7770,18 +7812,18 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
         }, () => {});
       } catch (e) {}
 
-      // Live Desk Robot Heartbeat Status Listener (for Main Phone) + 30s freshness check
+      // Live Desk Robot Heartbeat Status Listener (for Main Phone) + 60s freshness check
       let lastDeskStatusData = null;
       const renderDeskStatusBadge = () => {
         const el = document.getElementById("deskLiveStatus");
         if (!el) return;
         if (!lastDeskStatusData) { el.textContent = "⚪ வீட்டு Robot இன்னும் கனெக்ட் ஆகல"; return; }
         const st = lastDeskStatusData;
-        const isOnline = (Date.now() - (st.onlineAt || 0)) < 150000;
+        const isOnline = (Date.now() - (st.onlineAt || 0)) < 420000;
         const bat = typeof st.battery === "number" ? ` • 🔋 ${st.battery}%${st.charging ? "⚡" : ""}` : "";
         el.textContent = isOnline ? `🟢 வீட்டு Robot Online${bat}` : `⚪ Offline${bat}`;
       };
-      setInterval(renderDeskStatusBadge, 30000);
+      setInterval(renderDeskStatusBadge, 60000);
       try {
         onSnapshot(doc(db, "device_status", "desk_robot"), (d) => {
           lastDeskStatusData = d.exists() ? d.data() : null;
@@ -7790,12 +7832,16 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
       } catch (e) {}
     }
 
+    let lastDeskHbKey = "";
     async function publishDeskHeartbeat() {
       if (getDeviceRole() !== "desk") return;
       let bat = null, charging = false;
       if (navigator.getBattery) {
         try { const b = await navigator.getBattery(); bat = Math.round(b.level * 100); charging = b.charging; } catch (e) {}
       }
+      const stateKey = `${bat}|${charging}|${robotFullscreenOn}|${APP_VERSION}`;
+      if (document.hidden && stateKey === lastDeskHbKey) return;
+      lastDeskHbKey = stateKey;
       try {
         await setDoc(doc(db, "device_status", "desk_robot"), {
           onlineAt: Date.now(),
@@ -7806,7 +7852,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
         });
       } catch (e) {}
     }
-    setInterval(publishDeskHeartbeat, 60000);
+    setInterval(publishDeskHeartbeat, 300000);
     setTimeout(() => { refreshRemoteRoleUI(); startRemoteControlListener(); publishDeskHeartbeat(); }, 1800);
 
     // --- #1 Alive Robot Personality (Vector / Emo Auto-Moods + Charger/Battery Reactions) ---
@@ -8464,9 +8510,9 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
 
 
     // =========================================================================
-    // v37.0: Iron-Man Jarvis Hero Avatar Mode (Default ON, 1-Tap Switch to Eyes)
+    // v38.0: Iron-Man Jarvis Hero Avatar Mode (Default ON, 1-Tap Switch to Eyes)
     // =========================================================================
-    // v37.0: 3-in-1 Face Mode: "jarvis" (Iron-Man) -> "buddy" (Cute Ortomi Desk Buddy) -> "classic" (Robot Eyes)
+    // v38.0: 4-in-1 Face Mode: "jarvis" (Iron-Man) -> "buddy" (Cute Ortomi Desk Buddy) -> "mouse" (Cute Mouse) -> "classic" (Robot Eyes)
     let faceStyleMode = localStorage.getItem("robo_face_style") || (localStorage.getItem("robo_hero_avatar") === "false" ? "classic" : "jarvis");
 
     function playCuteChirp(kind = "buddy") {
@@ -8560,6 +8606,8 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
     let familyMediaRecorder = null;
     let familyAudioChunks = [];
     let familyRecContext = null;
+    let familyRecTimer = null;
+    let familyRecStream = null;
 
     try {
       const urlRole = new URLSearchParams(location.search).get("role");
@@ -8639,16 +8687,17 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
     async function sendThreeWayCommand(toRole, type, value, extraAudio = "") {
       const myRole = getDeviceRole();
       try {
-        await addDoc(collection(db, "remote_commands"), {
+        const payload = {
           type,
           value: String(value || ""),
-          audio: extraAudio || "",
           fromRole: myRole,
           toRole,
           pin: getRemotePin(),
           createdMs: Date.now(),
           createdAt: serverTimestamp()
-        });
+        };
+        if (extraAudio) payload.audio = extraAudio;
+        await addDoc(collection(db, "remote_commands"), payload);
         const tLabel = toRole === "all" ? "இருவருக்கும்" : getFamilyRoleLabel(toRole) + "-க்கு";
         showToast(`📡 ${tLabel} அனுப்பியாச்சு!`, 2000);
         return true;
@@ -8675,41 +8724,79 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
 
     window.toggleFamilyVoiceNote = async (ctx) => {
       const btn = document.getElementById(ctx === "partner" ? "partnerVoiceRecBtn" : "hubVoiceRecBtn");
+      const defaultBtnText = "🎤 குரல் மெசேஜ் அனுப்பு (Voice Note)";
       if (familyMediaRecorder && familyMediaRecorder.state === "recording") {
-        familyMediaRecorder.stop();
+        try { familyMediaRecorder.stop(); } catch (e) {}
+        return;
+      }
+      if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+        showToast("⚠️ இந்த பிரவுசர்ல குரல் ரெக்கார்டிங் சப்போர்ட் இல்லை!", 2600);
         return;
       }
       try {
         if (isListening) stopListening();
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        stopSpeaking();
+        if (familyRecTimer) { clearTimeout(familyRecTimer); familyRecTimer = null; }
+        familyRecStream = await navigator.mediaDevices.getUserMedia({ audio: true });
         familyAudioChunks = [];
         familyRecContext = ctx;
-        const mime = MediaRecorder.isTypeSupported("audio/webm;codecs=opus") ? "audio/webm;codecs=opus" : "";
-        familyMediaRecorder = mime ? new MediaRecorder(stream, { mimeType: mime, audioBitsPerSecond: 24000 }) : new MediaRecorder(stream);
-        familyMediaRecorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) familyAudioChunks.push(e.data); };
-        familyMediaRecorder.onstop = async () => {
-          stream.getTracks().forEach(t => t.stop());
+        const mime = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
+          ? "audio/webm;codecs=opus"
+          : (MediaRecorder.isTypeSupported("audio/mp4") ? "audio/mp4" : "");
+        const rec = mime
+          ? new MediaRecorder(familyRecStream, { mimeType: mime, audioBitsPerSecond: 24000 })
+          : new MediaRecorder(familyRecStream);
+        familyMediaRecorder = rec;
+        const cleanupRec = () => {
+          if (familyRecTimer) { clearTimeout(familyRecTimer); familyRecTimer = null; }
+          if (familyRecStream) { familyRecStream.getTracks().forEach(t => t.stop()); familyRecStream = null; }
+          familyMediaRecorder = null;
           if (btn) {
             btn.classList.remove("recording");
-            btn.textContent = "🎤 குரல் மெசேஜ் அனுப்பு (Voice Note)";
+            btn.textContent = defaultBtnText;
           }
-          const blob = new Blob(familyAudioChunks, { type: familyMediaRecorder.mimeType || "audio/webm" });
+        };
+        rec.ondataavailable = (e) => { if (e.data && e.data.size > 0) familyAudioChunks.push(e.data); };
+        rec.onerror = () => {
+          cleanupRec();
+          showToast("⚠️ ரெக்கார்டிங் பிழை — மறுபடியும் முயற்சி பண்ணுங்க.", 2400);
+        };
+        rec.onstop = async () => {
+          const recMime = rec.mimeType || "audio/webm";
+          const recCtx = familyRecContext;
+          const chunks = familyAudioChunks.slice();
+          cleanupRec();
+          const blob = new Blob(chunks, { type: recMime });
+          if (blob.size < 400) {
+            showToast("ரெக்கார்டிங் ரொம்ப சின்னது — மறுபடியும் பேசுங்க.", 2200);
+            return;
+          }
           const reader = new FileReader();
           reader.onloadend = async () => {
-            const target = familyTargets[familyRecContext] || (getDeviceRole() === "partner" ? "main" : "partner");
-            await sendThreeWayCommand(target, "voice_note", "Voice Note", String(reader.result || ""));
+            const dataUrl = String(reader.result || "");
+            if (dataUrl.length > 850000) {
+              showToast("குரல் ஃபைல் பெரிசா இருக்கு — 12 நொடிக்குள்ள பேசுங்க.", 2500);
+              return;
+            }
+            const target = familyTargets[recCtx] || (getDeviceRole() === "partner" ? "main" : "partner");
+            await sendThreeWayCommand(target, "voice_note", "Voice Note", dataUrl);
           };
           reader.readAsDataURL(blob);
         };
-        familyMediaRecorder.start();
+        rec.start();
         if (btn) {
           btn.classList.add("recording");
           btn.textContent = "⏹️ பதிவு நடக்குது... தட்டி அனுப்புங்க";
         }
-        setTimeout(() => {
-          if (familyMediaRecorder && familyMediaRecorder.state === "recording") familyMediaRecorder.stop();
-        }, 18000);
+        familyRecTimer = setTimeout(() => {
+          if (familyMediaRecorder && familyMediaRecorder.state === "recording") {
+            try { familyMediaRecorder.stop(); } catch (e) {}
+          }
+        }, 15000);
       } catch (e) {
+        if (familyRecTimer) { clearTimeout(familyRecTimer); familyRecTimer = null; }
+        if (familyRecStream) { familyRecStream.getTracks().forEach(t => t.stop()); familyRecStream = null; }
+        familyMediaRecorder = null;
         showToast("🎤 மைக் அனுமதி தேவை!", 2200);
       }
     };
@@ -8736,20 +8823,35 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
         document.getElementById("partnerFamilyListBox"),
         document.getElementById("hubFamilyListBox")
       ].filter(Boolean);
-      const htmlItems = familyListCache.length
-        ? familyListCache.map(it => {
-            const who = getFamilyRoleLabel(it.fromRole || "main");
-            const safeText = String(it.text || "").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-            return `<div class="fhub-list-row ${it.done ? "done" : ""}">
-              <div style="display:flex;align-items:center;gap:8px;flex:1;cursor:pointer;" onclick="toggleFamilyListItem('${it.id}', ${!it.done})">
-                <span>${it.done ? "✅" : "⬜"}</span>
-                <span>${safeText}</span>
-              </div>
-              <span class="fhub-badge">${who}</span>
-            </div>`;
-          }).join("")
-        : '<div style="color:#94a3b8;font-size:12.5px;">பட்டியல் காலியாக உள்ளது.</div>';
-      containers.forEach(c => { c.innerHTML = htmlItems; });
+      containers.forEach(c => {
+        c.textContent = "";
+        if (!familyListCache.length) {
+          const empty = document.createElement("div");
+          empty.style.cssText = "color:#94a3b8;font-size:12.5px;";
+          empty.textContent = "பட்டியல் காலியாக உள்ளது.";
+          c.appendChild(empty);
+          return;
+        }
+        familyListCache.forEach(it => {
+          const row = document.createElement("div");
+          row.className = "fhub-list-row" + (it.done ? " done" : "");
+          const left = document.createElement("div");
+          left.style.cssText = "display:flex;align-items:center;gap:8px;flex:1;cursor:pointer;";
+          left.addEventListener("click", () => window.toggleFamilyListItem(it.id, !it.done));
+          const ico = document.createElement("span");
+          ico.textContent = it.done ? "✅" : "⬜";
+          const txt = document.createElement("span");
+          txt.textContent = String(it.text || "");
+          left.appendChild(ico);
+          left.appendChild(txt);
+          const badge = document.createElement("span");
+          badge.className = "fhub-badge";
+          badge.textContent = getFamilyRoleLabel(it.fromRole || "main");
+          row.appendChild(left);
+          row.appendChild(badge);
+          c.appendChild(row);
+        });
+      });
     }
 
     window.addFamilyListItem = async (ctx) => {
@@ -8785,9 +8887,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
     window.clearDoneFamilyList = async () => {
       const doneItems = familyListCache.filter(it => it.done);
       if (!doneItems.length) { showToast("முடிந்த பொருட்கள் எதுவும் இல்லை", 1600); return; }
-      for (const it of doneItems) {
-        try { await deleteDoc(doc(db, "family_lists", it.id)); } catch (e) {}
-      }
+      await Promise.allSettled(doneItems.map(it => deleteDoc(doc(db, "family_lists", it.id))));
       showToast("🧹 முடிந்த பொருட்கள் நீக்கப்பட்டன!", 1800);
     };
 
@@ -8807,16 +8907,39 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
         document.getElementById("partnerIncomingLog"),
         document.getElementById("hubIncomingLog")
       ].filter(Boolean);
-      const htmlLog = familyIncomingItems.length
-        ? familyIncomingItems.map((m, idx) => {
-            const safeT = String(m.text || "").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-            return `<div class="fhub-log-item">
-              <div><b>${m.sender}</b> <span style="color:#94a3b8;font-size:11px;">(${m.time})</span><br/>${safeT}</div>
-              <button class="fhub-quick-btn" type="button" style="padding:5px 9px;" onclick="replayFamilyIncoming(${idx})">🔊</button>
-            </div>`;
-          }).join("")
-        : '<div style="color:#94a3b8;">இன்னும் புதிய செய்திகள் இல்லை.</div>';
-      boxes.forEach(b => { b.innerHTML = htmlLog; });
+      boxes.forEach(b => {
+        b.textContent = "";
+        if (!familyIncomingItems.length) {
+          const empty = document.createElement("div");
+          empty.style.color = "#94a3b8";
+          empty.textContent = "இன்னும் புதிய செய்திகள் இல்லை.";
+          b.appendChild(empty);
+          return;
+        }
+        familyIncomingItems.forEach((m, idx) => {
+          const row = document.createElement("div");
+          row.className = "fhub-log-item";
+          const body = document.createElement("div");
+          const senderB = document.createElement("b");
+          senderB.textContent = String(m.sender || "");
+          const timeS = document.createElement("span");
+          timeS.style.cssText = "color:#94a3b8;font-size:11px;";
+          timeS.textContent = ` (${m.time || ""})`;
+          body.appendChild(senderB);
+          body.appendChild(timeS);
+          body.appendChild(document.createElement("br"));
+          body.appendChild(document.createTextNode(String(m.text || "")));
+          const btn = document.createElement("button");
+          btn.className = "fhub-quick-btn";
+          btn.type = "button";
+          btn.style.cssText = "padding:5px 9px;";
+          btn.textContent = "🔊";
+          btn.addEventListener("click", () => window.replayFamilyIncoming(idx));
+          row.appendChild(body);
+          row.appendChild(btn);
+          b.appendChild(row);
+        });
+      });
     }
 
     window.replayFamilyIncoming = (idx) => {

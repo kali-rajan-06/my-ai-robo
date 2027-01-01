@@ -1,3 +1,27 @@
+=== v38.0 (Bug-Fix + Firebase Quota & Storage Saver + Security Hardening) ===
+1. CRITICAL FIX: Added missing `updateDoc` Firestore import so Shared Family List tick/done sync works reliably.
+2. Family Voice Note recorder fixed: timer cleanup on restart, `audio/mp4` fallback, `stopSpeaking()` before recording, `onerror` handling, and 400B/850KB size checks (prevents Firestore 1 MiB failures).
+3. Firebase Storage & Quota Saver:
+   - Auto-deletes stale `remote_commands` older than 24h (including "all" broadcasts with base64 voice notes) in both WebView & FamilyIntercomService.kt.
+   - Omits empty `audio` field on text/control commands.
+   - Auto-prunes old `chats` beyond latest 60 (throttled once per 24h) & bounds `memories` read with `limit(100)`.
+   - `todos` toggle now uses `updateDoc` instead of `deleteDoc` + `addDoc` (50% fewer writes!).
+   - Desk Robot heartbeat throttled from 60s -> 5 min (1,440 -> 288 writes/day, 80% fewer writes!) with 7-min online threshold.
+   - Parallelized `clearDoneTodos` and `clearDoneFamilyList` with `Promise.allSettled`.
+4. Android Native Fixes:
+   - AlarmActivity.kt now uses `UtteranceProgressListener.onDone` so long Tamil reminders never get cut off mid-sentence.
+   - FamilyIntercomService.kt now computes dynamic voice-note safety timeout (`duration + 5s`, capped 12s-45s).
+   - MainActivity.kt TTS pitch clamp raised to `2.0f`.
+5. Security Hardening:
+   - WebView: `allowFileAccess = false`, origin-restricted mic/camera/geolocation grants (`kali-rajan-06.github.io` only), external HTTP/HTTPS links open in system browser.
+   - Family Hub UI & logs now render via safe DOM APIs (`textContent` / `addEventListener`) instead of raw `innerHTML` interpolation (XSS-safe).
+   - AndroidManifest: `android:allowBackup="false"`.
+   - ReminderReceiver: verifies `ACTION_VOICE_REMINDER` and `ReminderStorage.contains(id)` to block spoofed intents.
+6. Build/Docs Hygiene:
+   - Updated versionCode 38 / versionName 38.0, `sw.js` cache `my-ai-robo-v38.0`, GitHub workflow artifact `My-AI-Robo-v38.0-APK`, README_APK.txt, and 4-in-1 face comment.
+   - Note: For full protection of Firestore data, enable Anonymous/Email Firebase Auth and apply strict Firestore rules (`firestore.rules` included in zip).
+   - APK reinstall recommended to get all native Android & security fixes.
+
 === v37.0 (Cute Mouse Eye + Pink Nose OLED Face Theme — 4-in-1 Face Cycle) ===
 - Added 4th Face Theme: 🐭 Cute Mouse Face (#mouseBuddyFace) with glowing mouse ears, expressive glossy oval eyes + curved blinking arcs, twitching pink button nose, glowing whiskers, cute talking mouth, rosy cheeks, and Fullscreen Desk Robot scaling.
 - 4-in-1 Face Cycle: 🦾 Jarvis Avatar -> 🥺 Cute Desk Buddy -> 🐭 Cute Mouse -> 🤖 Classic Eyes.

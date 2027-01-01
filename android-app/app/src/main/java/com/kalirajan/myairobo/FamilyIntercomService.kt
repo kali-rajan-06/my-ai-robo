@@ -265,14 +265,24 @@ class FamilyIntercomService : Service(), TextToSpeech.OnInitListener {
 
             val pending = mutableListOf<PendingCmd>()
             var newestMs = minCreatedMs
+            val staleCutoffMs = System.currentTimeMillis() - 24L * 60L * 60L * 1000L
 
             for (i in 0 until docs.length()) {
                 val doc = docs.optJSONObject(i) ?: continue
                 val fullName = doc.optString("name", "")
                 val docId = fullName.substringAfterLast("/")
+                val fields = doc.optJSONObject("fields") ?: continue
+                val createdMs = readLong(fields, "createdMs", 0L)
+
+                // Auto-cleanup stale docs (>24h old), including 'all' broadcasts with base64 voice notes
+                if (createdMs in 1L until staleCutoffMs && fullName.isNotBlank()) {
+                    deleteFirestoreDocAsync(fullName)
+                    markHandled(applicationContext, docId)
+                    continue
+                }
+
                 if (docId.isEmpty() || sharedHandledIds.contains(docId)) continue
 
-                val fields = doc.optJSONObject("fields") ?: continue
                 val pin = readStr(fields, "pin", "1234")
                 if (pin != myPin) continue
 
@@ -281,7 +291,6 @@ class FamilyIntercomService : Service(), TextToSpeech.OnInitListener {
                 if (fromRole == myRole) continue
                 if (toRole != myRole && toRole != "all") continue
 
-                val createdMs = readLong(fields, "createdMs", 0L)
                 if (createdMs < minCreatedMs) {
                     markHandled(applicationContext, docId)
                     continue
@@ -538,6 +547,11 @@ class FamilyIntercomService : Service(), TextToSpeech.OnInitListener {
                     true
                 }
                 prepare()
+                val dynTimeout = (duration.toLong() + 5_000L).coerceIn(12_000L, 45_000L)
+                safetyAdvanceRunnable?.let { mainHandler.removeCallbacks(it) }
+                val newFallback = Runnable { playNextQueuedItem() }
+                safetyAdvanceRunnable = newFallback
+                mainHandler.postDelayed(newFallback, dynTimeout)
                 start()
             }
             mediaPlayer = mp

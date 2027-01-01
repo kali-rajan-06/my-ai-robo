@@ -20,7 +20,9 @@ class ReminderReceiver : BroadcastReceiver() {
             }
         }
 
-        val remId = intent.getStringExtra("rem_id") ?: "rem"
+        if (intent.action != ReminderStorage.ACTION_VOICE_REMINDER) return
+        val remId = intent.getStringExtra("rem_id") ?: return
+        if (!ReminderStorage.contains(context, remId)) return
         val title = intent.getStringExtra("rem_title") ?: "சார், உங்களுக்கு ஒரு ரிமைண்டர் இருக்கு!"
         val lang = intent.getStringExtra("rem_lang") ?: "ta-IN"
 

@@ -92,6 +92,11 @@ object ReminderStorage {
         am.cancel(pi)
     }
 
+    fun contains(context: Context, id: String): Boolean {
+        val map = getMap(context)
+        return map.has(id)
+    }
+
     fun removeOnly(context: Context, id: String) {
         val map = getMap(context)
         map.remove(id)

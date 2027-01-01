@@ -14,6 +14,7 @@ import android.os.Looper
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
 import android.view.Gravity
 import android.view.WindowManager
 import android.widget.Button
@@ -29,6 +30,7 @@ class AlarmActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     private val handler = Handler(Looper.getMainLooper())
     private var repeatCount = 0
     private var stopped = false
+    private var repeatFallbackRunnable: Runnable? = null
 
     private var audioManager: AudioManager? = null
     private var origAlarmVol: Int = -1
@@ -100,7 +102,7 @@ class AlarmActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         vibrateAlert()
         tts = TextToSpeech(this, this)
 
-        handler.postDelayed({ stopAndFinish() }, 45_000L)
+        handler.postDelayed({ stopAndFinish() }, 60_000L)
     }
 
     private fun boostAlarmAudio() {
@@ -170,6 +172,19 @@ class AlarmActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                 .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
                 .build()
         )
+        tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+            override fun onStart(utteranceId: String?) {}
+            override fun onDone(utteranceId: String?) {
+                handler.post { scheduleNextRepeat(1200L) }
+            }
+            @Deprecated("Deprecated in Java")
+            override fun onError(utteranceId: String?) {
+                handler.post { scheduleNextRepeat(1500L) }
+            }
+            override fun onError(utteranceId: String?, errorCode: Int) {
+                handler.post { scheduleNextRepeat(1500L) }
+            }
+        })
         speakReminderLoop()
     }
 
@@ -190,17 +205,34 @@ class AlarmActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         }
     }
 
+    private fun scheduleNextRepeat(delayMs: Long) {
+        repeatFallbackRunnable?.let { handler.removeCallbacks(it) }
+        repeatFallbackRunnable = null
+        if (stopped || repeatCount >= 3) return
+        val nextRun = Runnable { speakReminderLoop() }
+        repeatFallbackRunnable = nextRun
+        handler.postDelayed(nextRun, delayMs)
+    }
+
     private fun speakReminderLoop() {
+        repeatFallbackRunnable?.let { handler.removeCallbacks(it) }
+        repeatFallbackRunnable = null
         if (stopped || repeatCount >= 3) return
         val spoken = buildNaturalReminderSpeech()
         val params = Bundle().apply {
             putInt(TextToSpeech.Engine.KEY_PARAM_STREAM, AudioManager.STREAM_ALARM)
             putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, 1.0f)
         }
-        tts?.speak(spoken, TextToSpeech.QUEUE_FLUSH, params, "robo_alarm_$repeatCount")
+        val uttId = "robo_alarm_$repeatCount"
         repeatCount++
-        if (repeatCount < 3) {
-            handler.postDelayed({ speakReminderLoop() }, 6500L)
+        val res = tts?.speak(spoken, TextToSpeech.QUEUE_FLUSH, params, uttId)
+        if (res != TextToSpeech.SUCCESS) {
+            scheduleNextRepeat(2000L)
+        } else if (repeatCount < 3) {
+            // Safety fallback only if the TTS engine fails to emit onDone
+            val fallback = Runnable { speakReminderLoop() }
+            repeatFallbackRunnable = fallback
+            handler.postDelayed(fallback, 16_000L)
         }
     }
 
