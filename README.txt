@@ -1,3 +1,18 @@
+=== v42.0 (Sweet Female Voice Persistence & Deep Bug-Fix Edition) ===
+- FIXED Critical #1: getSettings() in index.html now preserves "device-female" instead of resetting to "device".
+- FIXED Critical #2: getSettings() in index.html now whitelists all 5 Gemini voices (Aoede, Kore, Leda, Charon, Orus; default Aoede).
+- FIXED Medium #3: toggleVoiceSaverTile() preserves last offline engine (device / device-female) and shows accurate Sweet Female / Male toast text.
+- FIXED Medium #4: MainActivity.kt applyPreferredTtsVoice() resets tts.voice back to defaultVoice when switching from "female" to "auto".
+- POLISH #5: Added female browser voice selection fallback in pickBestVoiceForLang() when using device-female outside APK.
+- Bumped versionCode 42 / versionName 42.0, sw.js cache my-ai-robo-v42.0, GitHub workflow artifact My-AI-Robo-v42.0-APK.
+- Clean ZIP without firestore.rules.
+
+=== v41.0 (Free Sweet Female Voices Edition) ===
+- Added 3 Free Gemini Sweet Female Voices: Aoede (Sweet & Melodic), Kore (Clear & Gentle), Leda (Soft & Friendly) alongside Charon & Orus (Male).
+- Added 100% Free Offline "Android Sweet Female (0 API)" Voice Engine option with smart native female voice selection in MainActivity.kt (no robotic squeaky pitch shift).
+- New @JavascriptInterface bridge: setPreferredVoiceGender(gender).
+- Clean ZIP (no firestore.rules included).
+
 === v40.0 (Deep Bug-Fix Edition for Jarvis AI Call & Family Hub) ===
 1. Fixed modal CSS classes (.modal / .modal-header) on #jarvisCallModal and #familyHubModal so both render as centered popups properly.
 2. Fixed Hands-Free 2-Way Call loop variable mismatch (autoTalk -> autoListen) so the mic automatically re-opens after Jarvis speaks during an active call.

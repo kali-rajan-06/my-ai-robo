@@ -55,6 +55,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         var isForegroundActive: Boolean = false
         @Volatile var pendingCallTopic: String = ""
         @Volatile var pendingCallCaller: String = "J.A.R.V.I.S."
+        @Volatile var preferredVoiceGender: String = "auto"
     }
     private lateinit var webView: WebView
     private val appUrl = "https://kali-rajan-06.github.io/my-ai-robo/"
@@ -323,6 +324,53 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         }
 
         @JavascriptInterface
+        fun setPreferredVoiceGender(gender: String) {
+            val g = gender.lowercase().trim()
+            preferredVoiceGender = if (g == "female" || g == "male") g else "auto"
+        }
+
+        private fun applyPreferredTtsVoice(tts: TextToSpeech, locale: Locale) {
+            try {
+                if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.LOLLIPOP) return
+                val voices = tts.voices ?: return
+                val langPrefix = locale.language.lowercase()
+                val sameLang = voices.filter { it.locale?.language?.lowercase() == langPrefix }
+                if (sameLang.isEmpty()) return
+
+                val chosen = if (preferredVoiceGender == "female") {
+                    val femaleCandidates = sameLang.filter { v ->
+                        val n = v.name.lowercase()
+                        n.contains("female") || n.contains("woman") || n.contains("-tac-") ||
+                            n.contains("-taa-") || n.contains("-tbd-") || n.contains("en-in-x-enc") ||
+                            n.contains("en-in-x-ene") || n.contains("samantha") || n.contains("priya")
+                    }
+                    val pool = if (femaleCandidates.isNotEmpty()) femaleCandidates else sameLang
+                    pool.maxByOrNull { v ->
+                        var score = v.quality
+                        if (!v.isNetworkConnectionRequired) score += 20
+                        if (v.locale?.country?.equals("IN", ignoreCase = true) == true) score += 50
+                        score
+                    }
+                } else {
+                    null
+                }
+                if (chosen != null) {
+                    tts.voice = chosen
+                } else {
+                    tts.defaultVoice?.let { defVoice ->
+                        if (defVoice.locale?.language?.lowercase() == langPrefix) {
+                            tts.voice = defVoice
+                        } else {
+                            sameLang.firstOrNull()?.let { tts.voice = it }
+                        }
+                    } ?: run {
+                        sameLang.firstOrNull()?.let { tts.voice = it }
+                    }
+                }
+            } catch (_: Exception) {}
+        }
+
+        @JavascriptInterface
         fun speakText(text: String, lang: String, rate: Float, pitch: Float) {
             runOnUiThread {
                 if (!nativeTtsReady || nativeTts == null || text.isBlank()) {
@@ -332,6 +380,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
                 try {
                     val locale = if (lang.startsWith("ta")) Locale("ta", "IN") else Locale("en", "IN")
                     nativeTts?.language = locale
+                    nativeTts?.let { applyPreferredTtsVoice(it, locale) }
                     nativeTts?.setSpeechRate(rate.coerceIn(0.6f, 1.6f))
                     nativeTts?.setPitch(pitch.coerceIn(0.6f, 2.0f))
                     val safeText = if (text.length > 3800) text.substring(0, 3800) else text

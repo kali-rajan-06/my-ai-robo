@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#050816" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>My AI Robo v40.0 — 3-Way Family Intercom (Eco Sync &amp; Bug-Fix)</title>
+  <title>My AI Robo v42.0 — Sweet Female Voices &amp; Bug-Fix</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icon-192.png" />
   <style>
@@ -2251,7 +2251,7 @@
       gap: 8px;
     }
   
-    /* v40.0: Jarvis Incoming AI Call Mode (100% Free ₹0) */
+    /* v41.0: Jarvis Incoming AI Call Mode (100% Free ₹0) */
     .jarvis-call-overlay {
       position: fixed;
       inset: 0;
@@ -2456,7 +2456,7 @@
   <div class="action-bar" id="actionBar"></div>
 
   <!-- Live Caption -->
-  <div class="caption-box" id="caption">ஹாய் சார்! நான் உங்க ஜார்விஸ் v40.0. Eye Tracking, Touch Emotions, Live Translator, Focus Sounds, Tamil Quiz & System Diagnostics எல்லாம் ரெடியா இருக்கு!</div>
+  <div class="caption-box" id="caption">ஹாய் சார்! நான் உங்க ஜார்விஸ் v42.0. Eye Tracking, Touch Emotions, Live Translator, Focus Sounds, Tamil Quiz & System Diagnostics எல்லாம் ரெடியா இருக்கு!</div>
 
   <!-- Bottom Input Bar -->
   <div class="bottom-bar">
@@ -2693,20 +2693,21 @@
 
       <!-- Stylish AI Voice Section -->
       <div class="section-box">
-        <div class="section-title">🎙️ JARVIS AI VOICE STUDIO (30 குரல்கள்)</div>
+        <div class="section-title">🎙️ JARVIS AI VOICE STUDIO (Female &amp; Male — Free)</div>
         <div class="field">
           <label>குரல் எஞ்சின் (Voice Engine)</label>
           <select id="voiceEngineSelect">
-            <option value="gemini">✨ Gemini API Male Voice (2 Voices)</option>
-            <option value="device">📱 Android System Voice (Offline • 0 API)</option>
+            <option value="gemini">✨ Gemini AI Voice (Sweet Female &amp; Male — Free)</option>
+            <option value="device-female">🌸 Android Sweet Female (Offline • 0 API)</option>
+            <option value="device">📱 Android System Default (Offline • 0 API)</option>
           </select>
         </div>
 
         <div id="geminiVoiceFields">
           <div class="field">
-            <label>✨ Gemini Male குரலைத் தேர்வு செய் (2 Voices)</label>
+            <label>✨ Gemini குரலைத் தேர்வு செய் (Sweet Female &amp; Male)</label>
             <select id="geminiVoiceSelect"></select>
-            <div class="hint-text">⭐ Charon (Deep Jarvis) அல்லது Orus (Firm Command Male)</div>
+            <div class="hint-text">🌸 Sweet Female: Aoede / Kore / Leda • 🦾 Male: Charon / Orus</div>
           </div>
           <div class="field">
             <label>பேசும் ஸ்டைல் (Voice Style / Mood)</label>
@@ -2873,7 +2874,7 @@
         </button>
       </div>
 
-      <div class="apps-section-title">🚀 v40.0 குடும்பம், டைமர் &amp; மீட்டிங்</div>
+      <div class="apps-section-title">🚀 v42.0 குடும்பம், டைமர் &amp; மீட்டிங்</div>
       <div class="apps-grid">
         <button class="app-tile" onclick="openAppTool('docReaderModal')">
           <span class="tile-ico">📄</span><span class="tile-lbl">தமிழ் வாசிப்பான்</span><span class="tile-sub">மருந்து / பில்</span>
@@ -3237,7 +3238,7 @@
       query, orderBy, limit, serverTimestamp, onSnapshot
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const APP_VERSION = "40.0";
+    const APP_VERSION = "42.0";
     let activeJarvisCall = false;
 
     function escapeHtml(str) {
@@ -3289,7 +3290,15 @@
     // All 30 Gemini AI Studio Voices
     const GEMINI_VOICE_GROUPS = [
       {
-        label: "🦾 Gemini Male Voices (2 Voices)",
+        label: "🌸 Sweet Female Voices (Free Gemini TTS)",
+        voices: [
+          { id: "Aoede", desc: "Aoede — Sweet, Warm & Melodic Female ⭐" },
+          { id: "Kore", desc: "Kore — Clear, Gentle & Pleasant Female ⭐" },
+          { id: "Leda", desc: "Leda — Soft & Friendly Female" }
+        ]
+      },
+      {
+        label: "🦾 Jarvis Male Voices (Free Gemini TTS)",
         voices: [
           { id: "Charon", desc: "Charon — Deep & Stylish Jarvis Male ⭐" },
           { id: "Orus", desc: "Orus — Firm & Smart Command Male ⭐" }
@@ -3574,8 +3583,8 @@
       sfxEnabled: localStorage.getItem("robo_sfx") !== "false",
       liveSearch: localStorage.getItem("robo_live_search") === "true",
       autoLaunch: localStorage.getItem("robo_auto_launch") !== "false",
-      voiceEngine: (localStorage.getItem("robo_voice_engine") === "gemini" ? "gemini" : "device"),
-      geminiVoice: (["Charon", "Orus"].includes(localStorage.getItem("robo_gemini_voice")) ? localStorage.getItem("robo_gemini_voice") : "Charon"),
+      voiceEngine: (["gemini", "device", "device-female"].includes(localStorage.getItem("robo_voice_engine")) ? localStorage.getItem("robo_voice_engine") : "device"),
+      geminiVoice: (["Aoede", "Kore", "Leda", "Charon", "Orus"].includes(localStorage.getItem("robo_gemini_voice")) ? localStorage.getItem("robo_gemini_voice") : "Aoede"),
       voiceStyle: localStorage.getItem("robo_voice_style") || "jarvis",
       ttsModel: localStorage.getItem("robo_tts_model") || "gemini-2.5-flash-preview-tts",
       taVoice: localStorage.getItem("robo_ta_voice") || "",
@@ -3677,18 +3686,22 @@
       return /[\u0B80-\u0BFF]/.test(text);
     }
 
-    function pickBestVoiceForLang(targetLang, savedVoiceName) {
+    function pickBestVoiceForLang(targetLang, savedVoiceName, preferFemale = false) {
       if (!allVoices.length && window.speechSynthesis) allVoices = window.speechSynthesis.getVoices();
-      if (savedVoiceName) {
+      if (savedVoiceName && !preferFemale) {
         const found = allVoices.find(v => v.name === savedVoiceName);
         if (found) return found;
       }
       const prefix = targetLang.split("-")[0].toLowerCase();
       const langVoices = allVoices.filter(v => v.lang.toLowerCase().startsWith(prefix));
-      const maleKeywords = prefix === "ta"
-        ? ["male", "tad", "valluvar", "network"]
-        : ["uk english male", "daniel", "arthur", "george", "rishi", "male", "en-gb"];
-      for (const kw of maleKeywords) {
+      const keywords = preferFemale
+        ? (prefix === "ta"
+          ? ["female", "woman", "pallavi", "tac", "taa", "tbd", "vani", "hema"]
+          : ["google uk english female", "samantha", "priya", "neerja", "zira", "susan", "libby", "sonia", "aria", "female", "woman", "en-in-x-enc", "en-in-x-ene"])
+        : (prefix === "ta"
+          ? ["male", "tad", "valluvar", "network"]
+          : ["uk english male", "daniel", "arthur", "george", "rishi", "male", "en-gb"]);
+      for (const kw of keywords) {
         const mv = langVoices.find(v => v.name.toLowerCase().includes(kw) || v.lang.toLowerCase().includes(kw));
         if (mv) return mv;
       }
@@ -4774,7 +4787,10 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
         activeNativeTtsCfg = cfg;
         activeNativeTtsIsTest = isTest;
         try {
-          window.AndroidRobo.speakText(spokenText, targetLang, effRate, effPitch);
+          const isFemaleEng = cfg.voiceEngine === "device-female";
+          window.AndroidRobo.setPreferredVoiceGender?.(isFemaleEng ? "female" : "auto");
+          const nativePitch = isFemaleEng ? Math.max(1.0, Math.min(1.12, effPitch < 0.98 ? 1.06 : effPitch)) : effPitch;
+          window.AndroidRobo.speakText(spokenText, targetLang, effRate, nativePitch);
           return;
         } catch (e) {}
       }
@@ -4784,7 +4800,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
         return;
       }
       const savedVoice = targetLang.startsWith("ta") ? cfg.taVoice : cfg.enVoice;
-      const voice = pickBestVoiceForLang(targetLang, savedVoice);
+      const voice = pickBestVoiceForLang(targetLang, savedVoice, cfg.voiceEngine === "device-female");
 
       let idx = 0;
       function speakNext() {
@@ -4972,7 +4988,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
         }
       }
       if (lbl && sub) {
-        if (cfg.voiceEngine === "device") {
+        if ((cfg.voiceEngine === "device" || cfg.voiceEngine === "device-female")) {
           lbl.textContent = "Voice: Android";
           sub.textContent = "0 API • Unlimited";
           if (tile) tile.classList.add("active");
@@ -4993,13 +5009,26 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
     function toggleVoiceSaverTile() {
       const sel = document.getElementById("voiceEngineSelect");
       const cfg = getSettings();
-      const nextEngine = cfg.voiceEngine === "device" ? "gemini" : "device";
+      let nextEngine;
+      if (cfg.voiceEngine === "device" || cfg.voiceEngine === "device-female") {
+        try { localStorage.setItem("robo_last_device_engine", cfg.voiceEngine); } catch (e) {}
+        nextEngine = "gemini";
+      } else {
+        const lastDev = localStorage.getItem("robo_last_device_engine");
+        nextEngine = (lastDev === "device-female" || lastDev === "device") ? lastDev : "device";
+      }
       try { localStorage.setItem("robo_voice_engine", nextEngine); } catch (e) {}
       if (sel) sel.value = nextEngine;
       if (typeof syncVoiceEngineUI === "function") syncVoiceEngineUI();
       updateTtsCooldownUI();
       if (typeof showToast === "function") {
-        showToast(nextEngine === "device" ? "📱 Android System Voice (0 API Calls)" : "✨ Gemini Male Voice (1-Call Saver)", 2000);
+        const isFemGem = ["Aoede", "Kore", "Leda"].includes(cfg.geminiVoice);
+        const msg = nextEngine === "device-female"
+          ? "🌸 Android Sweet Female (Offline • 0 API)"
+          : nextEngine === "device"
+            ? "📱 Android System Voice (0 API Calls)"
+            : (isFemGem ? `🌸 Gemini ${cfg.geminiVoice} (Sweet Female • 1-Call Saver)` : `✨ Gemini ${cfg.geminiVoice} (1-Call Saver)`);
+        showToast(msg, 2200);
       }
     }
     window.toggleVoiceSaverTile = toggleVoiceSaverTile;
@@ -5047,7 +5076,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
           stEl.textContent = inCooldown
             ? "⚡ Gemini TTS 429 Cooldown-ல் உள்ளது — Android Free Voice ஒலிக்கிறது"
             : (!cfg.apiKey ? "⚠️ Gemini Voice கேட்க API Key கொடுங்க (தற்போது Device Voice)." : "📱 Android System Voice ஒலிக்கிறது.");
-        } else if (cfg.voiceEngine === "device") {
+        } else if ((cfg.voiceEngine === "device" || cfg.voiceEngine === "device-female")) {
           stEl.textContent = "✅ Android System Voice ஒலிக்கிறது! (0 API)";
         }
       }
@@ -6765,7 +6794,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
         speak("இருவருக்கும் அனுப்பிட்டேன் சார்.");
         return true;
       }
-      // v40.0: Voice shortcut -> "X நிமிஷத்துல எனக்கு call பண்ணு"
+      // v41.0: Voice shortcut -> "X நிமிஷத்துல எனக்கு call பண்ணு"
       const callMinMatch = t.match(/(\d+)\s*(?:நிமிஷ|நிமிட|min|mins|minute|minutes).*?(?:call|கால்|அழை|போன்)/i)
         || t.match(/(?:call|கால்).*?(\d+)\s*(?:நிமிஷ|நிமிட|min|mins|minute|minutes)/i);
       if (callMinMatch) {
@@ -8632,9 +8661,9 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
 
 
     // =========================================================================
-    // v40.0: Iron-Man Jarvis Hero Avatar Mode (Default ON, 1-Tap Switch to Eyes)
+    // v41.0: Iron-Man Jarvis Hero Avatar Mode (Default ON, 1-Tap Switch to Eyes)
     // =========================================================================
-    // v40.0: 4-in-1 Face Mode: "jarvis" (Iron-Man) -> "buddy" (Cute Ortomi Desk Buddy) -> "mouse" (Cute Mouse) -> "classic" (Robot Eyes)
+    // v41.0: 4-in-1 Face Mode: "jarvis" (Iron-Man) -> "buddy" (Cute Ortomi Desk Buddy) -> "mouse" (Cute Mouse) -> "classic" (Robot Eyes)
     let faceStyleMode = localStorage.getItem("robo_face_style") || (localStorage.getItem("robo_hero_avatar") === "false" ? "classic" : "jarvis");
 
     function playCuteChirp(kind = "buddy") {
@@ -9157,7 +9186,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
 
 
     // =========================================================================
-    // v40.0: Jarvis Incoming AI Call Mode (100% Free ₹0 — Scheduled + Instant)
+    // v41.0: Jarvis Incoming AI Call Mode (100% Free ₹0 — Scheduled + Instant)
     // =========================================================================
     let jcallTimerHandle = null;
     let jcallStartMs = 0;
@@ -9802,7 +9831,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
     </div>
   </div>
 
-  <!-- v40.0: Scheduled & Instant Jarvis AI Call Modal -->
+  <!-- v41.0: Scheduled & Instant Jarvis AI Call Modal -->
   <div class="modal" id="jarvisCallModal">
     <div class="modal-card">
       <div class="modal-header">
@@ -9838,7 +9867,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
     </div>
   </div>
 
-  <!-- v40.0: Active / Incoming AI Call Fullscreen Overlay -->
+  <!-- v41.0: Active / Incoming AI Call Fullscreen Overlay -->
   <div class="jarvis-call-overlay" id="activeCallOverlay" aria-hidden="true">
     <div class="jcall-badge" id="jcallOverlayBadge">📞 J.A.R.V.I.S. AI CALL</div>
     <div>
