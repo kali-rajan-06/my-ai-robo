@@ -25,6 +25,7 @@ class ReminderReceiver : BroadcastReceiver() {
         if (!ReminderStorage.contains(context, remId)) return
         val title = intent.getStringExtra("rem_title") ?: "சார், உங்களுக்கு ஒரு ரிமைண்டர் இருக்கு!"
         val lang = intent.getStringExtra("rem_lang") ?: "ta-IN"
+        val callMode = intent.getBooleanExtra("call_mode", false)
 
         ReminderStorage.removeOnly(context, remId)
 
@@ -36,12 +37,16 @@ class ReminderReceiver : BroadcastReceiver() {
         )
         try { wl.acquire(15_000L) } catch (_: Exception) {}
 
-        val alarmIntent = Intent(context, AlarmActivity::class.java).apply {
+        val targetCls = if (callMode) JarvisCallActivity::class.java else AlarmActivity::class.java
+        val alarmIntent = Intent(context, targetCls).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or
                 Intent.FLAG_ACTIVITY_CLEAR_TOP or
                 Intent.FLAG_ACTIVITY_SINGLE_TOP
             putExtra("rem_title", title)
             putExtra("rem_lang", lang)
+            putExtra("call_topic", title)
+            putExtra("call_lang", lang)
+            putExtra("caller_label", "J.A.R.V.I.S.")
         }
 
         // High-priority full-screen notification (Android 10+ lock screen requirement)
@@ -68,10 +73,10 @@ class ReminderReceiver : BroadcastReceiver() {
 
         val notif = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(R.mipmap.ic_launcher)
-            .setContentTitle("⏰ My AI Robo Reminder")
+            .setContentTitle(if (callMode) "📞 J.A.R.V.I.S. Calling..." else "⏰ My AI Robo Reminder")
             .setContentText(title)
             .setPriority(NotificationCompat.PRIORITY_MAX)
-            .setCategory(NotificationCompat.CATEGORY_ALARM)
+            .setCategory(if (callMode) NotificationCompat.CATEGORY_CALL else NotificationCompat.CATEGORY_ALARM)
             .setFullScreenIntent(fullScreenPi, true)
             .setAutoCancel(true)
             .build()

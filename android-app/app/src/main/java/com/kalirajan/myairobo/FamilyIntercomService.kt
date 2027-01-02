@@ -375,6 +375,41 @@ class FamilyIntercomService : Service(), TextToSpeech.OnInitListener {
                 postAlertNotification("📢 $sender", cmd.value)
                 PlaybackItem(isAudio = false, spokenText = spoken, audioDataUrl = "")
             }
+            "call_alert" -> {
+                val msg = if (cmd.value.isNotBlank()) cmd.value else "$sender உங்களைக் கூப்பிடுகிறார்கள்"
+                val callIntent = Intent(this, JarvisCallActivity::class.java).apply {
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+                    putExtra("call_topic", msg)
+                    putExtra("call_lang", "ta-IN")
+                    putExtra("caller_label", sender)
+                }
+                val fullPi = PendingIntent.getActivity(
+                    this,
+                    3410,
+                    callIntent,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
+                try {
+                    val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+                    val callNotif = NotificationCompat.Builder(this, CH_ALERT)
+                        .setSmallIcon(R.mipmap.ic_launcher)
+                        .setContentTitle("📞 $sender Calling...")
+                        .setContentText(msg)
+                        .setPriority(NotificationCompat.PRIORITY_MAX)
+                        .setCategory(NotificationCompat.CATEGORY_CALL)
+                        .setFullScreenIntent(fullPi, true)
+                        .setAutoCancel(true)
+                        .setContentIntent(fullPi)
+                        .build()
+                    nm.notify(NOTIF_ID_ALERT + 1, callNotif)
+                } catch (_: Exception) {}
+                try {
+                    startActivity(callIntent)
+                } catch (_: Exception) {
+                    speakAloudQueued("$sender கூப்பிடுகிறார்கள்: $msg")
+                }
+                return
+            }
             "voice_note" -> {
                 postAlertNotification("🎤 $sender Voice Message", "புதிய குரல் செய்தி ஒலிக்கிறது...")
                 if (cmd.audio.isNotBlank()) {

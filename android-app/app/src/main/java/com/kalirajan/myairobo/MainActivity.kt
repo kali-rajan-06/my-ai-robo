@@ -53,6 +53,8 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
     companion object {
         @Volatile
         var isForegroundActive: Boolean = false
+        @Volatile var pendingCallTopic: String = ""
+        @Volatile var pendingCallCaller: String = "J.A.R.V.I.S."
     }
     private lateinit var webView: WebView
     private val appUrl = "https://kali-rajan-06.github.io/my-ai-robo/"
@@ -239,7 +241,42 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
 
         @JavascriptInterface
         fun scheduleReminder(id: String, triggerAtMillis: Long, title: String, lang: String) {
-            ReminderStorage.schedule(applicationContext, id, triggerAtMillis, title, lang)
+            ReminderStorage.schedule(applicationContext, id, triggerAtMillis, title, lang, false)
+        }
+
+        @JavascriptInterface
+        fun scheduleJarvisCall(id: String, triggerAtMillis: Long, topic: String, lang: String) {
+            ReminderStorage.schedule(applicationContext, id, triggerAtMillis, topic, lang, true)
+        }
+
+        @JavascriptInterface
+        fun triggerInstantJarvisCall(topic: String, lang: String) {
+            runOnUiThread {
+                try {
+                    val callIntent = Intent(this@MainActivity, JarvisCallActivity::class.java).apply {
+                        flags = Intent.FLAG_ACTIVITY_NEW_TASK or
+                            Intent.FLAG_ACTIVITY_SINGLE_TOP or
+                            Intent.FLAG_ACTIVITY_CLEAR_TOP
+                        putExtra("call_topic", topic.ifBlank { "வணக்கம் சார், பேசலாமா?" })
+                        putExtra("call_lang", lang.ifBlank { "ta-IN" })
+                        putExtra("caller_label", "J.A.R.V.I.S.")
+                    }
+                    startActivity(callIntent)
+                } catch (_: Exception) {}
+            }
+        }
+
+        @JavascriptInterface
+        fun consumePendingJarvisCall(): String {
+            val t = pendingCallTopic
+            if (t.isBlank()) return ""
+            val c = pendingCallCaller
+            pendingCallTopic = ""
+            pendingCallCaller = "J.A.R.V.I.S."
+            return org.json.JSONObject().apply {
+                put("topic", t)
+                put("caller", c)
+            }.toString()
         }
 
         @JavascriptInterface
@@ -592,6 +629,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             .getBoolean("gesture_wake_on", false)
 
 
+        handleIncomingCallIntent(intent)
         webView.loadUrl(appUrl)
     }
 
@@ -636,6 +674,38 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
 
     private fun unregisterGestureSensors() {
         try { sensorManager?.unregisterListener(this) } catch (_: Exception) {}
+    }
+
+    private fun handleIncomingCallIntent(i: Intent?) {
+        if (i == null || !i.getBooleanExtra("start_jarvis_call", false)) return
+        val topic = i.getStringExtra("call_topic") ?: "வணக்கம் சார், பேசலாமா?"
+        val caller = i.getStringExtra("caller_label") ?: "J.A.R.V.I.S."
+        pendingCallTopic = topic
+        pendingCallCaller = caller
+        i.removeExtra("start_jarvis_call")
+        val jsTopic = org.json.JSONObject.quote(topic)
+        val jsCaller = org.json.JSONObject.quote(caller)
+        webView.postDelayed({
+            try {
+                if (pendingCallTopic == topic) {
+                    webView.evaluateJavascript(
+                        "(function(){ if (window.onNativeJarvisCallAccepted) { window.onNativeJarvisCallAccepted($jsTopic, $jsCaller); return 'OK'; } return 'NO'; })()",
+                        { result ->
+                            if (result != null && result.contains("OK")) {
+                                pendingCallTopic = ""
+                                pendingCallCaller = "J.A.R.V.I.S."
+                            }
+                        }
+                    )
+                }
+            } catch (_: Exception) {}
+        }, 450L)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleIncomingCallIntent(intent)
     }
 
     override fun onResume() {

@@ -1,3 +1,18 @@
+=== v40.0 (Deep Bug-Fix Edition for Jarvis AI Call & Family Hub) ===
+1. Fixed modal CSS classes (.modal / .modal-header) on #jarvisCallModal and #familyHubModal so both render as centered popups properly.
+2. Fixed Hands-Free 2-Way Call loop variable mismatch (autoTalk -> autoListen) so the mic automatically re-opens after Jarvis speaks during an active call.
+3. Prevented cold-start double-greeting between onNativeJarvisCallAccepted() and consumePendingJarvisCall() in both MainActivity.kt and index.html.
+4. Added high-priority CATEGORY_CALL fullScreenIntent notification for incoming 3-Way Family call_alert on Android 10+ lock screens.
+5. Moved activeJarvisCall declaration to top of module script for TDZ safety.
+6. Clean ZIP (no firestore.rules included).
+
+=== v39.0 (Jarvis Incoming AI Call Mode — 100% Free ₹0) ===
+- New Native Lock-Screen Incoming Call Activity (`JarvisCallActivity.kt`): Rings like a real phone call with system Ringtone, Vibration, Accept, Decline & 5-Min Snooze even when phone is locked or app is closed.
+- Scheduled AI Calls via Android Exact Alarm (`AlarmManager` + `BOOT_COMPLETED` persistence): Say "10 நிமிஷத்துல எனக்கு call பண்ணு" or pick a date/time inside ⚡ Apps -> 📞 Jarvis Call.
+- Hands-Free 2-Way Active Call Overlay (`#activeCallOverlay`): Accept starts a live call timer, speaks your briefing/topic, and keeps the mic loop running until you tap End Call or say "கால் கட்".
+- 3-Way Family Call Alert (`call_alert`): Primary, Life Partner & Parent can ring each other's phones like an incoming call (₹0 cost).
+- Zero new dangerous permissions (100% Play Protect safe). `firestore.rules` intentionally excluded from ZIP.
+
 === v38.0 (Bug-Fix + Firebase Quota & Storage Saver + Security Hardening) ===
 1. CRITICAL FIX: Added missing `updateDoc` Firestore import so Shared Family List tick/done sync works reliably.
 2. Family Voice Note recorder fixed: timer cleanup on restart, `audio/mp4` fallback, `stopSpeaking()` before recording, `onerror` handling, and 400B/850KB size checks (prevents Firestore 1 MiB failures).

@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#050816" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>My AI Robo v38.0 — 3-Way Family Intercom (Eco Sync &amp; Bug-Fix)</title>
+  <title>My AI Robo v40.0 — 3-Way Family Intercom (Eco Sync &amp; Bug-Fix)</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icon-192.png" />
   <style>
@@ -2250,6 +2250,99 @@
       align-items: center;
       gap: 8px;
     }
+  
+    /* v40.0: Jarvis Incoming AI Call Mode (100% Free ₹0) */
+    .jarvis-call-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9950;
+      background: radial-gradient(circle at 50% 25%, #0e243e 0%, #040914 70%, #02050b 100%);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 58px 24px 44px;
+      color: #f8fafc;
+      text-align: center;
+    }
+    .jarvis-call-overlay.open { display: flex; }
+    .jcall-badge {
+      font-size: 12.5px;
+      letter-spacing: 0.18em;
+      color: #22d3ee;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+    .jcall-avatar {
+      width: 132px;
+      height: 132px;
+      border-radius: 50%;
+      border: 4px solid #00f0ff;
+      background: #0b1a2e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 56px;
+      margin: 18px auto 14px;
+      box-shadow: 0 0 0 0 rgba(0, 240, 255, 0.55);
+      animation: jcallPulse 1.8s infinite;
+    }
+    @keyframes jcallPulse {
+      0% { box-shadow: 0 0 0 0 rgba(0, 240, 255, 0.55); }
+      70% { box-shadow: 0 0 0 26px rgba(0, 240, 255, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(0, 240, 255, 0); }
+    }
+    .jcall-name { font-size: 26px; font-weight: 800; }
+    .jcall-timer { font-size: 15px; color: #38bdf8; margin-top: 6px; font-variant-numeric: tabular-nums; }
+    .jcall-topic { font-size: 15px; color: #cbd5e1; margin-top: 14px; max-width: 310px; line-height: 1.45; }
+    .jcall-status {
+      margin-top: 14px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      font-size: 12.5px;
+      color: #a5f3fc;
+    }
+    .jcall-actions { display: flex; gap: 22px; align-items: center; justify-content: center; flex-wrap: wrap; }
+    .jcall-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 15px 28px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+      min-width: 132px;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.45);
+    }
+    .jcall-btn.accept { background: linear-gradient(135deg, #22c55e, #15803d); }
+    .jcall-btn.decline { background: linear-gradient(135deg, #ef4444, #b91c1c); }
+    .jcall-btn.snooze { background: #1e293b; border: 1px solid #475569; padding: 11px 22px; font-size: 13.5px; min-width: auto; }
+    .jcall-quick-row { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
+    .jcall-chip {
+      border: 1px solid rgba(0, 240, 255, 0.32);
+      background: rgba(0, 240, 255, 0.08);
+      color: #e0f2fe;
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .jcall-list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      margin-top: 6px;
+      font-size: 12.5px;
+    }
+
   </style>
 </head>
 <body data-theme="mark85-cyan">
@@ -2363,7 +2456,7 @@
   <div class="action-bar" id="actionBar"></div>
 
   <!-- Live Caption -->
-  <div class="caption-box" id="caption">ஹாய் சார்! நான் உங்க ஜார்விஸ் v38.0. Eye Tracking, Touch Emotions, Live Translator, Focus Sounds, Tamil Quiz & System Diagnostics எல்லாம் ரெடியா இருக்கு!</div>
+  <div class="caption-box" id="caption">ஹாய் சார்! நான் உங்க ஜார்விஸ் v40.0. Eye Tracking, Touch Emotions, Live Translator, Focus Sounds, Tamil Quiz & System Diagnostics எல்லாம் ரெடியா இருக்கு!</div>
 
   <!-- Bottom Input Bar -->
   <div class="bottom-bar">
@@ -2780,7 +2873,7 @@
         </button>
       </div>
 
-      <div class="apps-section-title">🚀 v38.0 குடும்பம், டைமர் &amp; மீட்டிங்</div>
+      <div class="apps-section-title">🚀 v40.0 குடும்பம், டைமர் &amp; மீட்டிங்</div>
       <div class="apps-grid">
         <button class="app-tile" onclick="openAppTool('docReaderModal')">
           <span class="tile-ico">📄</span><span class="tile-lbl">தமிழ் வாசிப்பான்</span><span class="tile-sub">மருந்து / பில்</span>
@@ -2803,6 +2896,9 @@
         </button>
         <button class="app-tile" id="tileVoiceSaver" onclick="toggleVoiceSaverTile()">
           <span class="tile-ico">⚡</span><span class="tile-lbl" id="tileVoiceSaverLbl">Voice: Gemini</span><span class="tile-sub" id="tileVoiceSaverSub">1-Call Saver</span>
+        </button>
+        <button class="app-tile" id="tileJarvisCall" onclick="openJarvisCallModal()">
+          <span class="tile-ico">📞</span><span class="tile-lbl">Jarvis Call</span><span class="tile-sub">AI Ring &amp; Talk</span>
         </button>
         <button class="app-tile" id="tileFamilyHub" onclick="openFamilyHubModal()">
           <span class="tile-ico">👨‍👩‍👦</span><span class="tile-lbl">Family Hub</span><span class="tile-sub">3-Way &amp; List</span>
@@ -3141,7 +3237,8 @@
       query, orderBy, limit, serverTimestamp, onSnapshot
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const APP_VERSION = "38.0";
+    const APP_VERSION = "40.0";
+    let activeJarvisCall = false;
 
     function escapeHtml(str) {
       return String(str ?? "")
@@ -6668,6 +6765,22 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
         speak("இருவருக்கும் அனுப்பிட்டேன் சார்.");
         return true;
       }
+      // v40.0: Voice shortcut -> "X நிமிஷத்துல எனக்கு call பண்ணு"
+      const callMinMatch = t.match(/(\d+)\s*(?:நிமிஷ|நிமிட|min|mins|minute|minutes).*?(?:call|கால்|அழை|போன்)/i)
+        || t.match(/(?:call|கால்).*?(\d+)\s*(?:நிமிஷ|நிமிட|min|mins|minute|minutes)/i);
+      if (callMinMatch) {
+        const mins = Math.max(1, Math.min(720, parseInt(callMinMatch[1], 10)));
+        window.scheduleQuickJarvisCall?.(mins, rawText);
+        return true;
+      }
+      if (/^(call me now|இப்போ call பண்ணு|இப்ப call பண்ணு|எனக்கு call பண்ணு|ஜார்விஸ் call பண்ணு)[!.,?\s]*$/i.test(t)) {
+        window.startInstantJarvisCallTest?.();
+        return true;
+      }
+      if (activeJarvisCall && /(end call|கால் கட்|போனை வை|கால் நிறுத்து|bye|பாய்)/i.test(t)) {
+        window.endJarvisCallSession?.("சரி சார், கால் கட் பண்றேன். மறுபடியும் பேசலாம்!");
+        return true;
+      }
       if (!reply) return false;
       captionEl.textContent = reply;
       playSciFi("ready");
@@ -7695,6 +7808,15 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
       const t = cmd.type, v = cmd.value || "";
       const senderLabel = getFamilyRoleLabel(cmd.fromRole);
       const senderSpeech = getFamilyRoleSpeechName(cmd.fromRole);
+      if (t === "call_alert") {
+        const msg = v || `${senderLabel} உங்களைக் கூப்பிடுகிறார்கள்`;
+        appendFamilyIncomingLog(`📞 ${senderLabel}`, msg, "");
+        if (window.AndroidRobo?.triggerInstantJarvisCall) {
+          try { window.AndroidRobo.triggerInstantJarvisCall(msg, "ta-IN"); return; } catch (e) {}
+        }
+        window.showWebIncomingJarvisCall?.(msg, senderLabel);
+        return;
+      }
       if (t === "voice_note" && cmd.audio) {
         if (isListening) stopListening();
         stopSpeaking();
@@ -8510,9 +8632,9 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
 
 
     // =========================================================================
-    // v38.0: Iron-Man Jarvis Hero Avatar Mode (Default ON, 1-Tap Switch to Eyes)
+    // v40.0: Iron-Man Jarvis Hero Avatar Mode (Default ON, 1-Tap Switch to Eyes)
     // =========================================================================
-    // v38.0: 4-in-1 Face Mode: "jarvis" (Iron-Man) -> "buddy" (Cute Ortomi Desk Buddy) -> "mouse" (Cute Mouse) -> "classic" (Robot Eyes)
+    // v40.0: 4-in-1 Face Mode: "jarvis" (Iron-Man) -> "buddy" (Cute Ortomi Desk Buddy) -> "mouse" (Cute Mouse) -> "classic" (Robot Eyes)
     let faceStyleMode = localStorage.getItem("robo_face_style") || (localStorage.getItem("robo_hero_avatar") === "false" ? "classic" : "jarvis");
 
     function playCuteChirp(kind = "buddy") {
@@ -9033,6 +9155,237 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
       }
     })();
 
+
+    // =========================================================================
+    // v40.0: Jarvis Incoming AI Call Mode (100% Free ₹0 — Scheduled + Instant)
+    // =========================================================================
+    let jcallTimerHandle = null;
+    let jcallStartMs = 0;
+
+    function loadScheduledCalls() {
+      try {
+        const arr = JSON.parse(localStorage.getItem("robo_scheduled_calls") || "[]");
+        return Array.isArray(arr) ? arr.filter(x => x && x.time > Date.now() - 60000) : [];
+      } catch (e) { return []; }
+    }
+    function saveScheduledCalls(arr) {
+      try { localStorage.setItem("robo_scheduled_calls", JSON.stringify(arr.slice(0, 20))); } catch (e) {}
+    }
+
+    function renderScheduledCallsUI() {
+      const box = document.getElementById("jcallListBox");
+      if (!box) return;
+      const arr = loadScheduledCalls().sort((a, b) => a.time - b.time);
+      box.textContent = "";
+      if (!arr.length) {
+        box.textContent = "இன்னும் Call எதுவும் செட் செய்யவில்லை.";
+        return;
+      }
+      arr.forEach(item => {
+        const row = document.createElement("div");
+        row.className = "jcall-list-item";
+        const info = document.createElement("div");
+        const dt = new Date(item.time).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+        const title = document.createElement("div");
+        title.style.fontWeight = "700";
+        title.style.color = "#f8fafc";
+        title.textContent = `📞 ${item.topic}`;
+        const sub = document.createElement("div");
+        sub.style.fontSize = "11px";
+        sub.style.color = "#38bdf8";
+        sub.textContent = dt;
+        info.appendChild(title);
+        info.appendChild(sub);
+
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "jcall-chip";
+        del.style.borderColor = "rgba(239,68,68,0.45)";
+        del.textContent = "✕";
+        del.onclick = () => cancelScheduledJarvisCall(item.id);
+
+        row.appendChild(info);
+        row.appendChild(del);
+        box.appendChild(row);
+      });
+    }
+
+    window.openJarvisCallModal = () => {
+      closeModal("appsModal");
+      const dtInp = document.getElementById("jcallDateTimeInput");
+      if (dtInp && !dtInp.value) {
+        const d = new Date(Date.now() + 10 * 60000);
+        const pad = n => String(n).padStart(2, "0");
+        dtInp.value = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      }
+      renderScheduledCallsUI();
+      openModal("jarvisCallModal");
+    };
+
+    function scheduleJarvisCallInternal(triggerAtMs, topic) {
+      const cleanTopic = String(topic || "சார், நீங்க சொன்ன நேரமாகிடுச்சு — பேசலாமா?").trim();
+      const id = "jcall_" + Date.now();
+      const list = loadScheduledCalls();
+      list.push({ id, time: triggerAtMs, topic: cleanTopic });
+      saveScheduledCalls(list);
+      if (window.AndroidRobo?.scheduleJarvisCall) {
+        try { window.AndroidRobo.scheduleJarvisCall(id, triggerAtMs, cleanTopic, "ta-IN"); } catch (e) {}
+      } else {
+        const delay = Math.max(1000, triggerAtMs - Date.now());
+        if (delay < 2147483000) {
+          setTimeout(() => { window.showWebIncomingJarvisCall?.(cleanTopic, "J.A.R.V.I.S."); }, delay);
+        }
+      }
+      renderScheduledCallsUI();
+      const tStr = new Date(triggerAtMs).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+      showToast(`📞 ${tStr}-க்கு Jarvis Call செட் பண்ணியாச்சு!`, 2400);
+      if (!window.AndroidRobo?.scheduleJarvisCall) {
+        speak(`சரி சார், ${tStr}-க்கு Call செட் பண்ணியாச்சு. வெப் மோட்ல ஆப் திறந்திருக்கணும்.`);
+      } else {
+        speak(`சரி சார், ${tStr}-க்கு உங்களுக்கு Call பண்றேன்.`);
+      }
+    }
+
+    window.scheduleQuickJarvisCall = (mins, overrideTopic = "") => {
+      const inp = document.getElementById("jcallTopicInput");
+      const topic = (overrideTopic || inp?.value || "").trim() || `${mins} நிமிடம் கழித்து Call`;
+      scheduleJarvisCallInternal(Date.now() + mins * 60000, topic);
+    };
+
+    window.scheduleCustomJarvisCall = () => {
+      const dtInp = document.getElementById("jcallDateTimeInput");
+      const val = dtInp?.value;
+      if (!val) { showToast("நேரத்தைத் தேர்வு பண்ணுங்க!", 1800); return; }
+      const ts = new Date(val).getTime();
+      if (!ts || ts <= Date.now() + 5000) { showToast("எதிர்கால நேரத்தைத் தேர்வு பண்ணுங்க!", 2000); return; }
+      const topic = (document.getElementById("jcallTopicInput")?.value || "").trim() || "முக்கியமான Call / Briefing";
+      scheduleJarvisCallInternal(ts, topic);
+    };
+
+    function cancelScheduledJarvisCall(id) {
+      saveScheduledCalls(loadScheduledCalls().filter(x => x.id !== id));
+      try { window.AndroidRobo?.cancelReminder?.(id); } catch (e) {}
+      renderScheduledCallsUI();
+      showToast("Call ரத்து செய்யப்பட்டது", 1600);
+    }
+
+    window.startInstantJarvisCallTest = () => {
+      const topic = (document.getElementById("jcallTopicInput")?.value || "").trim() || "வணக்கம் சார், இப்போ பேசலாமா?";
+      closeModal("jarvisCallModal");
+      if (window.AndroidRobo?.triggerInstantJarvisCall) {
+        try { window.AndroidRobo.triggerInstantJarvisCall(topic, "ta-IN"); return; } catch (e) {}
+      }
+      window.showWebIncomingJarvisCall(topic, "J.A.R.V.I.S.");
+    };
+
+    window.showWebIncomingJarvisCall = (topic, caller = "J.A.R.V.I.S.") => {
+      const ov = document.getElementById("activeCallOverlay");
+      if (!ov) return;
+      document.getElementById("jcallOverlayBadge").textContent = "📞 INCOMING AI CALL";
+      document.getElementById("jcallOverlayAvatar").textContent = caller === "J.A.R.V.I.S." ? "🤖" : "📢";
+      document.getElementById("jcallOverlayName").textContent = caller;
+      document.getElementById("jcallOverlayTimer").textContent = "Ringing...";
+      document.getElementById("jcallOverlayTopic").textContent = topic || "உங்களிடம் பேச வேண்டும்!";
+      document.getElementById("jcallOverlayStatus").textContent = "Accept தட்டி 2-Way குரல் உரையாடல் தொடங்குங்க";
+      document.getElementById("jcallIncomingBtns").style.display = "flex";
+      document.getElementById("jcallActiveBtns").style.display = "none";
+      ov.dataset.pendingTopic = topic || "வணக்கம் சார், சொல்லுங்க!";
+      ov.dataset.pendingCaller = caller || "J.A.R.V.I.S.";
+      ov.classList.add("open");
+    };
+
+    window.acceptWebJarvisCall = () => {
+      const ov = document.getElementById("activeCallOverlay");
+      const topic = ov?.dataset.pendingTopic || "வணக்கம் சார், சொல்லுங்க!";
+      const caller = ov?.dataset.pendingCaller || "J.A.R.V.I.S.";
+      startActiveJarvisCallUI(topic, caller);
+    };
+
+    function startActiveJarvisCallUI(topic, caller = "J.A.R.V.I.S.") {
+      const ov = document.getElementById("activeCallOverlay");
+      if (!ov) return;
+      if (activeJarvisCall && (Date.now() - jcallStartMs) < 4000) return;
+      activeJarvisCall = true;
+      jcallStartMs = Date.now();
+      document.getElementById("jcallOverlayBadge").textContent = "🟢 ON CALL • HANDS-FREE";
+      document.getElementById("jcallOverlayAvatar").textContent = caller === "J.A.R.V.I.S." ? "🤖" : "📢";
+      document.getElementById("jcallOverlayName").textContent = caller;
+      document.getElementById("jcallOverlayTopic").textContent = topic || "உரையாடல் நடக்குது...";
+      document.getElementById("jcallOverlayStatus").textContent = "🎙️ பேசுங்க சார் — End Call தட்டும்வரை தொடர்ந்து பேசலாம்";
+      document.getElementById("jcallIncomingBtns").style.display = "none";
+      document.getElementById("jcallActiveBtns").style.display = "flex";
+      ov.classList.add("open");
+
+      if (jcallTimerHandle) clearInterval(jcallTimerHandle);
+      jcallTimerHandle = setInterval(() => {
+        const secs = Math.floor((Date.now() - jcallStartMs) / 1000);
+        const mm = String(Math.floor(secs / 60)).padStart(2, "0");
+        const ss = String(secs % 60).padStart(2, "0");
+        const el = document.getElementById("jcallOverlayTimer");
+        if (el) el.textContent = `${mm}:${ss}`;
+      }, 1000);
+
+      // Enable real Auto-Listen hands-free loop during the call
+      const prevAuto = typeof autoListen !== "undefined" ? autoListen : false;
+      ov.dataset.prevAutoListen = String(prevAuto);
+      try {
+        if (typeof autoListen !== "undefined") {
+          autoListen = true;
+          document.getElementById("btnAutoTalk")?.classList.add("active-toggle");
+        }
+      } catch (e) {}
+
+      const greeting = caller === "J.A.R.V.I.S."
+        ? `வணக்கம் சார்! ${topic}. சொல்லுங்க சார், பேசலாம்!`
+        : `${caller} உங்களுக்கு Call செய்தார்கள்: ${topic}`;
+      speak(greeting);
+    }
+
+    window.triggerCallMicAgain = () => {
+      try { startListening(); } catch (e) {}
+    };
+
+    window.endJarvisCallSession = (byeText = "") => {
+      activeJarvisCall = false;
+      if (jcallTimerHandle) { clearInterval(jcallTimerHandle); jcallTimerHandle = null; }
+      const ov = document.getElementById("activeCallOverlay");
+      if (ov) {
+        ov.classList.remove("open");
+        try {
+          if (typeof autoListen !== "undefined" && ov.dataset.prevAutoListen === "false") {
+            autoListen = false;
+            document.getElementById("btnAutoTalk")?.classList.remove("active-toggle");
+          }
+        } catch (e) {}
+      }
+      try { stopListening(); } catch (e) {}
+      if (byeText) speak(byeText);
+      else try { stopSpeaking(); } catch (e) {}
+    };
+
+    window.onNativeJarvisCallAccepted = (topic, caller = "J.A.R.V.I.S.") => {
+      setTimeout(() => { startActiveJarvisCallUI(topic, caller); }, 180);
+    };
+
+    window.sendFamilyCallAlert = async (ctx) => {
+      const input = document.getElementById(ctx === "partner" ? "partnerMsgInput" : "hubMsgInput");
+      const text = (input?.value || "").trim() || `${getFamilyRoleLabel(getDeviceRole())} உங்களைக் கூப்பிடுகிறார்கள்`;
+      const target = familyTargets[ctx] || (getDeviceRole() === "partner" ? "main" : "partner");
+      const ok = await sendThreeWayCommand(target, "call_alert", text);
+      if (ok && input) input.value = "";
+    };
+
+    // Consume any pending call accepted from lock-screen cold start
+    setTimeout(() => {
+      try {
+        const raw = window.AndroidRobo?.consumePendingJarvisCall?.();
+        if (raw) {
+          const obj = JSON.parse(raw);
+          if (obj && obj.topic) startActiveJarvisCallUI(obj.topic, obj.caller || "J.A.R.V.I.S.");
+        }
+      } catch (e) {}
+    }, 1100);
+
   </script>
 
   <script>
@@ -9379,6 +9732,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
         <button class="fhub-btn-primary" type="button" onclick="sendFamilyTextVoice('partner')">🔊 அனுப்பு</button>
       </div>
       <button class="fhub-btn-voice" id="partnerVoiceRecBtn" type="button" onclick="toggleFamilyVoiceNote('partner')">🎤 குரல் மெசேஜ் அனுப்பு (Voice Note)</button>
+      <button class="fhub-btn-voice" style="background:linear-gradient(135deg,#0284c7,#0369a1);margin-top:6px;" type="button" onclick="sendFamilyCallAlert('partner')">📞 Ring Call Alert (அங்கே Call போல ஒலிக்கும்)</button>
       <div class="fhub-quick-grid">
         <button class="fhub-quick-btn" type="button" onclick="sendFamilyQuickMsg('partner','சாப்பாடு ரெடியா இருக்கு')">🍽️ சாப்பாடு ரெடி</button>
         <button class="fhub-quick-btn" type="button" onclick="sendFamilyQuickMsg('partner','எப்போ வீட்டுக்கு வர்றீங்க?')">🏠 எப்போ வர்றீங்க?</button>
@@ -9406,7 +9760,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
   </div>
 
   <!-- v37.0: 3-Way Family Hub Modal (For Primary & Parent Devices) -->
-  <div class="modal-backdrop" id="familyHubModal">
+  <div class="modal" id="familyHubModal">
     <div class="modal" style="max-width:460px;">
       <div class="modal-header">
         <h3 id="fhubModalTitle">👨‍👩‍👦 3-Way Family Hub</h3>
@@ -9425,6 +9779,7 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
             <button class="fhub-btn-primary" type="button" onclick="sendFamilyTextVoice('hub')">🔊 அனுப்பு</button>
           </div>
           <button class="fhub-btn-voice" id="hubVoiceRecBtn" type="button" onclick="toggleFamilyVoiceNote('hub')">🎤 குரல் மெசேஜ் அனுப்பு (Voice Note)</button>
+          <button class="fhub-btn-voice" style="background:linear-gradient(135deg,#0284c7,#0369a1);margin-top:6px;" type="button" onclick="sendFamilyCallAlert('hub')">📞 Ring Call Alert (அங்கே Call போல ஒலிக்கும்)</button>
         </div>
 
         <div class="fhub-card" style="padding:12px;">
@@ -9446,5 +9801,64 @@ ACTION TAGS (append silently at the very end of your reply ONLY when applicable;
       </div>
     </div>
   </div>
+
+  <!-- v40.0: Scheduled & Instant Jarvis AI Call Modal -->
+  <div class="modal" id="jarvisCallModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>📞 Jarvis AI Call (₹0 Free)</h3>
+        <button class="icon-btn" onclick="closeModal('jarvisCallModal')">✕</button>
+      </div>
+      <div class="section-box">
+        <div class="section-title">⚡ உடனே Call சோதிக்க</div>
+        <div class="field">
+          <label>எந்த விஷயத்தைப் பற்றி பேச வேண்டும்?</label>
+          <input type="text" id="jcallTopicInput" placeholder="உதா: காலை 7 மணி Briefing / Fees ஞாபகப்படுத்து" />
+        </div>
+        <button class="btn-primary" type="button" style="width:100%;" onclick="startInstantJarvisCallTest()">📞 இப்போவே எனக்கு Call பண்ணு</button>
+      </div>
+      <div class="section-box">
+        <div class="section-title">⏰ குறிப்பிட்ட நேரத்திற்கு Call செட் செய்</div>
+        <div class="jcall-quick-row">
+          <button class="jcall-chip" type="button" onclick="scheduleQuickJarvisCall(1)">+1 நிமிடம்</button>
+          <button class="jcall-chip" type="button" onclick="scheduleQuickJarvisCall(5)">+5 நிமிடம்</button>
+          <button class="jcall-chip" type="button" onclick="scheduleQuickJarvisCall(10)">+10 நிமிடம்</button>
+          <button class="jcall-chip" type="button" onclick="scheduleQuickJarvisCall(30)">+30 நிமிடம்</button>
+        </div>
+        <div class="field" style="margin-top:6px;">
+          <label>அல்லது தேதி &amp; நேரம் தேர்வு செய்</label>
+          <input type="datetime-local" id="jcallDateTimeInput" />
+        </div>
+        <button class="btn-primary" type="button" style="width:100%;background:linear-gradient(135deg,#0284c7,#0369a1);" onclick="scheduleCustomJarvisCall()">⏰ இந்த நேரத்திற்கு Call செட் செய்</button>
+      </div>
+      <div class="section-box">
+        <div class="section-title">📋 செட் செய்த Call-கள்</div>
+        <div id="jcallListBox" style="color:#94a3b8;font-size:12.5px;">இன்னும் Call எதுவும் செட் செய்யவில்லை.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- v40.0: Active / Incoming AI Call Fullscreen Overlay -->
+  <div class="jarvis-call-overlay" id="activeCallOverlay" aria-hidden="true">
+    <div class="jcall-badge" id="jcallOverlayBadge">📞 J.A.R.V.I.S. AI CALL</div>
+    <div>
+      <div class="jcall-avatar" id="jcallOverlayAvatar">🤖</div>
+      <div class="jcall-name" id="jcallOverlayName">J.A.R.V.I.S.</div>
+      <div class="jcall-timer" id="jcallOverlayTimer">Ringing...</div>
+      <div class="jcall-topic" id="jcallOverlayTopic">உங்களிடம் பேச வேண்டும் சார்!</div>
+      <div class="jcall-status" id="jcallOverlayStatus">Accept தட்டி 2-Way குரல் உரையாடல் தொடங்குங்க</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:16px;align-items:center;">
+      <div class="jcall-actions" id="jcallIncomingBtns">
+        <button class="jcall-btn decline" type="button" onclick="endJarvisCallSession()">✕ Decline</button>
+        <button class="jcall-btn accept" type="button" onclick="acceptWebJarvisCall()">📞 Accept</button>
+      </div>
+      <div class="jcall-actions" id="jcallActiveBtns" style="display:none;">
+        <button class="jcall-btn snooze" type="button" onclick="triggerCallMicAgain()">🎤 பேசு</button>
+        <button class="jcall-btn decline" type="button" onclick="endJarvisCallSession()">🔴 End Call</button>
+      </div>
+    </div>
+  </div>
+
 </body>
 </html>

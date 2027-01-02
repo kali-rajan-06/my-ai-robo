@@ -25,7 +25,7 @@ object ReminderStorage {
 
     fun requestCodeFor(id: String): Int = id.hashCode() and 0x7fffffff
 
-    fun schedule(context: Context, id: String, triggerAtMillis: Long, title: String, lang: String) {
+    fun schedule(context: Context, id: String, triggerAtMillis: Long, title: String, lang: String, callMode: Boolean = false) {
         if (triggerAtMillis <= System.currentTimeMillis() + 500) return
         val map = getMap(context)
         val obj = JSONObject().apply {
@@ -33,19 +33,21 @@ object ReminderStorage {
             put("time", triggerAtMillis)
             put("title", title)
             put("lang", lang)
+            put("callMode", callMode)
         }
         map.put(id, obj)
         saveMap(context, map)
-        setExactAlarm(context, id, triggerAtMillis, title, lang)
+        setExactAlarm(context, id, triggerAtMillis, title, lang, callMode)
     }
 
-    fun setExactAlarm(context: Context, id: String, triggerAtMillis: Long, title: String, lang: String) {
+    fun setExactAlarm(context: Context, id: String, triggerAtMillis: Long, title: String, lang: String, callMode: Boolean = false) {
         val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val intent = Intent(context, ReminderReceiver::class.java).apply {
             action = ACTION_VOICE_REMINDER
             putExtra("rem_id", id)
             putExtra("rem_title", title)
             putExtra("rem_lang", lang)
+            putExtra("call_mode", callMode)
         }
         val pi = PendingIntent.getBroadcast(
             context,
@@ -114,8 +116,9 @@ object ReminderStorage {
             val t = obj.optLong("time", 0L)
             val title = obj.optString("title", "ரிமைண்டர்")
             val lang = obj.optString("lang", "ta-IN")
+            val callMode = obj.optBoolean("callMode", false)
             if (t > now + 1000) {
-                setExactAlarm(context, id, t, title, lang)
+                setExactAlarm(context, id, t, title, lang, callMode)
             } else {
                 toRemove.add(id)
             }
